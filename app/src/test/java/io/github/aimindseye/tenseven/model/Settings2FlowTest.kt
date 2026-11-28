@@ -5,9 +5,9 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class Settings2FlowTest {
-    @Test fun sevenPagesInSetupOrder() {
+    @Test fun sixPagesInSetupOrder() {
         assertEquals(
-            listOf("permissions", "appearance_home", "hub", "lock", "frames", "apps", "review"),
+            listOf("permissions", "appearance_home", "hub", "lock", "frames", "review"),
             Settings2Flow.ordered,
         )
     }
@@ -18,13 +18,12 @@ class Settings2FlowTest {
         assertEquals("hub", Settings2Flow.next("appearance_home"))
         assertEquals("lock", Settings2Flow.next("hub"))
         assertEquals("frames", Settings2Flow.next("lock"))
-        assertEquals("apps", Settings2Flow.next("frames"))
-        assertEquals("review", Settings2Flow.next("apps"))
+        assertEquals("review", Settings2Flow.next("frames"))
         assertNull(Settings2Flow.next("review"))
         assertEquals("hub", Settings2Flow.previous("lock"))
         assertEquals("root", Settings2Flow.previous("permissions"))
         assertEquals(1, Settings2Flow.position("permissions"))
-        assertEquals(7, Settings2Flow.position("review"))
+        assertEquals(6, Settings2Flow.position("review"))
         assertNull(Settings2Flow.previous("root"))
     }
 

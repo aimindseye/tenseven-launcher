@@ -60,7 +60,10 @@ internal fun readLockMedia(context: android.content.Context): LockMediaNow? =
         val controllers = manager.getActiveSessions(listener)
         val active =
             controllers.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
-                ?: controllers.firstOrNull()
+                ?: controllers.firstOrNull {
+                    io.github.aimindseye.tenseven.model.NowPlayingPolicy
+                        .sessionShown(it.playbackState?.state)
+                }
         val title = active?.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
         if (active == null || title.isBlank()) {
             null

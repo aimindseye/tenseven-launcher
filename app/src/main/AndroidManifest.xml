@@ -143,8 +143,6 @@
         android:usesCleartextTraffic="false">
 
         <activity android:name=".DeviceCompatibilityActivity" android:exported="false" />
-        <!-- Companion setup planner: user-initiated selection only; no installer capability. -->
-        <activity android:name=".CompanionWizardActivity" android:exported="false" />
 
         <receiver android:name=".platform.HubReminderAlarmReceiver" android:exported="false">
             <intent-filter>

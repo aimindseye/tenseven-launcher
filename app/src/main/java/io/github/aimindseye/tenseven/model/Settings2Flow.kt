@@ -9,7 +9,6 @@ object Settings2Flow {
             "hub",
             "lock",
             "frames",
-            "apps",
             "review",
         )
 
