@@ -1,5 +1,6 @@
-package io.github.aimindseye.tenseven
+package io.github.aimindseye.tenseven.platform
 
+import io.github.aimindseye.tenseven.LauncherEntryIntent
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
