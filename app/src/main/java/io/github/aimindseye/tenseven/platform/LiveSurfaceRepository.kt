@@ -207,7 +207,10 @@ class LiveSurfaceRepository(
             val controllers = manager?.getActiveSessions(listener).orEmpty()
             val active =
                 controllers.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
-                    ?: controllers.firstOrNull()
+                    ?: controllers.firstOrNull {
+                        io.github.aimindseye.tenseven.model.NowPlayingPolicy
+                            .sessionShown(it.playbackState?.state)
+                    }
             val metadata = active?.metadata
             val track = metadata?.getString(android.media.MediaMetadata.METADATA_KEY_TITLE).orEmpty()
             val artist = metadata?.getString(android.media.MediaMetadata.METADATA_KEY_ARTIST).orEmpty()
