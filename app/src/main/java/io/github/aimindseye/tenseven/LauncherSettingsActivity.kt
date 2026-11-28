@@ -299,6 +299,8 @@ private val launcherAppearancePage: @Composable (
     Section("Icons & layout")
     IconGridSection(state)
     IconPresentationSection(state)
+    Section("Widgets page")
+    WidgetsSection(state)
     if (homeStyleState(state).value == io.github.aimindseye.tenseven.model.HomeStyle.Bb7) {
         Section("BlackBerry 7 options")
         Settings2Bb7Options(state)

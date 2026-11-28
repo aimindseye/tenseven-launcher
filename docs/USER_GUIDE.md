@@ -24,8 +24,9 @@ Setup opens by itself the first time the launcher starts. It is the same seven s
 Launcher Settings, with Back and Next: 1. Permissions (default Home first), 2. Appearance & Home,
 3. Hub, 4. Lockscreen, 5. Active Frames (media and radio sources), 6. Apps & Features (companion
 apps: Base, Lite or Full) and 7. Review & Finish. Run it again from Launcher Settings → Setup, the
-BB7 Full Menu (**Setup and permissions**) or Command. Launcher Settings is in the BB7 Full Menu,
-the BB10 menu and Command.
+BB7 Full Menu (**Setup and permissions**) or Command. Launcher Settings opens from the launcher's
+own icon in the app list, the BB7 Full Menu, the BB10 menu and Command. The Widgets page left of
+Hub is off unless you turn it on in Appearance & Home.
 
 | Permission or choice | What it enables |
 |---|---|

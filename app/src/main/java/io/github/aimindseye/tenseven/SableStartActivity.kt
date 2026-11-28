@@ -120,6 +120,8 @@ class SableStartActivity : ComponentActivity() {
             // Once, on first run: the setup wizard (home role, home style, look, permissions, companion apps).
             if (!startStateRepository.loadOnboardingDone()) {
                 runCatching { startActivity(Intent(this, OnboardingActivity::class.java)) }
+            } else {
+                openSettingsFromOwnIcon(intent)
             }
             screen.startRequest.value =
                 io.github.aimindseye.tenseven.runtime
@@ -369,10 +371,21 @@ class SableStartActivity : ComponentActivity() {
         widgetController.onActivityResult(requestCode, resultCode, data)
     }
 
+    /**
+     * The launcher's own icon (MAIN + LAUNCHER, from an app list) opens Launcher Settings over Home.
+     * The Home key sends CATEGORY_HOME and still just shows Home.
+     */
+    private fun openSettingsFromOwnIcon(intent: Intent?) {
+        if (LauncherEntryIntent.opensSettings(intent?.action, intent?.categories)) {
+            runCatching { startActivity(Intent(this, LauncherSettingsActivity::class.java)) }
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         leftForAnotherApp = false
+        openSettingsFromOwnIcon(intent)
         when (intent.action) {
             ACTION_EDIT_QUICK_BAR, ACTION_EDIT_HOME, ACTION_COMMAND -> {
                 // The Screen is recomposed fresh for the request: its Home/Back effects act only on

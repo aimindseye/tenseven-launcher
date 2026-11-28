@@ -53,7 +53,7 @@ internal class LauncherHomeState {
     val typeToSearch = mutableStateOf(true)
     val gridColumns = mutableIntStateOf(GridColumns.AUTO)
     val gridLabels = mutableStateOf(true)
-    val widgetsPageEnabled = mutableStateOf(true)
+    val widgetsPageEnabled = mutableStateOf(false)
     val widgetIds = mutableStateOf<List<Int>>(emptyList())
     val widgetsGeneration = mutableIntStateOf(0)
     val homeWidgetIds = mutableStateOf<List<Int>>(emptyList())

@@ -521,7 +521,7 @@ class StartStateRepository(
     }
 
     /** Whether the Widgets page is the page left of Hub (default on). */
-    fun loadWidgetsPage(): Boolean = preferences.getInt(KEY_WIDGETS_PAGE, 1) != 0
+    fun loadWidgetsPage(): Boolean = preferences.getInt(KEY_WIDGETS_PAGE, 0) != 0
 
     fun saveWidgetsPage(enabled: Boolean) {
         preferences.edit().putInt(KEY_WIDGETS_PAGE, if (enabled) 1 else 0).apply()
