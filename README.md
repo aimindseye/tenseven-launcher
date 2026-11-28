@@ -15,7 +15,7 @@ ordinary app you install and set as your home app; no root and no custom ROM.
 
 TenSeven and SableOS's **Sable Launcher** are one source tree: the launcher is the Sable 2.0 launcher from
 [SableOS](https://github.com/sableos-project/sableos-android), built here as a standalone Gradle project so it runs on
-any Android 14+ phone, with TenSeven's companion install wizard. SableOS builds change only the name, icon and a few
+any Android 14+ phone, with TenSeven's guided setup. SableOS builds change only the name, icon and a few
 defaults through an overlay (see [ADR-0003](docs/decisions/ADR-0003-SABLE-LAUNCHER-SINGLE-SOURCE.md)). Icons are
 [Tabler](https://github.com/tabler/tabler-icons); some pieces came from
 [MinkLauncher OpenSource](https://github.com/katoaapps/openminilaunch).
@@ -53,9 +53,9 @@ See [release notes](docs/releases/1.0.0.md), [build and publish commands](docs/B
 | Active Frames | BB10 only; the last eight opened apps, oldest displaced by a ninth. Available summaries enhance existing cards; background history/notifications do not create cards |
 | Summaries | Media sessions, selected calendars, optional Hub message excerpts and TenSeven-owned Notes/Tasks/calculator data. FM/player text depends on exposed notification metadata |
 | Office apps | Normal recent-app cards; no file linking or automatic access to private Word/Excel/PowerPoint documents |
-| Widgets | Built-in glance cards and hosted Android widgets on the Widgets page; bind/configure, reorder, resize and remove |
+| Widgets | Optional Widgets page (off by default, Appearance & Home): built-in glance cards and hosted Android widgets; bind/configure, reorder, resize and remove |
 | Personalisation | Sable Blue accent by default, themes, theme-file import/export, wallpapers, icon/grid choices, configurable dials including storage, backup and restore |
-| Companions | Setup offers Base (launcher only), Lite (Tasks, Notes, Calculator) or Full (all companions, including Sable Watch discovery); companions are separate apps |
+| Companions | Phone, Calendar and the other companions are separate apps, installed like any other app; setup does not install or check for them |
 | Lock layer | Optional cover over Android's own secure lock; requires overlay and notification access |
 | Device support | Device profiles for Zinwa Q25, Zinwa Q27, Unihertz Titan 2 and Titan 2 Elite, plus Zinwa P26, other keyboard phones and touchscreen fallback; Device compatibility includes keyboard diagnostics |
 

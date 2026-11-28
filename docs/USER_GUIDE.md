@@ -1,6 +1,6 @@
 # TenSeven Launcher user guide
 
-> **Future 2.0 change:** Optional Phone, Calendar, Tasks/Remind, Notes, Calculator, Sound Profiles and Games Pack are planned as separately installed APKs with an installation wizard inside Launcher Setup and Settings. **They are still bundled in the current development APK**. This guide's existing install steps describe the current shipped experience, not a working multi-APK wizard. See [ADR-0001](decisions/ADR-0001-MODULAR-COMPANION-APKS.md) and [release/install specification](2.0/COMPANION_DISTRIBUTION.md).
+> **2.0:** Phone, Calendar, Tasks/Remind, Notes, Calculator, Sound Profiles and Games are separate APKs, installed like any other app. Setup does not install or check for them. See [ADR-0001](decisions/ADR-0001-MODULAR-COMPANION-APKS.md) and [release/install specification](2.0/COMPANION_DISTRIBUTION.md).
 
 This branch documents the upcoming 2.0 changes. The installation download and screenshots
 below still refer to released version 1.0.0; they do not show the new navigation or action panels.
@@ -20,10 +20,10 @@ separate app. Lite is retired. Setup explains each optional permission and share
 its settings controls with Launcher Settings. Permissions can be skipped and enabled later.
 Active Frames setup applies only to the BlackBerry 10 home style and follows notification access.
 
-Setup opens by itself the first time the launcher starts. It is the same seven steps as
+Setup opens by itself the first time the launcher starts. It is the same six steps as
 Launcher Settings, with Back and Next: 1. Permissions (default Home first), 2. Appearance & Home,
-3. Hub, 4. Lockscreen, 5. Active Frames (media and radio sources), 6. Apps & Features (companion
-apps: Base, Lite or Full) and 7. Review & Finish. Run it again from Launcher Settings → Setup, the
+3. Hub, 4. Lockscreen, 5. Active Frames (media and radio sources) and 6. Review & Finish.
+Companion apps such as Phone and Calendar are installed separately, like any other app. Run it again from Launcher Settings → Setup, the
 BB7 Full Menu (**Setup and permissions**) or Command. Launcher Settings opens from the launcher's
 own icon in the app list, the BB7 Full Menu, the BB10 menu and Command. The Widgets page left of
 Hub is off unless you turn it on in Appearance & Home.
@@ -127,7 +127,7 @@ usage history, calendar events and incoming notifications do not create extra ap
 | FM Radio and other players | Opt in to notification-text fallback in App integrations when the player lacks session metadata; station details appear only if the app publishes them |
 | Calendar | Grant Calendar access and choose calendars in Hub settings; enable live tiles |
 | Mail and messaging | Enable notification access and opt in to notification excerpts in App integrations; optional Hub source filters apply |
-| Notes, Tasks/Remind, Calculator companions | Install them from setup (Lite or Full) and enable the integration; summaries reflect their own data |
+| Notes, Tasks/Remind, Calculator companions | Install them separately and enable the integration; summaries reflect their own data |
 | Word, Excel, PowerPoint | Ordinary recent-app cards. File linking was removed; no private document or automatic latest-file preview |
 
 Live tiles enrich matching cards. They do not replace Android's app lifecycle: Back can exit

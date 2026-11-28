@@ -55,7 +55,6 @@ private fun settingsCategory(candidate: String?): String =
                 "themes",
                 "lock",
                 "frames",
-                "apps",
                 "review",
             )
     } ?: "root"
@@ -210,13 +209,8 @@ private val launcherRootCategories: @Composable ((String) -> Unit, () -> Unit) -
         "Media, app summaries and controls",
     ) { select(it) }
     Settings2Category(
-        "apps",
-        "6. Apps & Features",
-        "Optional " + appName() + " apps and integrations",
-    ) { select(it) }
-    Settings2Category(
         "review",
-        "7. Review & Finish",
+        "6. Review & Finish",
         "Confirm settings and return to Home",
     ) { select(it) }
 }
@@ -244,7 +238,6 @@ private val launcherPageBody: @Composable (
             "themes" -> "Other Themes, Wallpapers"
             "lock" -> "Lockscreen Settings"
             "frames" -> "Active Frames Settings"
-            "apps" -> "Apps & Features"
             else -> "Review & Finish"
         },
         style = MaterialTheme.typography.titleLarge,
@@ -274,10 +267,6 @@ private val launcherPageBody: @Composable (
                 launcherFramesPage(state, context)
             }
 
-            "apps" -> {
-                launcherAppsPage(state)
-            }
-
             "review" -> {
                 launcherReviewPage(state, context, select, openHubFlow, actions)
             }
@@ -301,6 +290,8 @@ private val launcherAppearancePage: @Composable (
     IconPresentationSection(state)
     Section("Widgets page")
     WidgetsSection(state)
+    Section("Keyboard & search")
+    launcherKeyboardSection(state)
     if (homeStyleState(state).value == io.github.aimindseye.tenseven.model.HomeStyle.Bb7) {
         Section("BlackBerry 7 options")
         Settings2Bb7Options(state)
@@ -363,8 +354,7 @@ private val launcherFramesPage: @Composable (
     }
 }
 
-private val launcherAppsPage: @Composable (StartStateRepository) -> Unit = { state ->
-    Section("Other features")
+private val launcherKeyboardSection: @Composable (StartStateRepository) -> Unit = { state ->
     var typeToSearch by remember { mutableStateOf(state.loadTypeToSearch()) }
     SwitchRow(
         "Type to search",
@@ -374,8 +364,6 @@ private val launcherAppsPage: @Composable (StartStateRepository) -> Unit = { sta
         typeToSearch = it
         state.saveTypeToSearch(it)
     }
-    CompanionAppsStatusSection()
-    DeviceCompatibilityLink()
 }
 
 private val launcherReviewPage: @Composable (
@@ -428,9 +416,6 @@ private val launcherReviewPage: @Composable (
     Card("Hub", "Compose and notification source choices", false, onClick = openHubFlow)
     Card("Active Frames", "Saved media and recent-app settings", false) {
         select("frames")
-    }
-    Card("Companion apps", "Base, Lite or Full companion installs", false) {
-        select("apps")
     }
     Card("Finish & Return Home", "Save choices and open " + appName() + " Home", true) {
         state.saveOnboardingDone()
@@ -883,10 +868,6 @@ private fun settings2CategoryIconPaths(id: String): List<String> =
 
         "frames" -> {
             listOf("M3 5h12v10h-12z", "M9 9h12v10h-12z")
-        }
-
-        "apps" -> {
-            listOf("M3 3h7v7h-7z", "M14 3h7v7h-7z", "M3 14h7v7h-7z", "M14 14h7v7h-7z")
         }
 
         else -> {

@@ -376,7 +376,7 @@ class SableStartActivity : ComponentActivity() {
      * The Home key sends CATEGORY_HOME and still just shows Home.
      */
     private fun openSettingsFromOwnIcon(intent: Intent?) {
-        if (LauncherEntryIntent.opensSettings(intent?.action, intent?.categories)) {
+        if (LauncherEntryIntent.opensSettings(intent?.action, intent?.categories, intent?.component?.className)) {
             runCatching { startActivity(Intent(this, LauncherSettingsActivity::class.java)) }
         }
     }
