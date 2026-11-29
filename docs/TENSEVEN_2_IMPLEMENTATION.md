@@ -51,7 +51,7 @@ or public APK is changed by this implementation work.
 | Emergency calling | Preserve the system emergency route; never import the ROM's system-dialer overlay or claim emergency replacement |
 
 The floating sheet is the chosen initial dialpad presentation. An expanded view must
-remain usable on Q25 and at large text sizes, with a visible Call action and keyboard focus.
+remain usable on the three target devices and at large text sizes, with a visible Call action and keyboard focus.
 
 ## Other SableOS functionality
 
@@ -63,7 +63,7 @@ remain usable on Q25 and at large text sizes, with a visible Call action and key
 | Command / grid | Existing search, folders, hidden apps, tabs and shortcuts remain. Import additional pure policies only with regression coverage. Global Alt+Space from other apps is a ROM feature, not a launcher guarantee. |
 | Work/private profiles | Use public LauncherApps and profile capabilities already exposed by Android. Do not create or unlock profiles through hidden APIs. |
 | Lock | Per-app rail and inline details. The cover remains over Android keyguard; the initial implementation requires authentication before message content is shown, even for public notifications, and the message-preview opt-in. Selection alone changes no notification state. Picture Password and compact system PIN UI require SystemUI/ROM support. |
-| Hardware | Measure window/insets/font scale and input capabilities. A keyboard with Call and End keys gets a compact default Home bar; saved custom app shortcuts survive. Verify Q25 mappings physically. Titan 2 is the currently owner-tested TenSeven device. |
+| Hardware | Measure window/insets/font scale and input capabilities. A keyboard with Call and End keys gets a compact default Home bar; saved custom app shortcuts survive. Verify Q27 and Titan 2 Elite mappings on physical devices. Titan 2 is the currently owner-tested TenSeven device. |
 | System features | App sleeping, firmware/wake-key fixes, system trackpad overlays and system-wide key dispatch remain SableOS work. Speech, browser, weather and other standalone app expansions require their own TenSeven product decision and deliverable. |
 
 ## Delivery 1 verification
@@ -71,7 +71,7 @@ remain usable on Q25 and at large text sizes, with a visible Call action and key
 - Keep the no-new-findings ratchet and Sonar/security gates; do not relax baselines.
 - Unit tests for compact/default/custom shortcut policy.
 - API 34/35 UI checks for Home navigation, per-source selection/redaction and Hub panel actions.
-- Device checks: Titan 2 standard/large text; Q25 remains unqualified until measured on hardware.
+- Test standard and large text on Titan 2, Zinwa Q27 and Titan 2 Elite. Q27 and Titan 2 Elite await hardware qualification.
 - Source Sans 3 is bundled from Adobe's release commit
   `87b37a2daaed80fcb8e8ccb0085c4d72ddade12e`; license in `design/SourceSans3-OFL.txt`.
 

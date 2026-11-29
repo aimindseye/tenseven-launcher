@@ -5,7 +5,9 @@ Engineering checks and device qualification are separate evidence. The owner wil
 and test the single Full APK after P2 and P3 engineering are ready. No physical P3 result
 is inferred from an emulator, a product listing or earlier launcher builds.
 
-## Active targets
+## Version 17 targets
+
+This table records the historical P3 scope. For current device qualification targets, see the [README](../README.md#testing-and-device-qualification).
 
 | Device | Current evidence | P3 physical status |
 | --- | --- | --- |

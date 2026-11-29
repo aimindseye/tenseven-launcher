@@ -57,7 +57,7 @@ See [release notes](docs/releases/1.0.0.md), [build and publish commands](docs/B
 | Personalisation | Sable Blue accent by default, themes, theme-file import/export, wallpapers, icon/grid choices, configurable dials including storage, backup and restore |
 | Companions | Phone, Calendar and the other companions are separate apps, installed like any other app; setup does not install or check for them |
 | Lock layer | Optional cover over Android's own secure lock; requires overlay and notification access |
-| Device support | Device profiles for Zinwa Q25, Zinwa Q27, Unihertz Titan 2 and Titan 2 Elite, plus Zinwa P26, other keyboard phones and touchscreen fallback; Device compatibility includes keyboard diagnostics |
+| Device support | Primary targets are Unihertz Titan 2, Zinwa Q27 and Unihertz Titan 2 Elite, with compatibility profiles for other devices. Device compatibility includes keyboard diagnostics |
 
 ## Permissions and privacy
 
@@ -94,16 +94,14 @@ release helper. Lite builds are retired. Full setup, Google Play AAB and GitHub 
 
 ## Testing and device qualification
 
-Device-profile and responsive-layout support is available for:
+Current devices prioritized for hardware testing
 
 - Unihertz Titan 2
-- Unihertz Titan 2 Elite (profile only, not yet verified on a device)
-- Zinwa Q25
-- Zinwa Q27 (profile only, not yet verified on a device)
-- Zinwa P26, other keyboard phones and touchscreen phones through generic profiles
+- Zinwa Q27
+- Unihertz Titan 2 Elite
 
 **Unihertz Titan 2 is currently the only device tested on physical hardware.**
-The other device profiles still require testing on their respective devices.
+Q27 and Titan 2 Elite still require hardware testing. The existing P26 profile and generic keyboard and touchscreen fallbacks remain available.
 
 ## Screenshots and documentation
 

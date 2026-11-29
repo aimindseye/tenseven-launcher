@@ -16,7 +16,7 @@ class LetterMoveKeysTest {
     }
 
     @Test fun phonesWithArrowsKeepTheirLetters() {
-        assertNull(LetterMoveKeys.remap(DeviceProfile.Q25, KeyEvent.KEYCODE_I, 0, false))
+        assertNull(LetterMoveKeys.remap(DeviceProfile.Q27, KeyEvent.KEYCODE_I, 0, false))
         assertNull(LetterMoveKeys.remap(DeviceProfile.OTHER, KeyEvent.KEYCODE_L, 0, false))
     }
 
