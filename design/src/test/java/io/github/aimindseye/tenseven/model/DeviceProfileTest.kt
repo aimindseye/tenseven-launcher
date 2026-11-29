@@ -14,11 +14,8 @@ class DeviceProfileTest {
         arrows: Boolean = false,
     ) = DeviceProfile.detect(manufacturer, model, device, qwerty, arrows)
 
-    @Test fun zinwaPhonesMoveWithArrows() {
-        assertEquals(DeviceProfile.Q25, detect("Q25", "Zinwa"))
-        assertEquals(DeviceProfile.Q25, detect("Sable Q25"))
+    @Test fun q27MovesWithArrows() {
         assertEquals(DeviceProfile.Q27, detect("Q27", "Zinwa"))
-        assertFalse(DeviceProfile.Q25.letterMoves)
         assertFalse(DeviceProfile.Q27.letterMoves)
     }
 
@@ -46,14 +43,15 @@ class DeviceProfileTest {
         assertEquals(DeviceProfile.OTHER, detect("Pixel 9"))
     }
 
-    @Test fun onlyTheQ25KeepsTheCompactHomeBar() {
-        assertEquals(listOf(DeviceProfile.Q25), DeviceProfile.entries.filter { it.compactHomeBar })
+    @Test fun retiredQ25UsesReportedKeyboardCapabilities() {
+        assertEquals(DeviceProfile.OTHER, detect("Q25", "Zinwa", qwerty = true, arrows = true))
+        assertEquals(DeviceProfile.KEYBOARD_NO_ARROWS, detect("Sable Q25", qwerty = true))
+        assertEquals(DeviceProfile.OTHER, detect("", device = "q25"))
     }
 
     @Test fun unconfirmedProfilesSaySo() {
         assertTrue(DeviceProfile.Q27.unverified)
         assertTrue(DeviceProfile.TITAN_2_ELITE.unverified)
-        assertFalse(DeviceProfile.Q25.unverified)
         assertFalse(DeviceProfile.TITAN_2.unverified)
     }
 }

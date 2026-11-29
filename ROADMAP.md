@@ -16,7 +16,7 @@ Core functionality has owner testing on Titan 2. P2 engineering (PR #111) and P3
 
 ## Physical qualification
 
-Targets: Titan 2, Titan 2 Slim, Zinwa Q25, Zinwa P26 and an ordinary touchscreen Android device.
+Prioritize Unihertz Titan 2, Zinwa Q27 and Unihertz Titan 2 Elite for design and physical testing.
 KEY2 is excluded. Android 14 is the minimum; a named profile is not proof of hardware certification.
 Record OS/build, screen/density/font settings, keyboard events, permissions, upgrade persistence,
 widget bind/configure/cancel/resize and navigation results in [the qualification matrix](docs/P3_DEVICE_QUALIFICATION.md).
