@@ -1,6 +1,5 @@
 package io.github.aimindseye.tenseven.features.calendar
 
-import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -32,7 +31,7 @@ class CalendarMonthWidgetReceiver : AppWidgetProvider() {
         intent: Intent,
     ) {
         when (intent.action) {
-            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_LOCALE_CHANGED, ACTION_MIDNIGHT -> {
+            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_LOCALE_CHANGED -> {
                 refresh(context)
             }
 
@@ -59,10 +58,6 @@ class CalendarMonthWidgetReceiver : AppWidgetProvider() {
         render(context, manager, intArrayOf(id))
     }
 
-    override fun onDisabled(context: Context) {
-        context.getSystemService(AlarmManager::class.java)?.cancel(midnightIntent(context))
-    }
-
     private fun render(
         context: Context,
         manager: AppWidgetManager,
@@ -70,22 +65,10 @@ class CalendarMonthWidgetReceiver : AppWidgetProvider() {
     ) {
         // Null outside a broadcast (for example when a host calls onUpdate directly).
         val pending: PendingResult? = goAsync()
-        val app = context.applicationContext
-        // CalendarContract.Instances expands recurrences and can block; never on the main thread.
-        Thread {
-            try {
-                val month = YearMonth.now()
-                val spans = monthSpans(app, month)
-                ids.forEach { id -> manager.updateAppWidget(id, views(app, manager.getAppWidgetOptions(id), month, spans)) }
-                scheduleMidnight(app)
-            } finally {
-                pending?.finish()
-            }
-        }.start()
+        drawInBackground(context.applicationContext, manager, ids) { pending?.finish() }
     }
 
     companion object {
-        private const val ACTION_MIDNIGHT = "io.github.aimindseye.tenseven.calendar.action.MONTH_WIDGET_MIDNIGHT"
         private const val TITLE_DP = 30
         private const val WEEKDAY_DP = 18
         private const val PADDING_DP = 8
@@ -102,16 +85,33 @@ class CalendarMonthWidgetReceiver : AppWidgetProvider() {
         private const val ARC_TOP_DEGREES = -90f
         private const val TODAY_FILL_ALPHA = 0x55
 
-        /** Redraws every month widget, for example after the Calendar app changed its calendar selection. */
+        /**
+         * Redraws every month widget, for example after the Calendar app changed its calendar selection. Draws
+         * directly rather than broadcasting, because the receiver accepts broadcasts only from the system.
+         */
         fun refresh(context: Context) {
             val manager = AppWidgetManager.getInstance(context) ?: return
             val ids = manager.getAppWidgetIds(ComponentName(context, CalendarMonthWidgetReceiver::class.java))
             if (ids.isEmpty()) return
-            context.sendBroadcast(
-                Intent(context, CalendarMonthWidgetReceiver::class.java)
-                    .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
-                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids),
-            )
+            drawInBackground(context.applicationContext, manager, ids) {}
+        }
+
+        // CalendarContract.Instances expands recurrences and can block; never on the main thread.
+        private fun drawInBackground(
+            app: Context,
+            manager: AppWidgetManager,
+            ids: IntArray,
+            done: () -> Unit,
+        ) {
+            Thread {
+                try {
+                    val month = YearMonth.now()
+                    val spans = monthSpans(app, month)
+                    ids.forEach { id -> manager.updateAppWidget(id, views(app, manager.getAppWidgetOptions(id), month, spans)) }
+                } finally {
+                    done()
+                }
+            }.start()
         }
 
         private fun monthSpans(
@@ -254,26 +254,6 @@ class CalendarMonthWidgetReceiver : AppWidgetProvider() {
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
-        }
-
-        private fun midnightIntent(context: Context): PendingIntent =
-            PendingIntent.getBroadcast(
-                context,
-                0,
-                Intent(context, CalendarMonthWidgetReceiver::class.java).setAction(ACTION_MIDNIGHT),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-
-        /** Moves "today" at midnight. Inexact, so no alarm permission is needed. */
-        private fun scheduleMidnight(context: Context) {
-            val next =
-                LocalDate
-                    .now()
-                    .plusDays(1)
-                    .atStartOfDay(ZoneId.systemDefault())
-                    .toInstant()
-                    .toEpochMilli()
-            context.getSystemService(AlarmManager::class.java)?.set(AlarmManager.RTC, next, midnightIntent(context))
         }
     }
 }

@@ -102,7 +102,7 @@ shares the call only with apps signed with the same key (the matching TenSeven L
 TenSeven Calendar adds a **TenSeven month** widget: this month with the Calendar app's busy rings
 (time booked between 08:00 and 20:00). Tap a day to open its agenda, or the month name to open
 Calendar. Add it from Home: touch and hold, **Add**, **Android widget**. It follows the calendars and
-week start chosen in Calendar, and moves to the new day at midnight.
+week start chosen in Calendar, and Android refreshes it every half hour.
 
 On a Home page with no widget, shortcuts sit just above the bottom bar.
 

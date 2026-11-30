@@ -21,6 +21,6 @@ Hardware results and GitHub CI are recorded in the PR. The required acceptance t
 | Design IDs | Implementation and review evidence |
 | --- | --- |
 | CALL-01–03 | Without TenSeven Phone as the default Phone app, green Phone opens the default dialer and End call is dimmed and skipped by focus. With it, ringing shows Answer and a red Decline; an active call shows Return to call and a red End call. The launcher reads the call from TenSeven Phone's call-state provider, guarded by a signature permission, and refreshes when Phone reports a change or Home resumes. |
-| WID-02 | Calendar supplies the **TenSeven month** app widget with the month view's busy rings (`D5CalendarBusy`). A day tap opens that day's agenda; the month title opens Calendar. It follows Calendar's selected calendars and week start and refreshes every 30 minutes, at midnight and when Calendar closes. |
+| WID-02 | Calendar supplies the **TenSeven month** app widget with the month view's busy rings (`D5CalendarBusy`). A day tap opens that day's agenda; the month title opens Calendar. It follows Calendar's selected calendars and week start and refreshes every 30 minutes, on time, time zone or language changes, and when Calendar closes. Its receiver accepts broadcasts only from the system (`BIND_APPWIDGET`). |
 | APP-02 | Launcher Settings → Optional apps shows whether Phone and Calendar are installed, opens them, and links to Android's default-apps screen for the Phone role. |
 | Home | A Home page without widgets places its shortcuts above the bottom bar. |

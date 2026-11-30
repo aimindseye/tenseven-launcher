@@ -52,7 +52,8 @@
         <provider android:name="io.github.aimindseye.tenseven.features.phone.PhoneCallStateProvider"
             android:authorities="${applicationId}.callstate"
             android:exported="true"
-            android:permission="${applicationId}.permission.CALL_CONTROL" />
+            android:readPermission="${applicationId}.permission.CALL_CONTROL"
+            android:writePermission="${applicationId}.permission.CALL_CONTROL" />
 
         <activity android:name="io.github.aimindseye.tenseven.D5PhoneRoleRequestActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" />
 

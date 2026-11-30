@@ -23,8 +23,10 @@
         </activity>
 
         <!-- WID-02 month widget with busy rings, offered to any launcher through Android's widget picker. -->
+        <!-- Only the system (which holds BIND_APPWIDGET) may send it widget updates and time changes. -->
         <receiver android:name="io.github.aimindseye.tenseven.features.calendar.CalendarMonthWidgetReceiver"
             android:exported="true"
+            android:permission="android.permission.BIND_APPWIDGET"
             android:label="@string/calendar_widget_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
