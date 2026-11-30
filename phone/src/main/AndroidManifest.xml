@@ -9,6 +9,9 @@
     <permission android:name="${applicationId}.permission.CALL_CONTROL"
         android:label="Control TenSeven Phone calls"
         android:protectionLevel="signature" />
+    <!-- The call-state provider takes no writes; no app requests this, so nothing can write to it. -->
+    <permission android:name="${applicationId}.permission.WRITE_CALL_STATE"
+        android:protectionLevel="signature" />
     <queries>
         <intent><action android:name="android.intent.action.DIAL" /><data android:scheme="tel" /></intent>
         <intent><action android:name="android.intent.action.EDIT" /><data android:mimeType="vnd.android.cursor.item/contact" /></intent>
@@ -53,7 +56,7 @@
             android:authorities="${applicationId}.callstate"
             android:exported="true"
             android:readPermission="${applicationId}.permission.CALL_CONTROL"
-            android:writePermission="${applicationId}.permission.CALL_CONTROL" />
+            android:writePermission="${applicationId}.permission.WRITE_CALL_STATE" />
 
         <activity android:name="io.github.aimindseye.tenseven.D5PhoneRoleRequestActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" />
 
