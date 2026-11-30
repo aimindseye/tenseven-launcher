@@ -168,7 +168,7 @@ class P3ResponsiveUiTest {
 
     @Test fun settingsDeviceEntryRemainsReachableOnSmallOrLargeTextWindows() {
         ActivityScenario.launch(LauncherSettingsActivity::class.java).use {
-            compose.onNodeWithText("6. Review & Finish").performScrollTo().performClick()
+            compose.onNodeWithText("Advanced").performScrollTo().performClick()
             compose.onNodeWithText("Device compatibility").performScrollTo().assertIsDisplayed()
         }
     }
