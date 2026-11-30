@@ -42,4 +42,14 @@ class WidgetsPageTest {
         assertEquals(1, WidgetSizing.cells(0, 2f))
         assertEquals(2, WidgetSizing.cells(220, 2f))
     }
+
+    @Test
+    fun respectsProviderBoundsAndNormalizesInconsistentLimits() {
+        assertEquals(WidgetSizing.MIN_DP..WidgetSizing.MAX_DP, WidgetSizing.boundsDp(0, 0, 2f))
+        assertEquals(WidgetSizing.MIN_DP..WidgetSizing.MAX_DP, WidgetSizing.boundsDp(200, 250, 0f))
+        assertEquals(100..150, WidgetSizing.boundsDp(200, 300, 2f))
+        assertEquals(100, WidgetSizing.resize(110, -1, 100..150))
+        assertEquals(150, WidgetSizing.resize(120, 1, 100..150))
+        assertEquals(100..100, WidgetSizing.boundsDp(300, 200, 2f))
+    }
 }

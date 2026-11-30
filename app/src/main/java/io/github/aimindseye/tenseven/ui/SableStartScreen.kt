@@ -24,6 +24,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -55,6 +57,7 @@ import io.github.aimindseye.tenseven.platform.CapabilityStatus
 import io.github.aimindseye.tenseven.platform.LetterShortcutRepository
 import io.github.aimindseye.tenseven.platform.LiveSurfaceRepository
 import io.github.aimindseye.tenseven.platform.SpeedDialRepository
+import io.github.aimindseye.tenseven.platform.StartStateRepository
 import io.github.aimindseye.tenseven.platform.WidgetHostController
 import kotlinx.coroutines.launch
 
@@ -132,7 +135,23 @@ fun SableStartScreen(
     speedDial: SpeedDialRepository? = null,
     /** The apps held on a letter on Home; Peek ("More actions") sets and clears them. */
     letterShortcuts: LetterShortcutRepository? = null,
+    launcherWorkspace: StartStateRepository? = null,
 ) {
+    val redesigned = launcherWorkspace != null
+    var homePage by rememberSaveable { mutableStateOf(0) }
+    var homeFocus by rememberSaveable { mutableStateOf<String?>(null) }
+    val workspaceState = rememberSaveableStateHolder()
+    var editWorkspace by remember { mutableStateOf(0) }
+    val workspace =
+        launcherWorkspace?.let {
+            rememberLauncherWorkspace(
+                it,
+                apps.filterNot { app ->
+                    app.profileLabel == PROFILE_PRIVATE_LABEL
+                },
+            )
+        }
+    val actualHomePage = homePage.coerceIn(workspace?.pages?.indices ?: 0..0)
     var shortcutVersion by remember { mutableStateOf(0) }
     val speedDialLetters by
         produceState(emptySet<Char>(), refreshGeneration, speedDial, shortcutVersion) {
@@ -140,7 +159,7 @@ fun SableStartScreen(
         }
     var hubPeek by remember { mutableStateOf(false) }
     var destination by remember(initialScreen) {
-        mutableStateOf(destinationFor(initialScreen))
+        mutableStateOf(destinationFor(if (redesigned && initialScreen == "home") "start" else initialScreen))
     }
     var returnDestination by remember { mutableStateOf(SableStartDestination.Start) }
     var selectedApp by remember { mutableStateOf<AppEntry?>(null) }
@@ -184,22 +203,29 @@ fun SableStartScreen(
     val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
     val gridColumns = HomeViewport.columns(startGridWidthDp(), gridColumnsSetting, fontScale)
     val gridIconScale = AppGrid.iconScale(gridIconSize)
+    val shortcutIconSize = (HOME_SHORTCUT_ICON_DP * gridIconScale).toInt()
     val gridRows = HomeViewport.rows(startGridHeightDp(), (GRID_CELL_MIN_DP * gridIconScale).toInt(), fontScale)
     val gridPerPage = AppGrid.perPage(gridRows, gridColumns)
     val gridPages = AppGrid.pageCount(gridApps.size, gridPerPage)
     // The Widgets page, when kept on, is one page left of Hub: every pager index is the page's own number plus lead.
-    val lead = if (widgetsPage) 1 else 0
-    val pageCount = StartPages.count(gridPages) + lead
+    val lead = if (widgetsPage && !redesigned) 1 else 0
+    val pageCount = if (redesigned) StartPages.HOME + 1 else StartPages.count(gridPages) + lead
 
     val startPager =
         rememberPagerState(
-            initialPage = StartPages.forScreen(initialScreen).let { if (it < 0 && lead == 0) StartPages.HOME else it } + lead,
+            initialPage =
+                (StartPages.forScreen(initialScreen).let { if (it < 0 && lead == 0) StartPages.HOME else it } + lead)
+                    .coerceIn(0, pageCount - 1),
         ) { pageCount }
     val currentPage = startPager.currentPage - lead
     val settledPage = startPager.settledPage - lead
     val pagerScope = rememberCoroutineScope()
 
     fun movePage(delta: Int) {
+        if (redesigned && currentPage == StartPages.HOME && workspace != null) {
+            homePage = (actualHomePage + delta).coerceIn(workspace.pages.indices)
+            return
+        }
         val target = (startPager.currentPage + delta).coerceIn(0, pageCount - 1)
         pagerScope.launch { startPager.animateScrollToPage(target) }
     }
@@ -214,8 +240,11 @@ fun SableStartScreen(
             entry.component.className == io.github.aimindseye.tenseven.SableStartActivity::class.java.name ||
             entry.component.className == "io.github.aimindseye.tenseven.LauncherEntry"
         ) {
-            // The Home activity and its Android launcher alias both return to Home.
-            showPage(StartPages.HOME)
+            if (redesigned) {
+                onStartIntent(Intent(homeContext, LauncherSettingsActivity::class.java))
+            } else {
+                showPage(StartPages.HOME)
+            }
             return
         }
         if (onLaunchApp(entry)) {
@@ -223,6 +252,15 @@ fun SableStartScreen(
             recentKeys =
                 (listOf(key) + recentKeys.filterNot { it == key })
                     .take(MAX_SESSION_RECENTS)
+        }
+    }
+
+    fun editHome() {
+        if (redesigned) {
+            showPage(StartPages.HOME)
+            editWorkspace += 1
+        } else {
+            destination = SableStartDestination.EditHome
         }
     }
 
@@ -301,6 +339,8 @@ fun SableStartScreen(
             destination = SableStartDestination.Start
             returnDestination = SableStartDestination.Start
             selectedApp = null
+            hubPeek = false
+            homePage = 0
             startPager.animateScrollToPage(StartPages.HOME + lead)
         }
     }
@@ -374,7 +414,7 @@ fun SableStartScreen(
                                 // BBOS 10 Menu key: the application menu on the Start pages.
                                 val native = event.nativeKeyEvent
                                 if (native.keyCode == android.view.KeyEvent.KEYCODE_MENU &&
-                                    destination == SableStartDestination.Start && !hubPeek
+                                    destination == SableStartDestination.Start && !hubPeek && !redesigned
                                 ) {
                                     if (event.type == KeyEventType.KeyUp && !native.isCanceled) {
                                         val items =
@@ -412,7 +452,7 @@ fun SableStartScreen(
                                 }
                             }.pointerInput(onDoubleTapEmpty, destination) {
                                 // Home only, and only empty space: taps on tiles and rows are consumed by them first.
-                                if (onDoubleTapEmpty != null && destination == SableStartDestination.Start) {
+                                if (!redesigned && onDoubleTapEmpty != null && destination == SableStartDestination.Start) {
                                     detectTapGestures(onDoubleTap = { onDoubleTapEmpty() })
                                 }
                             },
@@ -424,6 +464,7 @@ fun SableStartScreen(
                                 peekOpen = hubPeek,
                                 edgeEnabled = currentPage == StartPages.HOME,
                                 onPeekChange = { hubPeek = it },
+                                launcherHome = redesigned,
                                 onOpenHub = {
                                     pagerScope.launch {
                                         startPager.animateScrollToPage(
@@ -437,7 +478,7 @@ fun SableStartScreen(
                                     state = startPager,
                                     pageCount = pageCount,
                                     pageLead = lead,
-                                    quickSlots = quickSlots,
+                                    quickSlots = if (redesigned) emptyList() else quickSlots,
                                     onMovePage = ::movePage,
                                     onShowPage = { page -> pagerScope.launch { startPager.animateScrollToPage(page) } },
                                     onQuickSlot = ::activateSlot,
@@ -446,7 +487,9 @@ fun SableStartScreen(
                                     speedDialLetters = speedDialLetters,
                                     onSpeedDial = { letter -> speedDial?.call(letter) },
                                     onCommand = { openSearch(SableStartDestination.Start) },
-                                    onEditHome = { destination = SableStartDestination.EditHome },
+                                    onEditHome = ::editHome,
+                                    launcherHome = redesigned,
+                                    restoreWorkspaceFocus = redesigned && homeFocus != null,
                                 ) { pagerIndex ->
                                     val page = pagerIndex - lead
                                     when {
@@ -501,6 +544,42 @@ fun SableStartScreen(
                                                             startPager.animateScrollToPage(StartPages.HOME + lead)
                                                         }
                                                     },
+                                                )
+                                            }
+                                        }
+
+                                        page == StartPages.HOME && launcherWorkspace != null && workspace != null -> {
+                                            workspaceState.SaveableStateProvider(actualHomePage) {
+                                                LauncherHome(
+                                                    workspace = workspace,
+                                                    page = actualHomePage,
+                                                    apps = gridCandidates,
+                                                    focusedKey = homeFocus,
+                                                    rememberFocus = { homeFocus = it },
+                                                    columns = gridColumns,
+                                                    iconSize = shortcutIconSize,
+                                                    labels = showIconLabels,
+                                                    refreshGeneration = refreshGeneration,
+                                                    editRequest = editWorkspace,
+                                                    initialEditing = initialScreen == "home",
+                                                    widgets = LauncherHomeWidgets(widgetsController, homeWidgetIds, widgetIds),
+                                                    actions =
+                                                        LauncherHomeActions(
+                                                            selectPage = { homePage = it },
+                                                            change = launcherWorkspace::saveWorkspace,
+                                                            launch = ::launchApp,
+                                                            allApps = { destination = SableStartDestination.Apps },
+                                                            peek = { hubPeek = true },
+                                                            hub = { showHub(HubFilter.All) },
+                                                            settings = {
+                                                                onStartIntent(
+                                                                    Intent(homeContext, LauncherSettingsActivity::class.java),
+                                                                )
+                                                            },
+                                                            wallpaper = onOpenWallpaper,
+                                                            intent = onStartIntent,
+                                                            doubleTapLock = onDoubleTapEmpty,
+                                                        ),
                                                 )
                                             }
                                         }
@@ -631,9 +710,7 @@ fun SableStartScreen(
                                 apps = apps,
                                 focusMemory = focusMemory,
                                 onBack = ::navigateBack,
-                                onSearch = {
-                                    openSearch(SableStartDestination.Apps)
-                                },
+                                onSearch = { seed -> openSearch(SableStartDestination.Apps, seed) },
                                 onLaunchApp = ::launchApp,
                                 onLaunchSecond = ::launchSecond,
                                 onOpenPeek = { app ->
@@ -642,6 +719,7 @@ fun SableStartScreen(
                                 onOpenAppInfo = onOpenAppInfo,
                                 privateSpaceLocked = privateSpaceLocked,
                                 onTogglePrivateSpace = onTogglePrivateSpace,
+                                drawer = AppDrawerLayout(gridColumns, shortcutIconSize),
                             )
                         }
 
@@ -669,12 +747,12 @@ fun SableStartScreen(
                                     returnDestination = SableStartDestination.Start
                                     destination = SableStartDestination.Appearance
                                 },
-                                onFrames = if (blankHomePage) null else ({ showPage(StartPages.HOME) }),
-                                onGrid = { showPage(StartPages.FIRST_GRID) },
-                                onHub = ::showHub,
-                                onEditHome = {
-                                    destination = SableStartDestination.EditHome
+                                onFrames = if (blankHomePage || redesigned) null else ({ showPage(StartPages.HOME) }),
+                                onGrid = {
+                                    if (redesigned) destination = SableStartDestination.Apps else showPage(StartPages.FIRST_GRID)
                                 },
+                                onHub = ::showHub,
+                                onEditHome = ::editHome,
                                 onOpenSettings = onOpenSystemSettings,
                                 onStartIntent = onStartIntent,
                             )
@@ -754,3 +832,5 @@ fun SableStartScreen(
  * The BB10 look over the Start pages, in the user's Dark theme and Sable accent: the
  * focus fill and rings are the accent ([startPalette]).
  */
+
+private const val HOME_SHORTCUT_ICON_DP = 32

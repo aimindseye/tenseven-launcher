@@ -116,14 +116,23 @@ internal fun WidgetItem(
     controller: WidgetHostController,
     id: Int,
     editing: Boolean,
+    onMovePage: (() -> Unit)? = null,
 ) {
     val density = LocalDensity.current.density
     val context = LocalContext.current
     val sizes = remember(context) { WidgetHostStore(context) }
     val info = rememberWidgetInfo(controller, id)
     val suggested = WidgetSizing.heightDp(info?.minHeight ?: 0, density)
-    var height by remember(id, suggested) { mutableIntStateOf(sizes.height(id, suggested)) }
     val canResize = info != null && info.resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL != 0
+    val bounds =
+        if (info != null && canResize) {
+            WidgetSizing.boundsDp(info.minResizeHeight, info.maxResizeHeight, density)
+        } else {
+            WidgetSizing.MIN_DP..WidgetSizing.MAX_DP
+        }
+    var height by remember(id, suggested, bounds) {
+        mutableIntStateOf(sizes.height(id, suggested).coerceIn(bounds))
+    }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         BoxWithConstraints(
             modifier =
@@ -154,7 +163,10 @@ internal fun WidgetItem(
                 Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } })
             }
         }
-        if (editing) WidgetEditControls(controller, id, suggested, canResize) { height = it }
+        if (editing) {
+            WidgetEditControls(controller, id, suggested, bounds.takeIf { canResize }) { height = it }
+            if (onMovePage != null) PageButton("Move to Home page", onClick = onMovePage)
+        }
     }
 }
 
@@ -302,16 +314,16 @@ private fun WidgetEditControls(
     controller: WidgetHostController,
     id: Int,
     suggested: Int,
-    canResize: Boolean,
+    bounds: IntRange?,
     onHeight: (Int) -> Unit,
 ) {
     val context = LocalContext.current
     val sizes = remember(context) { WidgetHostStore(context) }
 
-    if (canResize) {
+    if (bounds != null) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PageButton("Shorter", Modifier.weight(1f)) { onHeight(sizes.resize(id, suggested, -1)) }
-            PageButton("Taller", Modifier.weight(1f)) { onHeight(sizes.resize(id, suggested, 1)) }
+            PageButton("Shorter", Modifier.weight(1f)) { onHeight(sizes.resize(id, suggested, -1, bounds)) }
+            PageButton("Taller", Modifier.weight(1f)) { onHeight(sizes.resize(id, suggested, 1, bounds)) }
         }
     }
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -1,40 +1,31 @@
 package io.github.aimindseye.tenseven.model
 
-/** Seven user-facing Settings pages in the Image 1 sequence; Hub is an Activity. */
-object Settings2Flow {
-    val ordered: List<String> =
-        listOf(
-            "permissions",
-            "appearance_home",
-            "hub",
-            "lock",
-            "frames",
-            "review",
-        )
-
-    fun previous(page: String): String? =
-        when (page) {
-            "root" -> null
-            "themes" -> "appearance_home"
-            else -> ordered.indexOf(page).let { index -> if (index <= 0) "root" else ordered[index - 1] }
+/** Launcher Settings is a directory of pages. Setup may open one directly. */
+internal object Settings2Flow {
+    fun category(requested: String?): String =
+        when (requested) {
+            "review" -> "advanced"
+            "permissions", "appearance_home", "themes", "lock", "optional_apps", "advanced" -> requested
+            else -> "root"
         }
 
-    fun next(page: String): String? =
-        when (page) {
-            "root" -> {
-                ordered.first()
-            }
-
-            "themes" -> {
-                "appearance_home"
-            }
-
-            else -> {
-                ordered.indexOf(page).let { index ->
-                    if (index < 0 || index == ordered.lastIndex) null else ordered[index + 1]
-                }
-            }
+    fun parent(
+        page: String,
+        fromSetup: Boolean,
+    ): String? =
+        when {
+            page == "root" || fromSetup -> null
+            page == "themes" -> "appearance_home"
+            else -> "root"
         }
 
-    fun position(page: String): Int? = ordered.indexOf(page).takeIf { it >= 0 }?.plus(1)
+    fun backLabel(
+        page: String,
+        fromSetup: Boolean,
+    ): String =
+        when {
+            fromSetup -> "Back to setup"
+            page == "themes" -> "Appearance & Home"
+            else -> "All settings"
+        }
 }

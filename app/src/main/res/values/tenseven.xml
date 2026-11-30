@@ -8,8 +8,7 @@
     <string name="setup_menu">Setup and permissions</string>
     <string name="setup_title">Set up %1$s</string>
     <string name="setup_progress">Step %1$d of %2$d</string>
-    <string name="setup_optional">Optional: you can skip this and turn it on later.</string>
-    <string name="setup_required">Needed to be your home screen.</string>
+    <string name="setup_optional">Optional. Manage these any time in Launcher Settings.</string>
     <string name="setup_allowed">Allowed</string>
     <string name="setup_not_set">Not set</string>
     <string name="setup_change">Change</string>
@@ -26,25 +25,18 @@
     <string name="setup_all_done">Everything is set up.</string>
     <string name="setup_all_done_detail">Change any of these at any time: permissions, home screen style, theme and wallpaper, icon grid, widgets, Hub, lock screen, and the extra apps.</string>
 
-    <string name="setup_home_title">Make %1$s your home screen</string>
     <string name="setup_home_reason">Android sends the Home key to the Home app. Choose %1$s so the Home key opens it. You can switch back at any time in Settings, Apps, Default apps.</string>
-    <string name="setup_home_action">Choose home app</string>
+    <string name="setup_home_action">Set as default Home app</string>
 
-    <string name="setup_contacts_title">Show your contacts</string>
     <string name="setup_contacts_reason">Names and one phone number per person appear on the Hub\'s Contacts tab, and let messages from the same person in different apps group together. Read on the phone when needed; never stored or sent.</string>
     <string name="setup_contacts_action">Allow contacts</string>
 
-    <string name="setup_photos_title">Show photo counts</string>
-    <string name="setup_photos_reason">Home can show how many photos you have. Only the count is read; pictures are not copied or uploaded.</string>
+    <string name="setup_photos_reason">Lets TenSeven count local images for its photo features. Pictures stay on your device.</string>
     <string name="setup_photos_action">Allow photos</string>
 
-    <string name="setup_notifications_title">Group your messages and email</string>
-    <string name="setup_notifications_reason">Notification access lets the Hub list conversations per person, show unread counts and send an inline reply. Message text is read on the phone, kept in memory only and dropped when you turn this off or restart. Nothing is stored or sent. Android words this as access to all notifications; %1$s ignores everything that is not a message or an email.</string>
-    <string name="setup_notifications_action">Open notification access</string>
 
     <string name="setup_usage_title">Show your recent apps</string>
     <string name="setup_usage_reason">Only a home screen built into the phone can see other apps\' recent tasks. Usage access lets %1$s read which apps you used lately, so Active Frames can show a recent-apps row. App names and times only; nothing is stored or sent.</string>
-    <string name="setup_usage_action">Open usage access</string>
 
     <string name="bb7_add_home">Add to home screen</string>
     <string name="bb7_added_home">%1$s added to the home screen</string>
@@ -59,7 +51,6 @@
     <string name="assign_nothing">Nothing is held on %1$s</string>
     <string name="setup_extras_title">Extra apps (optional)</string>
     <string name="setup_extras_reason">%1$s can include a calculator with unit conversion, notes, and some classic games. Nothing is installed or downloaded and none is on by default: tick what you want and it appears in All Apps. You can change this any time from Extra apps in Command.</string>
-    <string name="setup_extras_action">Save choices</string>
     <string name="setup_extras_tools">Tools</string>
     <string name="setup_restricted_title">If Android blocked Notification or Usage access</string>
     <string name="setup_restricted_reason">If the first Notification or Usage access request was blocked, Android may now offer Allow restricted settings. Open App info, tap the three-dot menu, and select Allow restricted settings if it appears. Return to %1$s and retry the access request. Only do this for an APK you trust; %1$s cannot grant access itself.</string>

@@ -77,6 +77,11 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- Show the current default Home app in Setup, including launchers with no All Apps entry. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
         <!-- Icon packs advertise these actions (Nova and ADW contracts); only used to list packs in Appearance. -->
         <intent>
             <action android:name="com.novalauncher.THEME" />

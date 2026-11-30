@@ -245,17 +245,6 @@ private fun HubSettings(
 ) {
     val first = remember { FocusRequester() }
     val auditContext = androidx.compose.ui.platform.LocalContext.current
-    val hubActivity = auditContext as? android.app.Activity
-    val fromFlow = hubActivity?.intent?.getBooleanExtra("tenseven.settings.flow", false) == true
-
-    fun navigateTo(page: String) {
-        auditContext.startActivity(
-            Intent(auditContext, LauncherSettingsActivity::class.java)
-                .putExtra("tenseven.settings.category", page)
-                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-        )
-        hubActivity?.finish()
-    }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Column(
@@ -263,7 +252,8 @@ private fun HubSettings(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 val launcherSettingsContext = androidx.compose.ui.platform.LocalContext.current
-                Settings2BackLink {
+                val backLabel = if (content.navigation.showLauncherBack) "Back" else "All settings"
+                Settings2BackLink(label = backLabel) {
                     if (content.navigation.showLauncherBack) {
                         // Return to the already open Settings activity; do not start a second copy.
                         content.navigation.onBack()
@@ -284,12 +274,6 @@ private fun HubSettings(
                 hubCalendarSection(calendar)
                 HubSourceOptions(rows, enabled, enabled::toggle)
             }
-            Settings2FlowFooter(
-                backText = "Back",
-                nextText = "Next",
-                onBack = { if (fromFlow) navigateTo("appearance_home") else hubActivity?.finish() },
-                onNext = { navigateTo("lock") },
-            )
         }
     }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }

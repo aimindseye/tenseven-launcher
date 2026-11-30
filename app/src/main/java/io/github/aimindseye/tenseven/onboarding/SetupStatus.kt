@@ -4,6 +4,8 @@ import android.Manifest
 import android.app.AppOpsManager
 import android.app.role.RoleManager
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Process
 import io.github.aimindseye.tenseven.conversations.ConversationAccess
 import io.github.aimindseye.tenseven.platform.Capabilities
@@ -25,6 +27,7 @@ object SetupStatus {
             extrasChosen = ExtraAppsControl.enabledIds(context).isNotEmpty(),
             notificationListenerAvailable =
                 capabilities.hubNotifications != CapabilityStatus.Unavailable,
+            overlayAccess = capabilities.overlay == CapabilityStatus.Ready,
         )
     }
 
@@ -35,6 +38,18 @@ object SetupStatus {
         runCatching {
             context.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_HOME) == true
         }.getOrDefault(false)
+
+    fun defaultHomeLabel(context: Context): String? {
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val manager = context.packageManager
+        val match = manager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)
+        val packageName = match?.activityInfo?.packageName ?: return null
+        return match
+            .takeUnless { packageName == "android" || packageName == context.packageName }
+            ?.loadLabel(manager)
+            ?.toString()
+            ?.takeIf(String::isNotBlank)
+    }
 
     fun hasUsageAccess(context: Context): Boolean =
         runCatching {

@@ -5,30 +5,23 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class Settings2FlowTest {
-    @Test fun sixPagesInSetupOrder() {
-        assertEquals(
-            listOf("permissions", "appearance_home", "hub", "lock", "frames", "review"),
-            Settings2Flow.ordered,
-        )
+    @Test
+    fun categoryRoutesOldReviewLinkToAdvancedAndUnknownLinksToRoot() {
+        assertEquals("advanced", Settings2Flow.category("review"))
+        assertEquals("root", Settings2Flow.category("unknown"))
+        assertEquals("root", Settings2Flow.category(null))
+        listOf("permissions", "appearance_home", "themes", "lock", "optional_apps", "advanced").forEach { page ->
+            assertEquals(page, Settings2Flow.category(page))
+            assertEquals(if (page == "themes") "appearance_home" else "root", Settings2Flow.parent(page, false))
+            assertNull(Settings2Flow.parent(page, true))
+        }
+        assertNull(Settings2Flow.parent("root", false))
     }
 
-    @Test fun footerCanTraverseEachPage() {
-        assertEquals("permissions", Settings2Flow.next("root"))
-        assertEquals("appearance_home", Settings2Flow.next("permissions"))
-        assertEquals("hub", Settings2Flow.next("appearance_home"))
-        assertEquals("lock", Settings2Flow.next("hub"))
-        assertEquals("frames", Settings2Flow.next("lock"))
-        assertEquals("review", Settings2Flow.next("frames"))
-        assertNull(Settings2Flow.next("review"))
-        assertEquals("hub", Settings2Flow.previous("lock"))
-        assertEquals("root", Settings2Flow.previous("permissions"))
-        assertEquals(1, Settings2Flow.position("permissions"))
-        assertEquals(6, Settings2Flow.position("review"))
-        assertNull(Settings2Flow.previous("root"))
-    }
-
-    @Test fun themesReturnToAppearanceHome() {
-        assertEquals("appearance_home", Settings2Flow.previous("themes"))
-        assertEquals("appearance_home", Settings2Flow.next("themes"))
+    @Test
+    fun backLabelNamesTheActualDestination() {
+        assertEquals("Back to setup", Settings2Flow.backLabel("lock", true))
+        assertEquals("Appearance & Home", Settings2Flow.backLabel("themes", false))
+        assertEquals("All settings", Settings2Flow.backLabel("lock", false))
     }
 }

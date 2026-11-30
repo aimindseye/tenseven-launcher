@@ -189,7 +189,19 @@ class P2ScreenLifecycleTest {
         val privateApp = personal.copy(label = "Hidden private fixture", profileLabel = AppProfiles.PRIVATE)
         compose.setContent {
             MaterialTheme {
-                AppsScreen(listOf(personal, privateApp), remember { SableFocusMemory() }, {}, {}, {}, {}, {}, {}, true, {})
+                AppsScreen(
+                    apps = listOf(personal, privateApp),
+                    focusMemory = remember { SableFocusMemory() },
+                    onBack = {},
+                    onSearch = {},
+                    onLaunchApp = {},
+                    onLaunchSecond = {},
+                    onOpenPeek = {},
+                    onOpenAppInfo = {},
+                    privateSpaceLocked = true,
+                    onTogglePrivateSpace = {},
+                    drawer = AppDrawerLayout(columns = 4, iconSize = 32),
+                )
             }
         }
         compose.onNodeWithText("Personal fixture").assertExists()

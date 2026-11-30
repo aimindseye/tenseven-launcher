@@ -59,6 +59,7 @@ object LauncherBackup {
             "bb7_icon_size" to Type.NUMBER,
             "widgets_page" to Type.NUMBER,
             "bb7_desktop" to Type.TEXT,
+            LauncherWorkspace.KEY to Type.TEXT,
             "grid_columns" to Type.NUMBER,
             "grid_labels" to Type.NUMBER,
             "lock_layer" to Type.NUMBER,
@@ -140,12 +141,17 @@ object LauncherBackup {
                                     ?.let { list -> BackupValue.Items(list.filterIsInstance<String>().toSet()) }
                             }
                         } ?: error("Wrong value for $name")
+                    if (name == LauncherWorkspace.KEY) {
+                        require(value is BackupValue.Text && LauncherWorkspace.decode(value.value) != null) {
+                            "Invalid Home layout"
+                        }
+                    }
                     put(name, value)
                 }
             }
         }
 
-    private fun quote(text: String): String {
+    internal fun quote(text: String): String {
         val out = StringBuilder("\"")
         for (c in text) {
             when {
@@ -162,7 +168,7 @@ object LauncherBackup {
     }
 
     /** Just enough JSON for this file: objects, arrays, strings, integers, booleans and null. */
-    private class Json(
+    internal class Json(
         private val text: String,
     ) {
         private var pos = 0

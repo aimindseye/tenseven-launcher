@@ -75,13 +75,7 @@ internal fun ActiveFramesPage(
     Column(Modifier.fillMaxSize()) {
         if (shown(HomeLayout.STATUS_RINGS) && dials.isNotEmpty()) StatusDialsRow(onOpenSettings, dials)
         if (shown(HomeLayout.WEATHER)) {
-            DateHeader(
-                refreshGeneration,
-                snapshot.hubApps.filter { it.packageName in enabledApps }.sumOf { it.count },
-                onShowHub,
-                !strip,
-                if (dials.isEmpty()) onOpenSettings else null,
-            )
+            DateHeader(refreshGeneration)
             if (strip) HomeNotificationStrip(snapshot.hubApps, enabledApps, expanded, onShowHub, onOpenApp = onOpenNotificationApp)
         }
         HomeNowPlayingStrip(Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
