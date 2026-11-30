@@ -4,13 +4,13 @@ import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
-import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.time.YearMonth
@@ -22,7 +22,7 @@ class CalendarMonthWidgetBehaviorTest {
     @Test
     fun aWidgetDayOpensThatDaysAgenda() {
         Views.permission(Manifest.permission.READ_CALENDAR, false)
-        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val context = RuntimeEnvironment.getApplication()
         val link =
             Intent(context, TenSevenCalendarActivity::class.java)
                 .putExtra(CalendarMonthWidgetModel.EXTRA_DATE, "2026-12-03")
@@ -42,7 +42,7 @@ class CalendarMonthWidgetBehaviorTest {
 
     @Test
     fun theWidgetLaysOutTheMonthAndBusyDays() {
-        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val context = RuntimeEnvironment.getApplication()
         val december = YearMonth.of(2026, 12)
         val zone = java.time.ZoneId.systemDefault()
         val start = LocalDate.of(2026, 12, 3).atTime(9, 0).atZone(zone).toInstant().toEpochMilli()
