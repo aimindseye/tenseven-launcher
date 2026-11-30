@@ -88,6 +88,24 @@ Do Not Disturb permission may be needed for Silent.
 
 The notification setting is shown with show-all disabled; the storage dial is shown enabled in the second capture.
 
+## Phone and Calendar companions
+
+TenSeven Phone and TenSeven Calendar install separately. Launcher Settings → Optional apps shows
+which are installed.
+
+The bottom bar's green Phone opens your default phone app. With TenSeven Phone installed and set
+as Android's default Phone app, the bottom bar follows the call: while a call rings, green Phone
+answers and the red End call declines; during a call, green Phone returns to the call screen and
+End call ends it. With no call, End call is dimmed and keyboard focus skips it. TenSeven Phone
+shares the call only with apps signed with the same key (the matching TenSeven Launcher build).
+
+TenSeven Calendar adds a **TenSeven month** widget: this month with the Calendar app's busy rings
+(time booked between 08:00 and 20:00). Tap a day to open its agenda, or the month name to open
+Calendar. Add it from Home: touch and hold, **Add**, **Android widget**. It follows the calendars and
+week start chosen in Calendar, and moves to the new day at midnight.
+
+On a Home page with no widget, shortcuts sit just above the bottom bar.
+
 ## Hub and peek
 
 Hub navigation has ten actions: Hub, Messages, Email, Unread, Search, Calls, Calendar,

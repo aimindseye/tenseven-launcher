@@ -15,3 +15,12 @@ The redesign uses the approved compact Home on Titan 2 and targets Zinwa Q27 and
 | VIS-01–02 | Compare the default appearance with Android colors, a custom theme, different wallpapers and an icon pack. Compare Small, Medium and Large icons in Home and All Apps. Verify the compact layout, focus and icon sizes on each of the three target devices. |
 
 Hardware results and GitHub CI are recorded in the PR. The required acceptance threshold is 80% line coverage on new executable lines.
+
+## Deliverable 2
+
+| Design IDs | Implementation and review evidence |
+| --- | --- |
+| CALL-01–03 | Without TenSeven Phone as the default Phone app, green Phone opens the default dialer and End call is dimmed and skipped by focus. With it, ringing shows Answer and a red Decline; an active call shows Return to call and a red End call. The launcher reads the call from TenSeven Phone's call-state provider, guarded by a signature permission, and refreshes when Phone reports a change or Home resumes. |
+| WID-02 | Calendar supplies the **TenSeven month** app widget with the month view's busy rings (`D5CalendarBusy`). A day tap opens that day's agenda; the month title opens Calendar. It follows Calendar's selected calendars and week start and refreshes every 30 minutes, at midnight and when Calendar closes. |
+| APP-02 | Launcher Settings → Optional apps shows whether Phone and Calendar are installed, opens them, and links to Android's default-apps screen for the Phone role. |
+| Home | A Home page without widgets places its shortcuts above the bottom bar. |

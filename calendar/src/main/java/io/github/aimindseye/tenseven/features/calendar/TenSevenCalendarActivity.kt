@@ -179,7 +179,32 @@ class TenSevenCalendarActivity : Activity() {
         mode = getSharedPreferences("tenseven_calendar_view", MODE_PRIVATE)
             .getString("default_view", "Today")
             ?.takeIf { it in listOf("Today", "Week", "Month", "Day") } ?: "Today"
+        openAgendaFrom(intent)
         render()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (openAgendaFrom(intent)) {
+            load()
+            render()
+        }
+    }
+
+    /** A month-widget day tap: show that day's agenda. Returns false when the intent names no date. */
+    private fun openAgendaFrom(intent: Intent?): Boolean {
+        val day = CalendarMonthWidgetModel.date(intent?.getStringExtra(CalendarMonthWidgetModel.EXTRA_DATE)) ?: return false
+        selected = day
+        month = YearMonth.from(day)
+        mode = "Day"
+        return true
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // Calendar choices made here (selected calendars, week start) show on the month widget too.
+        CalendarMonthWidgetReceiver.refresh(this)
     }
 
     // Keyboard phones without arrow keys move with I J K L; typing in a field keeps its letters.

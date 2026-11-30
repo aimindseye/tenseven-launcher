@@ -15,6 +15,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -62,6 +63,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.aimindseye.tenseven.design.sableFocusRing
 import io.github.aimindseye.tenseven.model.AppEntry
+import io.github.aimindseye.tenseven.model.CompanionPackages
+import io.github.aimindseye.tenseven.model.GreenPhoneAction
+import io.github.aimindseye.tenseven.model.HomeShortcutPlacement
 import io.github.aimindseye.tenseven.model.LauncherWorkspace
 import io.github.aimindseye.tenseven.model.TablerGlyphPaths
 import io.github.aimindseye.tenseven.model.stableKey
@@ -190,7 +194,8 @@ internal fun LauncherHome(
             },
     ) {
         DateHeader(refreshGeneration, compact = true)
-        Box(
+        val shownWidgets = if (controller != null) widgetIds.distinct() else emptyList()
+        BoxWithConstraints(
             Modifier.weight(1f).fillMaxWidth().pointerInput(actions.doubleTapLock) {
                 detectTapGestures(
                     onLongPress = { editing = true },
@@ -198,11 +203,22 @@ internal fun LauncherHome(
                 )
             },
         ) {
+            // With no widget on the page, shortcuts sit just above the bottom bar, within thumb reach.
             Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 8.dp),
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight)
+                    .padding(horizontal = 8.dp),
+                verticalArrangement =
+                    if (HomeShortcutPlacement.atBottom(shownWidgets.size, emptyPage && !editing)) {
+                        Arrangement.Bottom
+                    } else {
+                        Arrangement.Top
+                    },
             ) {
                 if (controller != null) {
-                    for (id in widgetIds.distinct()) {
+                    for (id in shownWidgets) {
                         androidx.compose.runtime.key(id) {
                             WidgetItem(
                                 controller,
@@ -491,6 +507,7 @@ internal fun LauncherHomeDock(
     val unread = rememberReferenceUnread()
     val status = rememberPlatformCapabilities().hubNotifications
     val context = LocalContext.current
+    val (call, callBridge) = rememberDockCall(enabled = !preview)
     val accent = MaterialTheme.colorScheme.primary
     val openApps by rememberUpdatedState(actions.allApps)
     val drawerFocus = remember { FocusRequester() }
@@ -538,15 +555,27 @@ internal fun LauncherHomeDock(
             star = unread > 0 && !preview,
         )
         DockButton(
-            "Phone",
+            call.green.label,
             "phone",
             actions.intent.takeUnless { preview }?.let { start ->
                 {
-                    val intent = Intent(Intent.ACTION_DIAL)
-                    val telecom = context.getSystemService(android.telecom.TelecomManager::class.java)
-                    val dialer = telecom?.defaultDialerPackage
-                    val explicit = dialer?.let { Intent(intent).setPackage(it) }
-                    start(explicit?.takeIf { it.resolveActivity(context.packageManager) != null } ?: intent)
+                    when (call.green) {
+                        GreenPhoneAction.Answer -> {
+                            if (!callBridge.perform(CompanionPackages.ANSWER)) callBridge.showCall(start)
+                        }
+
+                        GreenPhoneAction.ReturnToCall -> {
+                            callBridge.showCall(start)
+                        }
+
+                        GreenPhoneAction.OpenDialer -> {
+                            val intent = Intent(Intent.ACTION_DIAL)
+                            val telecom = context.getSystemService(android.telecom.TelecomManager::class.java)
+                            val dialer = telecom?.defaultDialerPackage
+                            val explicit = dialer?.let { Intent(intent).setPackage(it) }
+                            start(explicit?.takeIf { it.resolveActivity(context.packageManager) != null } ?: intent)
+                        }
+                    }
                 }
             },
             tint = Color(0xFF318955),
@@ -577,7 +606,12 @@ internal fun LauncherHomeDock(
                 }
             }
         }
-        DockButton("End call", "phone-off", null)
+        DockButton(
+            call.end.label,
+            "phone-off",
+            call.end.method?.takeUnless { preview }?.let { method -> { callBridge.perform(method) } },
+            tint = if (call.endEnabled) Color(0xFFD5453B) else MaterialTheme.colorScheme.onSurface,
+        )
         DockButton(
             "Camera",
             "camera",

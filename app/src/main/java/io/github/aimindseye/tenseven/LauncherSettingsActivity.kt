@@ -342,9 +342,7 @@ private val launcherPageBody: @Composable (
             }
 
             "optional_apps" -> {
-                Text("Your installed Android apps work with TenSeven. Optional TenSeven companions install separately.")
-                Text("Phone and Calendar are planned for the next deliverable.")
-                Text("Notes, Tasks, Media and Compass are planned for the following deliverable.")
+                OptionalAppsPage(context)
             }
 
             "advanced" -> {
@@ -352,6 +350,48 @@ private val launcherPageBody: @Composable (
             }
         }
     }
+}
+
+/** APP-02: TenSeven Phone and Calendar install separately; this page says which are present and what each adds. */
+@Composable
+private fun OptionalAppsPage(context: android.content.Context) {
+    Text(
+        "Your installed Android apps work with TenSeven. TenSeven Phone and Calendar install separately, " +
+            "from the Complete download or on their own.",
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    val phone =
+        io.github.aimindseye.tenseven.platform.CompanionLaunches
+            .intent(context, "tenseven_phone")
+    val calendar =
+        io.github.aimindseye.tenseven.platform.CompanionLaunches
+            .intent(context, "tenseven_calendar")
+    Section("TenSeven Phone")
+    if (phone != null) {
+        Card("Open TenSeven Phone", "Installed", false) { runCatching { context.startActivity(phone) } }
+        Card(
+            "Make it the default Phone app",
+            "Then green Phone answers or returns to a call, and End call declines or ends it, right from Home.",
+            false,
+        ) { runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) } }
+    } else {
+        Text("Not installed. Green Phone opens your default phone app.", style = MaterialTheme.typography.bodySmall)
+    }
+    Section("TenSeven Calendar")
+    if (calendar != null) {
+        Card("Open TenSeven Calendar", "Installed", false) { runCatching { context.startActivity(calendar) } }
+        Text(
+            "Add the month widget: touch and hold Home, choose Add, then Android widget, then TenSeven month.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+    } else {
+        Text("Not installed. Add it for the month widget with busy rings.", style = MaterialTheme.typography.bodySmall)
+    }
+    Text(
+        "Notes, Tasks, Media and Compass are planned for the following deliverable.",
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodySmall,
+    )
 }
 
 private val launcherAppearancePage: @Composable (

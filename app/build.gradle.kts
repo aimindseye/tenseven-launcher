@@ -48,6 +48,8 @@ android {
         // Full-only P1 qualification build; update code and name for every distributed test APK.
         versionCode = 18
         versionName = "1.0.0"
+        // TenSeven Phone build that this launcher may ask about the current call (same signing key only).
+        manifestPlaceholders["phonePackage"] = "io.github.aimindseye.tenseven.phone"
     }
 
     signingConfigs {
@@ -65,6 +67,7 @@ android {
         debug {
             applicationIdSuffix = ".debug.l0"
             versionNameSuffix = "-debug"
+            manifestPlaceholders["phonePackage"] = "io.github.aimindseye.tenseven.phone.debug"
         }
         release {
             // R8: shrinks, optimises and obfuscates (renames) the app's code, and removes unused resources.

@@ -53,6 +53,9 @@
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <!-- Current call state and Answer / Decline / End call through TenSeven Phone. A signature permission that
+         TenSeven Phone defines, so only a Phone build signed with this launcher's key grants it. -->
+    <uses-permission android:name="${phonePackage}.permission.CALL_CONTROL" />
 
 
     <queries>
