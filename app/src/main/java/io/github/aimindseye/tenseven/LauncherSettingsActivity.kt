@@ -374,8 +374,7 @@ private fun Settings2PeoplePermissions(
     }
     Card(
         "Photos · " + if (access.photosGranted) "Allowed" else "Not allowed",
-        "Optional access to images for wallpaper and media features. Without access: built-in " +
-            "backgrounds and Home continue to work.",
+        stringResource(R.string.setup_photos_reason),
         false,
     ) {
         val permission =

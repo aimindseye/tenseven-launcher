@@ -31,6 +31,7 @@
     <string name="setup_contacts_reason">Names and one phone number per person appear on the Hub\'s Contacts tab, and let messages from the same person in different apps group together. Read on the phone when needed; never stored or sent.</string>
     <string name="setup_contacts_action">Allow contacts</string>
 
+    <string name="setup_photos_reason">Lets TenSeven count local images for its photo features. Pictures stay on your device.</string>
     <string name="setup_photos_action">Allow photos</string>
 
 

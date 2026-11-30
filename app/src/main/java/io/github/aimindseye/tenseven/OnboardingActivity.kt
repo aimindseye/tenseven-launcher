@@ -520,7 +520,7 @@ private fun permissionCopy(step: SetupStep): SetupPermissionCopy =
                 "Photos",
                 "photo",
                 stringResource(R.string.setup_photos_action),
-                "Lets TenSeven use local images for wallpaper and photo features. Pictures stay on your device.",
+                stringResource(R.string.setup_photos_reason),
             )
         }
 
