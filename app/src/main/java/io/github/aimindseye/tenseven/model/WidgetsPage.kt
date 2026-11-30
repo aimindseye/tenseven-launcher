@@ -57,7 +57,19 @@ object WidgetSizing {
     fun resize(
         current: Int,
         steps: Int,
-    ): Int = (current.toLong() + steps.toLong() * RESIZE_STEP_DP).coerceIn(MIN_DP.toLong(), MAX_DP.toLong()).toInt()
+        bounds: IntRange = MIN_DP..MAX_DP,
+    ): Int = (current.toLong() + steps.toLong() * RESIZE_STEP_DP).coerceIn(bounds.first.toLong(), bounds.last.toLong()).toInt()
+
+    /** The host caps vertical growth while honoring a provider's reported resize bounds. */
+    fun boundsDp(
+        minimumPx: Int,
+        maximumPx: Int,
+        density: Float,
+    ): IntRange {
+        val maximum = if (maximumPx > 0 && density > 0f) heightDp(maximumPx, density) else MAX_DP
+        val minimum = if (minimumPx > 0 && density > 0f) heightDp(minimumPx, density) else MIN_DP
+        return minimum.coerceAtMost(maximum)..maximum
+    }
 
     /** The height a widget asks for ([minHeightPx] is in pixels, as AppWidgetProviderInfo reports it), kept in range. */
     fun heightDp(

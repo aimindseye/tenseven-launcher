@@ -125,6 +125,8 @@ internal fun StartStrip(
     onSpeedDial: (Char) -> Unit,
     onCommand: () -> Unit,
     onEditHome: () -> Unit,
+    launcherHome: Boolean = false,
+    restoreWorkspaceFocus: Boolean = false,
     page: @Composable (Int) -> Unit,
 ) {
     val speedDialKeys = remember { SpeedDialKeys() }
@@ -148,6 +150,7 @@ internal fun StartStrip(
                 .focusable()
                 // A swipe down on Home that no page used (they scroll vertically themselves) opens Command.
                 .pointerInput(onCommand, swipePx) {
+                    if (launcherHome) return@pointerInput
                     var dragged = 0f
                     detectVerticalDragGestures(
                         onDragStart = { dragged = 0f },
@@ -155,15 +158,17 @@ internal fun StartStrip(
                     ) { _, amount -> dragged += amount }
                 },
     ) {
-        LaunchedEffect(Unit) { runCatching { homeFocus.requestFocus() } }
+        LaunchedEffect(Unit) {
+            if (!restoreWorkspaceFocus) runCatching { homeFocus.requestFocus() }
+        }
         HorizontalPager(
             state = state,
             beyondViewportPageCount = 0,
             // Hub handles right swipe -> its Settings panel; left swipe -> Home.
-            userScrollEnabled = state.currentPage - pageLead != StartPages.HUB,
+            userScrollEnabled = !launcherHome && state.currentPage - pageLead != StartPages.HUB,
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) { index -> page(index) }
-        if (state.currentPage != StartPages.HUB + pageLead) {
+        if (!launcherHome && state.currentPage != StartPages.HUB + pageLead) {
             HomeHintFooter(HomeHints.BB10, Bb10Text.copy(alpha = 0.6f))
             ReferenceHomeBar(
                 slots = quickSlots,
@@ -344,14 +349,10 @@ internal fun StatusDialsRow(
  * Today's date under the status dials. The date follows the
  * locale and turns over at midnight; there is no clock here.
  */
-@Suppress("UNUSED_PARAMETER")
 @Composable
 internal fun DateHeader(
     refreshGeneration: Int,
-    unread: Int,
-    onShowHub: () -> Unit,
-    showLegacyBadge: Boolean = true,
-    onOpenSettings: (() -> Unit)? = null,
+    compact: Boolean = false,
 ) {
     val locale = Locale.getDefault()
     val today by
@@ -378,7 +379,7 @@ internal fun DateHeader(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = dateText,
-                fontSize = (23.sp * header.size.multiplier),
+                fontSize = ((if (compact) 18 else 23).sp * header.size.multiplier),
                 color = Bb10Text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -398,10 +399,11 @@ internal fun Bb10ThemeWithPeek(
     edgeEnabled: Boolean,
     onPeekChange: (Boolean) -> Unit,
     onOpenHub: () -> Unit,
+    launcherHome: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     Bb10Theme(appearance) {
-        HubPeekHost(peekOpen, edgeEnabled, onPeekChange, onOpenHub, content)
+        HubPeekHost(peekOpen, edgeEnabled, onPeekChange, onOpenHub, launcherHome, content)
     }
 }
 

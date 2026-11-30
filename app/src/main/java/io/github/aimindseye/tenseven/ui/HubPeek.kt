@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -83,6 +84,7 @@ internal fun HubPeekHost(
     edgeEnabled: Boolean,
     onPeekChange: (Boolean) -> Unit,
     onOpenHub: () -> Unit,
+    launcherHome: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     // With gesture navigation Android takes a swipe from the left edge for Back before the app sees it (a small "<"
@@ -101,8 +103,8 @@ internal fun HubPeekHost(
     }
     Box(
         modifier =
-            Modifier.fillMaxSize().onSizeChanged { heightPx = it.height }.pointerInput(edgeEnabled, peekOpen) {
-                if (!edgeEnabled || peekOpen) return@pointerInput
+            Modifier.fillMaxSize().onSizeChanged { heightPx = it.height }.pointerInput(edgeEnabled, peekOpen, launcherHome) {
+                if (!edgeEnabled || peekOpen || launcherHome) return@pointerInput
                 val edge = EDGE_DP.dp.toPx()
                 val slop = viewConfiguration.touchSlop
                 awaitEachGesture {
@@ -131,7 +133,7 @@ internal fun HubPeekHost(
         content()
         if (peekOpen) {
             HubContrastTheme {
-                HubPeekPanel(onClose = { onPeekChange(false) }, onOpenHub = {
+                HubPeekPanel(launcherHome = launcherHome, onClose = { onPeekChange(false) }, onOpenHub = {
                     onPeekChange(false)
                     onOpenHub()
                 })
@@ -194,6 +196,7 @@ private fun PeekPanelContents(
 /** Peek inherits the same user-selected Launcher/Phone appearance as Hub. */
 @Composable
 private fun HubPeekPanel(
+    launcherHome: Boolean,
     onClose: () -> Unit,
     onOpenHub: () -> Unit,
 ) {
@@ -236,7 +239,18 @@ private fun HubPeekPanel(
             Modifier
                 .fillMaxSize()
                 .background(Color.Black.copy(alpha = 0.45f * slide.value))
-                .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }, onClick = onClose)
+                .pointerInput(launcherHome) {
+                    if (!launcherHome) return@pointerInput
+                    var distance = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { distance = 0f },
+                        onDragEnd = {
+                            val threshold = viewConfiguration.touchSlop * 2
+                            if (distance > threshold) onOpenHub()
+                            if (distance < -threshold) onClose()
+                        },
+                    ) { _, delta -> distance += delta }
+                }.clickable(indication = null, interactionSource = remember { MutableInteractionSource() }, onClick = onClose)
                 .onPreviewKeyEvent { event ->
                     if (event.key == Key.Escape && event.type == KeyEventType.KeyDown) {
                         onClose()

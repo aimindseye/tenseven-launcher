@@ -1,0 +1,114 @@
+package io.github.aimindseye.tenseven.model
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LauncherWorkspaceTest {
+    private val initial = LauncherWorkspace(listOf(listOf("calendar", "notes", "tasks")))
+    private val id = "folder:organize"
+
+    @Test
+    fun groupsInTargetSlotAndExcludesDuplicatesWhileAppending() {
+        val grouped = initial.group(0, "notes", "calendar", id)
+        assertEquals(listOf(id, "tasks"), grouped.pages.single())
+        assertEquals(listOf("calendar", "notes"), grouped.folders.getValue(id).members)
+
+        val added = grouped.group(0, "tasks", id, "folder:unused")
+        assertEquals(listOf(id), added.pages.single())
+        val selected = added.addToFolder(id, listOf("calendar", "camera", "camera", "folder:avoid"))
+        assertEquals(listOf("calendar", "notes", "tasks", "camera"), selected.folders.getValue(id).members)
+    }
+
+    @Test
+    fun renamesReordersAndRemovesWithoutChangingTheStableId() {
+        val grouped = initial.group(0, "notes", "calendar", id)
+        val renamed = grouped.rename(id, "  Organize  ")
+        val reversed = renamed.moveInFolder(id, "notes", -1)
+        val removed = reversed.removeFromFolder(id, "calendar")
+        assertEquals(listOf(id, "tasks"), removed.pages.single())
+        assertEquals(HomeFolder("Organize", listOf("notes")), removed.folders.getValue(id))
+        assertEquals(removed, removed.rename(id, "  "))
+        assertEquals(removed, removed.moveInFolder(id, "notes", 1))
+        assertEquals(removed, removed.moveInFolder(id, "missing", 1))
+        assertEquals(removed, removed.removeFromFolder("missing", "notes"))
+        assertEquals(LauncherWorkspace(listOf(listOf("tasks"))), removed.remove(0, id))
+    }
+
+    @Test
+    fun pagesDoNotAcceptInvalidOrDuplicateShortcuts() {
+        val workspace = initial.createPage()
+        assertEquals(initial.pages.single(), workspace.pages.first())
+        assertTrue(workspace.pages.last().isEmpty())
+        val added = workspace.add(1, listOf("camera", "", "camera", "folder:invalid", "x".repeat(513)))
+        assertEquals(listOf("camera"), added.pages.last())
+        assertEquals(added, added.add(3, listOf("phone")))
+        assertEquals(added, added.remove(1, "missing"))
+        val full = (1..LauncherWorkspace.MAX_PAGES).fold(added) { result, _ -> result.createPage() }
+        assertEquals(LauncherWorkspace.MAX_PAGES, full.pages.size)
+        assertEquals(full, full.createPage())
+    }
+
+    @Test
+    fun ignoresSelfDropsAndInvalidTargets() {
+        assertEquals(initial, initial.group(0, "notes", "notes", id))
+        assertEquals(initial, initial.group(-1, "notes", "calendar", id))
+        assertEquals(initial, initial.group(0, "notes", "missing", id))
+        assertEquals(initial, initial.group(0, "notes", "calendar", "invalid"))
+        val first = initial.group(0, "notes", "calendar", id)
+        assertEquals(first, first.group(0, id, "tasks", "folder:other"))
+    }
+
+    @Test
+    fun importsPlacedAndUnplacedLegacyFolderMembership() {
+        val legacy =
+            LauncherWorkspace.fromLegacy(
+                desktop = listOf("clock", "folder:Organize"),
+                favorites = listOf("clock", "tasks"),
+                folderNames = listOf("Travel", "Organize"),
+            ) { name ->
+                if (name == "Organize") listOf("calendar", "unavailable", "calendar", "folder:nested") else listOf("map")
+            }
+        assertEquals(listOf("clock", "folder:Organize", "tasks", "folder:Travel"), legacy.pages.single())
+        assertEquals(listOf("calendar", "unavailable"), legacy.folders.getValue("folder:Organize").members)
+        assertEquals(listOf("map"), legacy.folders.getValue("folder:Travel").members)
+    }
+
+    @Test
+    fun backupAndRestoreCarryPagePlacementNameAndUnavailableMembersTogether() {
+        val name = "Música \"Work\" \\ 日本語"
+        val original =
+            initial
+                .createPage()
+                .add(1, listOf("camera", "unavailable"))
+                .group(1, "camera", "unavailable", id)
+                .rename(id, name)
+        val encoded = LauncherWorkspace.encode(original)
+        val exported = LauncherBackup.select(mapOf(LauncherWorkspace.KEY to encoded, "home_page_4" to 1))
+        assertFalse(exported.containsKey("home_page_4"))
+        val decoded = LauncherBackup.decode(LauncherBackup.encode(exported)).getOrThrow()
+        val restored = (decoded.getValue(LauncherWorkspace.KEY) as BackupValue.Text).value
+        assertEquals(original, LauncherWorkspace.decode(restored))
+    }
+
+    @Test
+    fun rejectsMalformedAndInconsistentBackups() {
+        listOf(
+            "",
+            "null",
+            """{"pages":[],"folders":{}}""",
+            """{"pages":[["a","a"]],"folders":{}}""",
+            """{"pages":[["folder:missing"]],"folders":{}}""",
+            """{"pages":[[]],"folders":{"folder:unused":["Name",[]]}}""",
+            """{"pages":[["folder:bad"]],"folders":{"folder:bad":["   ",[]]}}""",
+            """{"pages":[["folder:bad"]],"folders":{"folder:bad":["Name",["folder:bad"]]}}""",
+        ).forEach { invalid ->
+            assertNull(LauncherWorkspace.decode(invalid))
+            val backup = LauncherBackup.encode(mapOf(LauncherWorkspace.KEY to BackupValue.Text(invalid)))
+            assertNotNull(LauncherBackup.decode(backup).exceptionOrNull())
+        }
+    }
+}

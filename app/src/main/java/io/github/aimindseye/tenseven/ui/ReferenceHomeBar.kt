@@ -35,7 +35,7 @@ import io.github.aimindseye.tenseven.model.StartPages
 import io.github.aimindseye.tenseven.model.TablerGlyphPaths
 
 @Composable
-private fun rememberReferenceUnread(): Int {
+internal fun rememberReferenceUnread(): Int {
     val capabilities = rememberPlatformCapabilities()
     val revision = rememberHubRevision()
     val context = androidx.compose.ui.platform.LocalContext.current

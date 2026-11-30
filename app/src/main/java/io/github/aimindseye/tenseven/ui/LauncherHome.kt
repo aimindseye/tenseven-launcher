@@ -1,0 +1,604 @@
+package io.github.aimindseye.tenseven.ui
+
+import android.appwidget.AppWidgetProviderInfo
+import android.content.Intent
+import android.provider.MediaStore
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.aimindseye.tenseven.design.sableFocusRing
+import io.github.aimindseye.tenseven.model.AppEntry
+import io.github.aimindseye.tenseven.model.LauncherWorkspace
+import io.github.aimindseye.tenseven.model.TablerGlyphPaths
+import io.github.aimindseye.tenseven.model.stableKey
+import io.github.aimindseye.tenseven.platform.CapabilityStatus
+import io.github.aimindseye.tenseven.platform.StartStateRepository
+import io.github.aimindseye.tenseven.platform.WidgetHostController
+import io.github.aimindseye.tenseven.platform.WidgetHostStore
+import io.github.aimindseye.tenseven.platform.WidgetTarget
+import java.util.UUID
+import kotlin.math.abs
+
+@Composable
+internal fun rememberLauncherWorkspace(
+    repository: StartStateRepository,
+    apps: List<AppEntry>,
+    separateWidgets: Boolean,
+): LauncherWorkspace {
+    val context = LocalContext.current
+    var saved by remember(repository) { mutableStateOf(repository.loadWorkspace()) }
+    DisposableEffect(repository) {
+        val stop = repository.onWorkspaceChanged { saved = repository.loadWorkspace() }
+        saved = repository.loadWorkspace()
+        onDispose(stop)
+    }
+    val legacy =
+        remember(repository, apps, saved, separateWidgets) {
+            val migrated =
+                LauncherWorkspace.fromLegacy(
+                    desktop = repository.loadBb7Desktop(),
+                    favorites = repository.loadHomeApps() ?: defaultHomeApps(apps, context).map { it.stableKey() },
+                    folderNames = Bb7Folders.names(context),
+                ) { Bb7Folders.contents(context, it) }
+            if (separateWidgets && migrated.pages.size == 1) migrated.createPage() else migrated
+        }
+    LaunchedEffect(repository, saved, legacy, apps.isNotEmpty()) {
+        if (saved == null && (apps.isNotEmpty() || legacy.pages.first().isNotEmpty())) {
+            repository.saveWorkspace(legacy)
+        }
+    }
+    return saved ?: legacy
+}
+
+internal class LauncherHomeActions(
+    val selectPage: (Int) -> Unit,
+    val change: (LauncherWorkspace) -> Unit,
+    val launch: (AppEntry) -> Unit,
+    val allApps: () -> Unit,
+    val peek: () -> Unit,
+    val hub: () -> Unit,
+    val settings: () -> Unit,
+    val wallpaper: () -> Unit,
+    val intent: (Intent) -> Unit,
+    val doubleTapLock: (() -> Unit)? = null,
+)
+
+internal class LauncherHomeWidgets(
+    val controller: WidgetHostController?,
+    val homeIds: List<Int>,
+    val legacyIds: List<Int>,
+)
+
+@Suppress("LongMethod", "LongParameterList", "CyclomaticComplexMethod")
+@Composable
+internal fun LauncherHome(
+    workspace: LauncherWorkspace,
+    page: Int,
+    apps: List<AppEntry>,
+    focusedKey: String?,
+    rememberFocus: (String) -> Unit,
+    columns: Int,
+    iconSize: Int,
+    labels: Boolean,
+    refreshGeneration: Int,
+    editRequest: Int,
+    initialEditing: Boolean,
+    widgets: LauncherHomeWidgets,
+    actions: LauncherHomeActions,
+) {
+    val context = LocalContext.current
+    val widgetStore = remember(context) { WidgetHostStore(context) }
+    val appMap = remember(apps) { apps.associateBy { it.stableKey() } }
+    val slots = workspace.pages[page]
+    val controller = widgets.controller
+    val widgetIds =
+        widgets.homeIds.filter { widgetStore.page(it).coerceIn(workspace.pages.indices) == page } +
+            widgets.legacyIds.filter { page == minOf(1, workspace.pages.lastIndex) }
+    var editing by rememberSaveable { mutableStateOf(initialEditing) }
+    var contentPicker by remember { mutableStateOf(false) }
+    var appPicker by remember { mutableStateOf(false) }
+    var widgetPicker by remember { mutableStateOf<List<AppWidgetProviderInfo>?>(null) }
+    var folder by rememberSaveable { mutableStateOf<String?>(null) }
+    var shortcutMenu by remember { mutableStateOf<String?>(null) }
+    var groupSource by remember { mutableStateOf<String?>(null) }
+    var moveWidget by remember { mutableStateOf<Int?>(null) }
+
+    fun group(
+        source: String,
+        target: String,
+    ) {
+        actions.change(workspace.group(page, source, target, "folder:" + UUID.randomUUID()))
+    }
+
+    BackHandler(enabled = editing && !contentPicker && folder == null) {
+        editing = false
+    }
+    LaunchedEffect(editRequest) { if (editRequest > 0) editing = true }
+
+    val horizontal by rememberUpdatedState<(Boolean) -> Unit> { right ->
+        when {
+            right && page == 0 -> actions.peek()
+            right -> actions.selectPage(page - 1)
+            page < workspace.pages.lastIndex -> actions.selectPage(page + 1)
+        }
+    }
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background.copy(alpha = LocalHomeBackdrop.current.coerceAtLeast(0.87f)))
+            .testTag("launcher-home")
+            .pointerInput(Unit) {
+                var distance = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { distance = 0f },
+                    onDragEnd = {
+                        if (abs(distance) >= viewConfiguration.touchSlop * 2) horizontal(distance > 0)
+                    },
+                ) { _, dx -> distance += dx }
+            },
+    ) {
+        DateHeader(refreshGeneration, compact = true)
+        Box(
+            Modifier.weight(1f).fillMaxWidth().pointerInput(actions.doubleTapLock) {
+                detectTapGestures(
+                    onLongPress = { editing = true },
+                    onDoubleTap = actions.doubleTapLock?.let { lock -> { lock() } },
+                )
+            },
+        ) {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 8.dp),
+            ) {
+                if (controller != null) {
+                    for (id in widgetIds.distinct()) {
+                        androidx.compose.runtime.key(id) {
+                            WidgetItem(
+                                controller,
+                                id,
+                                editing,
+                                onMovePage = if (workspace.pages.size > 1) ({ moveWidget = id }) else null,
+                            )
+                        }
+                    }
+                }
+                HomeShortcuts(
+                    slots = slots.filter { it in workspace.folders || it in appMap },
+                    workspace = workspace,
+                    apps = appMap,
+                    columns = columns,
+                    iconSize = iconSize,
+                    labels = labels,
+                    focusedKey = focusedKey,
+                    rememberFocus = rememberFocus,
+                    onActivate = { key ->
+                        if (key in workspace.folders) folder = key else appMap[key]?.let(actions.launch)
+                    },
+                    onMenu = { shortcutMenu = it },
+                    onDrop = ::group,
+                )
+            }
+        }
+        if (editing) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                TextButton(onClick = { contentPicker = true }, modifier = Modifier.sableFocusRing()) { Text("Add") }
+                TextButton(onClick = actions.wallpaper, modifier = Modifier.sableFocusRing()) { Text("Wallpaper") }
+                TextButton(onClick = actions.settings, modifier = Modifier.sableFocusRing()) { Text("Settings") }
+                TextButton(onClick = { editing = false }, modifier = Modifier.sableFocusRing()) { Text("Done") }
+            }
+        }
+        LauncherHomeDock(page, workspace.pages.size, actions, focusedKey = focusedKey, rememberFocus = rememberFocus)
+    }
+
+    if (contentPicker) {
+        HomeChoices("Add to Home", onDismiss = { contentPicker = false }) {
+            HomeChoice("App shortcuts") {
+                contentPicker = false
+                appPicker = true
+            }
+            if (controller != null) {
+                HomeChoice("Android widget") {
+                    contentPicker = false
+                    widgetPicker = controller.providers()
+                }
+            }
+            if (workspace.pages.size < LauncherWorkspace.MAX_PAGES) {
+                HomeChoice("New page") {
+                    actions.change(workspace.createPage())
+                    actions.selectPage(workspace.pages.size)
+                    contentPicker = false
+                }
+            }
+        }
+    }
+    if (appPicker) {
+        HomeAppPicker(apps, slots, onDismiss = { appPicker = false }) {
+            actions.change(workspace.add(page, it))
+            appPicker = false
+        }
+    }
+    widgetPicker?.let { providers ->
+        WidgetPicker(providers, onPick = {
+            widgetPicker = null
+            controller?.begin(it, WidgetTarget.HOME, page)
+        }, onDismiss = { widgetPicker = null })
+    }
+    moveWidget?.let { id ->
+        HomeChoices("Move widget to…", onDismiss = { moveWidget = null }) {
+            workspace.pages.indices.filter { it != page }.forEach { target ->
+                HomeChoice("Home page ${target + 1}") {
+                    controller?.moveToHomePage(id, target, workspace.pages.size)
+                    moveWidget = null
+                    actions.selectPage(target)
+                }
+            }
+        }
+    }
+    folder?.let { id ->
+        workspace.folders[id]?.let { value ->
+            HomeFolderDialog(value, apps, onDismiss = { folder = null }, onRename = {
+                actions.change(workspace.rename(id, it))
+            }, onAdd = {
+                actions.change(workspace.addToFolder(id, it))
+            }, onRemove = {
+                actions.change(workspace.removeFromFolder(id, it))
+            }, onMove = { key, delta ->
+                actions.change(workspace.moveInFolder(id, key, delta))
+            }, onLaunch = actions.launch)
+        }
+    }
+    shortcutMenu?.let { key ->
+        HomeChoices(workspace.folders[key]?.name ?: appMap[key]?.label.orEmpty(), onDismiss = { shortcutMenu = null }) {
+            if (key !in workspace.folders) {
+                HomeChoice("Create folder or add to folder…") {
+                    shortcutMenu = null
+                    groupSource = key
+                }
+            } else {
+                HomeChoice("Edit folder") {
+                    shortcutMenu = null
+                    folder = key
+                }
+            }
+            HomeChoice("Remove from Home") {
+                actions.change(workspace.remove(page, key))
+                shortcutMenu = null
+            }
+        }
+    }
+    groupSource?.let { source ->
+        HomeChoices("Group with…", onDismiss = { groupSource = null }) {
+            slots.filter { it != source }.forEach { target ->
+                val name = workspace.folders[target]?.name ?: appMap[target]?.label
+                if (name != null) {
+                    HomeChoice(name) {
+                        group(source, target)
+                        groupSource = null
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun HomeShortcuts(
+    slots: List<String>,
+    workspace: LauncherWorkspace,
+    apps: Map<String, AppEntry>,
+    columns: Int,
+    iconSize: Int,
+    labels: Boolean,
+    focusedKey: String?,
+    rememberFocus: (String) -> Unit,
+    onActivate: (String) -> Unit,
+    onMenu: (String) -> Unit,
+    onDrop: (String, String) -> Unit,
+) {
+    val bounds = remember { mutableMapOf<String, Rect>() }
+    val focus = remember { mutableMapOf<String, FocusRequester>() }
+    var hoverTarget by remember { mutableStateOf<String?>(null) }
+    val showMenu by rememberUpdatedState(onMenu)
+    val drop by rememberUpdatedState(onDrop)
+    LaunchedEffect(Unit) { focus[focusedKey]?.let { runCatching { it.requestFocus() } } }
+    slots.chunked(columns).forEach { row ->
+        Row(Modifier.fillMaxWidth()) {
+            for (key in row) {
+                androidx.compose.runtime.key(key) {
+                    val folder = workspace.folders[key]
+                    val app = apps[key]
+                    var origin by remember { mutableStateOf(Offset.Zero) }
+                    DisposableEffect(key) {
+                        onDispose {
+                            bounds.remove(key)
+                            focus.remove(key)
+                        }
+                    }
+                    val menu = { showMenu(key) }
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 58.dp)
+                            .onGloballyPositioned { coordinates ->
+                                origin = coordinates.positionInRoot()
+                                bounds[key] = coordinates.boundsInRoot()
+                            }.focusRequester(focus.getOrPut(key) { FocusRequester() })
+                            .onFocusChanged { if (it.isFocused) rememberFocus(key) }
+                            .homeMenuKey(menu)
+                            .sableFocusRing()
+                            .border(
+                                1.dp,
+                                if (hoverTarget == key) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                RoundedCornerShape(6.dp),
+                            ).combinedClickable(onClick = { onActivate(key) }, onLongClick = if (folder != null) menu else null)
+                            .then(
+                                if (folder != null) {
+                                    Modifier
+                                } else {
+                                    Modifier.pointerInput(key) {
+                                        var position = Offset.Zero
+                                        var moved = false
+                                        detectDragGesturesAfterLongPress(
+                                            onDragStart = {
+                                                position = origin + it
+                                                moved = false
+                                            },
+                                            onDragEnd = {
+                                                val target = hoverTarget
+                                                hoverTarget = null
+                                                if (target != null && moved) drop(key, target)
+                                                if (!moved) showMenu(key)
+                                            },
+                                            onDragCancel = { hoverTarget = null },
+                                        ) { _, change ->
+                                            moved = true
+                                            position += change
+                                            hoverTarget = bounds.entries.firstOrNull { it.key != key && it.value.contains(position) }?.key
+                                        }
+                                    }
+                                },
+                            ).semantics { contentDescription = folder?.name ?: app?.label.orEmpty() }
+                            .padding(4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        if (folder != null) {
+                            HomeFolderMark(folder.members.mapNotNull(apps::get).take(4), iconSize)
+                        } else if (app != null) {
+                            AppMark(app, iconSize)
+                        }
+                        if (labels || folder != null) {
+                            Text(
+                                folder?.name ?: app?.label.orEmpty(),
+                                style = MaterialTheme.typography.labelSmall,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+            repeat(columns - row.size) { Box(Modifier.weight(1f)) }
+        }
+    }
+}
+
+@Composable
+private fun HomeFolderMark(
+    apps: List<AppEntry>,
+    size: Int,
+) {
+    if (apps.isEmpty()) {
+        FolderGlyph(size)
+        return
+    }
+    Box(
+        Modifier.size(size.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(6.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            apps.chunked(2).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    row.forEach { AppMark(it, (size - 6) / 2) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun LauncherHomeDock(
+    page: Int,
+    pages: Int,
+    actions: LauncherHomeActions,
+    preview: Boolean = false,
+    focusedKey: String? = null,
+    rememberFocus: (String) -> Unit = {},
+) {
+    val unread = rememberReferenceUnread()
+    val status = rememberPlatformCapabilities().hubNotifications
+    val context = LocalContext.current
+    val accent = MaterialTheme.colorScheme.primary
+    val openApps by rememberUpdatedState(actions.allApps)
+    val drawerFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        if (focusedKey == DRAWER_FOCUS) runCatching { drawerFocus.requestFocus() }
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .testTag("launcher-dock")
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
+            .pointerInput(preview) {
+                if (preview) return@pointerInput
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    val minimum = viewConfiguration.touchSlop * 2
+                    var opened = false
+                    do {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        val dx = change.position.x - down.position.x
+                        val dy = change.position.y - down.position.y
+                        if (!opened && -dy >= minimum && -dy > abs(dx)) {
+                            opened = true
+                            openApps()
+                        }
+                        if (opened) change.consume()
+                    } while (change.pressed)
+                }
+            },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val hubLabel =
+            when {
+                status != CapabilityStatus.Ready -> "Hub · notification access unavailable"
+                unread > 0 -> "Hub · $unread new"
+                else -> "Hub · no new notifications"
+            }
+        DockButton(
+            hubLabel,
+            "mail",
+            actions.hub.takeUnless { preview },
+            actions.peek,
+            tint = if (status == CapabilityStatus.Ready) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+            star = unread > 0 && !preview,
+        )
+        DockButton(
+            "Phone",
+            "phone",
+            actions.intent.takeUnless { preview }?.let { start ->
+                {
+                    val intent = Intent(Intent.ACTION_DIAL)
+                    val telecom = context.getSystemService(android.telecom.TelecomManager::class.java)
+                    val dialer = telecom?.defaultDialerPackage
+                    val explicit = dialer?.let { Intent(intent).setPackage(it) }
+                    start(explicit?.takeIf { it.resolveActivity(context.packageManager) != null } ?: intent)
+                }
+            },
+            tint = Color(0xFF318955),
+        )
+        Column(
+            Modifier
+                .weight(1f)
+                .heightIn(min = 48.dp)
+                .focusRequester(drawerFocus)
+                .onFocusChanged { if (it.isFocused) rememberFocus(DRAWER_FOCUS) }
+                .sableFocusRing()
+                .clickable(enabled = !preview, onClick = actions.allApps)
+                .semantics { contentDescription = "All apps, Home page ${page + 1} of $pages" },
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            LineIcon(listOf("M7 14l5 -5l5 5"), Modifier.size(20.dp), MaterialTheme.colorScheme.onSurface)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                repeat(pages) { index ->
+                    Box(
+                        Modifier
+                            .size(width = if (index == page) 12.dp else 4.dp, height = 4.dp)
+                            .background(
+                                if (index == page) accent else MaterialTheme.colorScheme.outline,
+                                RoundedCornerShape(2.dp),
+                            ).semantics { selected = index == page },
+                    )
+                }
+            }
+        }
+        DockButton("End call", "phone-off", null)
+        DockButton(
+            "Camera",
+            "camera",
+            actions.intent.takeUnless { preview }?.let { start ->
+                { start(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)) }
+            },
+        )
+    }
+}
+
+@Composable
+private fun DockButton(
+    label: String,
+    icon: String,
+    click: (() -> Unit)?,
+    longClick: (() -> Unit)? = null,
+    tint: Color = MaterialTheme.colorScheme.onSurface,
+    star: Boolean = false,
+) {
+    val control =
+        Modifier.width(48.dp).heightIn(min = 48.dp).semantics {
+            contentDescription = label
+            if (click == null) disabled()
+        }
+    Box(
+        if (click == null) control else control.sableFocusRing().combinedClickable(onClick = click, onLongClick = longClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        LineIcon(
+            when (icon) {
+                "phone" -> LineIconPaths.PHONE
+                "phone-off" -> LineIconPaths.END_CALL
+                else -> TablerGlyphPaths.BY_NAME.getValue(icon)
+            },
+            Modifier.size(22.dp),
+            if (click == null) tint.copy(alpha = 0.38f) else tint,
+        )
+        if (star) BbUnreadStar(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 7.dp))
+    }
+}
+
+private const val DRAWER_FOCUS = "drawer"

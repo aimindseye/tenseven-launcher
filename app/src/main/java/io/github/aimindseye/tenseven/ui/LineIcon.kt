@@ -19,6 +19,14 @@ object LineIconPaths {
     val EXTERNAL = listOf("M13 4h7v7", "M20 4l-10 10", "M19 14v5a1 1 0 0 1 -1 1h-13a1 1 0 0 1 -1 -1v-13a1 1 0 0 1 1 -1h5")
     val REPLY = listOf("M10 8l-6 4 6 4", "M4 12h9a7 7 0 0 1 7 7")
     val CHECK = listOf("M4 12l5 5 11 -11")
+    val PHONE =
+        listOf(
+            "M5 4h4l2 5l-3 2a12 12 0 0 0 5 5l2 -3l5 2v4c0 1 -1 2 -2 2a16 16 0 0 1 -15 -15c0 -1 1 -2 2 -2",
+        )
+    val END_CALL =
+        listOf(
+            "M3 14c0 -4 4 -7 9 -7s9 3 9 7v3h-5v-4c-3 -1 -5 -1 -8 0v4h-5z",
+        )
     val SEARCH = listOf("M10 4a6 6 0 1 0 0 12a6 6 0 1 0 0-12", "M15 15l5 5")
     val BELL =
         listOf(

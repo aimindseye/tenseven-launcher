@@ -108,6 +108,7 @@ class LauncherBackupTest {
                 StartStateRepository.KEY_BB7_ICON_SIZE,
                 StartStateRepository.KEY_WIDGETS_PAGE,
                 StartStateRepository.KEY_BB7_DESKTOP,
+                LauncherWorkspace.KEY,
                 StartStateRepository.KEY_GRID_COLUMNS,
                 StartStateRepository.KEY_GRID_LABELS,
                 StartStateRepository.KEY_LOCK_LAYER,

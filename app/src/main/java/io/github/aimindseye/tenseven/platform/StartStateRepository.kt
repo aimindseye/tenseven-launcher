@@ -15,6 +15,7 @@ import io.github.aimindseye.tenseven.model.GridColumns
 import io.github.aimindseye.tenseven.model.HomeDisplayPolicy
 import io.github.aimindseye.tenseven.model.HomeStyle
 import io.github.aimindseye.tenseven.model.LauncherBackup
+import io.github.aimindseye.tenseven.model.LauncherWorkspace
 import io.github.aimindseye.tenseven.model.ThemePresets
 import io.github.aimindseye.tenseven.model.WallpaperSets
 import io.github.aimindseye.tenseven.model.WidgetList
@@ -44,6 +45,21 @@ class StartStateRepository(
             PREFERENCES_NAME,
             Context.MODE_PRIVATE,
         )
+
+    internal fun loadWorkspace(): LauncherWorkspace? = preferences.getString(LauncherWorkspace.KEY, null)?.let(LauncherWorkspace::decode)
+
+    internal fun saveWorkspace(workspace: LauncherWorkspace) {
+        preferences.edit { putString(LauncherWorkspace.KEY, LauncherWorkspace.encode(workspace)) }
+    }
+
+    internal fun onWorkspaceChanged(listener: () -> Unit): () -> Unit {
+        val observer =
+            SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == LauncherWorkspace.KEY) listener()
+            }
+        preferences.registerOnSharedPreferenceChangeListener(observer)
+        return { preferences.unregisterOnSharedPreferenceChangeListener(observer) }
+    }
 
     fun loadFrameSettings(): io.github.aimindseye.tenseven.frames.FrameSettings =
         io.github.aimindseye.tenseven.frames
@@ -345,7 +361,7 @@ class StartStateRepository(
     }
 
     /** Whether the BlackBerry 10 home lets the wallpaper show through, dimmed. On by default. */
-    fun loadHomeWallpaper(): Boolean = preferences.getInt(KEY_HOME_WALLPAPER, 0) != 0
+    fun loadHomeWallpaper(): Boolean = preferences.getInt(KEY_HOME_WALLPAPER, 1) != 0
 
     fun saveHomeWallpaper(shown: Boolean) {
         preferences.edit().putInt(KEY_HOME_WALLPAPER, if (shown) 1 else 0).apply()
@@ -532,6 +548,16 @@ class StartStateRepository(
 
     fun saveWidgetIds(ids: List<Int>) {
         preferences.edit().putString(KEY_WIDGET_IDS, WidgetList.format(ids)).apply()
+    }
+
+    internal fun saveWidgetPlacement(
+        home: List<Int>,
+        legacy: List<Int>,
+    ) {
+        preferences.edit {
+            putString(KEY_HOME_WIDGET_IDS, WidgetList.format(home))
+            putString(KEY_WIDGET_IDS, WidgetList.format(legacy))
+        }
     }
 
     /** The settings a backup carries (see LauncherBackup); nothing else in preferences is read. */

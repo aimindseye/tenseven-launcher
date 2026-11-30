@@ -7,6 +7,7 @@ data class WidgetBinding(
     val profileSerial: Long,
     val target: String,
     val stage: Stage,
+    val homePage: Int = 0,
 ) {
     enum class Stage { Bind, Configure }
 

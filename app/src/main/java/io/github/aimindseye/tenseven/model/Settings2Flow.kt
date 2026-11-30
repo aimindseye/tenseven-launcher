@@ -1,6 +1,6 @@
 package io.github.aimindseye.tenseven.model
 
-/** Seven user-facing Settings pages in the Image 1 sequence; Hub is an Activity. */
+/** Settings categories in their user-facing sequence; Hub is an Activity. */
 object Settings2Flow {
     val ordered: List<String> =
         listOf(
@@ -8,7 +8,7 @@ object Settings2Flow {
             "appearance_home",
             "hub",
             "lock",
-            "frames",
+            "optional_apps",
             "review",
         )
 

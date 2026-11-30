@@ -4,6 +4,7 @@ import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -48,6 +53,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.aimindseye.tenseven.design.SableAlphabetIndex
@@ -63,6 +69,7 @@ import io.github.aimindseye.tenseven.privacy.AllAppsKeyAction
 import io.github.aimindseye.tenseven.privacy.AllAppsKeyPolicy
 import io.github.aimindseye.tenseven.privacy.PrivacyFilter
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 
 @Composable
 internal fun AppsScreen(
@@ -76,6 +83,7 @@ internal fun AppsScreen(
     onOpenAppInfo: (AppEntry) -> Unit,
     privateSpaceLocked: Boolean?,
     onTogglePrivateSpace: () -> Unit,
+    drawerColumns: Int? = null,
 ) {
     // Private Space apps live in their own section at the end, never in the A-Z list.
     val (privateApps, listedApps) = remember(apps) { apps.partition { it.profileLabel == PROFILE_PRIVATE_LABEL } }
@@ -87,6 +95,7 @@ internal fun AppsScreen(
     // keyboard letters all come from this index (no second, hidden rail).
     val alphabet = remember(labels) { SableAlphabetIndex.build(labels) }
     val listState = rememberLazyListState()
+    val drawerState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
     val typeToJump = remember { SableTypeToJump() }
     val requesters = remember { mutableMapOf<String, FocusRequester>() }
@@ -99,7 +108,7 @@ internal fun AppsScreen(
     fun focusIndex(index: Int) {
         val key = keys.getOrNull(index) ?: return
         scope.launch {
-            listState.scrollToItem(index)
+            if (drawerColumns == null) listState.scrollToItem(index) else drawerState.scrollToItem(index)
             withFrameNanos { }
             runCatching { requesterFor(key).requestFocus() }
         }
@@ -149,8 +158,12 @@ internal fun AppsScreen(
             }
 
             AllAppsKeyAction.ToggleDetail -> {
-                val key = keys[index]
-                expandedKeys = if (key in expandedKeys) expandedKeys - key else expandedKeys + key
+                if (drawerColumns != null) {
+                    openActions(index)
+                } else {
+                    val key = keys[index]
+                    expandedKeys = if (key in expandedKeys) expandedKeys - key else expandedKeys + key
+                }
             }
 
             AllAppsKeyAction.Actions -> {
@@ -181,11 +194,23 @@ internal fun AppsScreen(
         return true
     }
 
+    fun focusModifier(index: Int): Modifier {
+        val key = keys[index]
+        return Modifier
+            .focusRequester(requesterFor(key))
+            .onFocusChanged { state ->
+                if (state.hasFocus) {
+                    focusedIndex = index
+                    focusMemory.remember(FOCUS_SURFACE_ALL_APPS, key, index)
+                }
+            }.onPreviewKeyEvent { onRowKey(index, it) }
+    }
+
     Box(
         modifier =
             Modifier
                 .fillMaxSize()
-                .padding(top = 18.dp, bottom = 18.dp),
+                .padding(vertical = if (drawerColumns == null) 18.dp else 6.dp),
     ) {
         Column(
             modifier =
@@ -207,6 +232,41 @@ internal fun AppsScreen(
                 EmptyState(t("no_apps_match", filter.label))
             } else if (rows.isEmpty() && privateSpaceLocked == null) {
                 EmptyState(t("no_launchable_apps_are_available"))
+            } else if (drawerColumns != null) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(drawerColumns),
+                    modifier = Modifier.fillMaxSize(),
+                    state = drawerState,
+                    contentPadding = PaddingValues(bottom = 18.dp),
+                ) {
+                    gridItemsIndexed(rows, key = { _, row -> row.app.stableKey() }) { index, row ->
+                        Column(
+                            focusModifier(index)
+                                .sableFocusRing()
+                                .combinedClickable(
+                                    onClick = { onLaunchApp(row.app) },
+                                    onLongClick = { openActions(index) },
+                                ).heightIn(min = 64.dp)
+                                .padding(4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            AppMark(row.app, 30)
+                            Text(row.app.label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    if (privateSpaceLocked != null) {
+                        item(key = "private-space", span = { GridItemSpan(maxLineSpan) }) {
+                            PrivateSpaceSection(
+                                locked = privateSpaceLocked,
+                                apps = privateApps,
+                                onToggle = onTogglePrivateSpace,
+                                onLaunchApp = onLaunchApp,
+                                onOpenPeek = onOpenPeek,
+                            )
+                        }
+                    }
+                }
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -237,15 +297,7 @@ internal fun AppsScreen(
                                 onLaunchApp(row.app)
                             },
                             onContext = { openActions(index) },
-                            modifier =
-                                Modifier
-                                    .focusRequester(requesterFor(key))
-                                    .onFocusChanged { state ->
-                                        if (state.hasFocus) {
-                                            focusedIndex = index
-                                            focusMemory.remember(FOCUS_SURFACE_ALL_APPS, key, index)
-                                        }
-                                    }.onPreviewKeyEvent { event -> onRowKey(index, event) },
+                            modifier = focusModifier(index),
                         )
                     }
                     if (privateSpaceLocked != null) {
@@ -264,12 +316,16 @@ internal fun AppsScreen(
         }
 
         if (!alphabet.isEmpty) {
-            val firstVisible by remember { derivedStateOf { listState.firstVisibleItemIndex } }
+            val firstVisible by remember(drawerColumns) {
+                derivedStateOf { if (drawerColumns == null) listState.firstVisibleItemIndex else drawerState.firstVisibleItemIndex }
+            }
             SableAlphabetRail(
                 index = alphabet,
                 activeKey = alphabet.sectionKeyAt(if (focusedIndex >= 0) focusedIndex else firstVisible),
                 onJump = { target ->
-                    scope.launch { listState.animateScrollToItem(target) }
+                    scope.launch {
+                        if (drawerColumns == null) listState.animateScrollToItem(target) else drawerState.animateScrollToItem(target)
+                    }
                 },
                 modifier = Modifier.align(Alignment.CenterEnd),
             )

@@ -93,6 +93,7 @@ class WidgetHostController(
     fun begin(
         info: AppWidgetProviderInfo,
         target: WidgetTarget = WidgetTarget.PAGE,
+        homePage: Int = 0,
     ) {
         if (PlatformCapabilityProbe.detect(activity).widgetHosting != CapabilityStatus.Ready) return
         cancelPending()
@@ -104,6 +105,7 @@ class WidgetHostController(
                 users.getSerialNumberForUser(info.profile),
                 target.name,
                 WidgetBinding.Stage.Bind,
+                homePage,
             )
         if (journal.save(pending)) bind(pending, info) else release(id)
     }
@@ -172,6 +174,24 @@ class WidgetHostController(
         WidgetTarget.entries.filter { id in idsOf(it) }.forEach { save(it, WidgetList.move(idsOf(it), id, delta)) }
     }
 
+    /** Changes placement of a bound Android widget without reallocating its host ID. */
+    internal fun moveToHomePage(
+        id: Int,
+        page: Int,
+        pageCount: Int,
+    ) {
+        if (page !in 0 until pageCount) return
+        val homeIds = idsOf(WidgetTarget.HOME)
+        val oldPageIds = idsOf(WidgetTarget.PAGE)
+        if (id !in homeIds && id !in oldPageIds) return
+        journal.savePage(id, page)
+        val updatedHome = WidgetList.add(homeIds, id)
+        val updatedLegacy = WidgetList.remove(oldPageIds, id)
+        state.saveWidgetPlacement(updatedHome, updatedLegacy)
+        onChanged(WidgetTarget.HOME, updatedHome)
+        onChanged(WidgetTarget.PAGE, updatedLegacy)
+    }
+
     private fun configureOrFinish() {
         val pending = journal.pending() ?: return
         val info = bindingInfo(pending)
@@ -223,6 +243,7 @@ class WidgetHostController(
         val pending = journal.pending() ?: return
         val target = WidgetTarget.entries.firstOrNull { it.name == pending.target }
         if (target != null && bindingInfo(pending) != null) {
+            if (target == WidgetTarget.HOME) journal.savePage(pending.id, pending.homePage)
             save(target, WidgetList.add(idsOf(target), pending.id))
             journal.save(null)
         } else {

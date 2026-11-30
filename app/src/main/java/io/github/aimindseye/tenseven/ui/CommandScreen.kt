@@ -56,7 +56,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.aimindseye.tenseven.BackupActivity
-import io.github.aimindseye.tenseven.HomeStyleActivity
 import io.github.aimindseye.tenseven.LauncherSettingsActivity
 import io.github.aimindseye.tenseven.OnboardingActivity
 import io.github.aimindseye.tenseven.R
@@ -349,13 +348,6 @@ private fun searchSystemCommands(
             "⚙",
             t("start"),
             { routes.startIntent(Intent(context, LauncherSettingsActivity::class.java)) },
-        ),
-        SearchCommand(
-            t("home_screen_style_2"),
-            context.getString(R.string.style_command_hint),
-            "▭",
-            t("start"),
-            { routes.startIntent(Intent(context, HomeStyleActivity::class.java)) },
         ),
         SearchCommand(
             context.getString(R.string.setup_menu),
@@ -891,6 +883,10 @@ internal fun SableSearchField(
     onSubmit: () -> Unit,
     onGroupDelta: (Int) -> Unit,
 ) {
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val hardwareKeyboard =
+        configuration.keyboard == android.content.res.Configuration.KEYBOARD_QWERTY &&
+            configuration.hardKeyboardHidden != android.content.res.Configuration.HARDKEYBOARDHIDDEN_YES
     val fieldFocus = rememberSearchFieldFocus()
     Row(
         modifier =
@@ -923,6 +919,9 @@ internal fun SableSearchField(
                         .sableSearchKeyHandling(value, onValueChange, onSubmit, onGroupDelta)
                         .padding(vertical = 8.dp),
                 singleLine = true,
+                keyboardOptions =
+                    androidx.compose.foundation.text
+                        .KeyboardOptions(showKeyboardOnFocus = !hardwareKeyboard),
                 textStyle =
                     MaterialTheme.typography.titleLarge.copy(
                         color = MaterialTheme.colorScheme.onSurface,

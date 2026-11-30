@@ -29,6 +29,7 @@ internal class WidgetHostStore(
                 preferences.getLong("pending_profile", -1),
                 preferences.getString("pending_target", null) ?: return null,
                 WidgetBinding.Stage.valueOf(preferences.getString("pending_stage", null) ?: return null),
+                preferences.getInt("pending_home_page", 0),
             )
         }.getOrNull()
 
@@ -43,6 +44,7 @@ internal class WidgetHostStore(
                 .remove("pending_profile")
                 .remove("pending_target")
                 .remove("pending_stage")
+                .remove("pending_home_page")
                 .remove("pending_boot")
         } else {
             editor
@@ -52,6 +54,7 @@ internal class WidgetHostStore(
                 .putLong("pending_profile", value.profileSerial)
                 .putString("pending_target", value.target)
                 .putString("pending_stage", value.stage.name)
+                .putInt("pending_home_page", value.homePage)
         }
         return editor.commit()
     }
@@ -65,13 +68,26 @@ internal class WidgetHostStore(
         id: Int,
         suggested: Int,
         delta: Int,
+        bounds: IntRange = WidgetSizing.MIN_DP..WidgetSizing.MAX_DP,
     ): Int {
-        val height = WidgetSizing.resize(height(id, suggested), delta)
+        val height = WidgetSizing.resize(height(id, suggested), delta, bounds)
         preferences.edit { putInt("height_$id", height) }
         return height
     }
 
+    fun page(id: Int): Int = preferences.getInt("home_page_$id", 0)
+
+    fun savePage(
+        id: Int,
+        page: Int,
+    ) {
+        preferences.edit { putInt("home_page_$id", page) }
+    }
+
     fun forget(id: Int) {
-        preferences.edit { remove("height_$id") }
+        preferences.edit {
+            remove("height_$id")
+            remove("home_page_$id")
+        }
     }
 }

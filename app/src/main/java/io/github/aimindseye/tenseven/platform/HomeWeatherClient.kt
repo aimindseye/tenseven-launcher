@@ -37,6 +37,7 @@ internal data class HomeWeatherObservation(
 
 internal class HomeWeatherClient(
     context: Context,
+    private val request: (String) -> JSONObject = { HomeWeatherTransport.json(it) },
 ) {
     private val applicationContext = context.applicationContext
     private var nearbyAt = 0L
@@ -139,25 +140,47 @@ internal class HomeWeatherClient(
             observation ?: cached?.takeIf { now - nearbyAt in 0 until MAX_STALE_MS }
         }
 
+    suspend fun findCities(query: String): List<String> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                weatherCityMatches(WeatherCityQuery.normalized(query))
+                    .map(::displayCity)
+                    .filter(String::isNotBlank)
+                    .distinct()
+            }.getOrDefault(emptyList())
+        }
+
     private fun resolveWeatherCity(normalized: String): JSONObject? {
-        val query = Uri.encode(normalized.substringBefore(",").trim())
-        val matches =
-            json("https://geocoding-api.open-meteo.com/v1/search?name=$query&count=10&language=en&format=json")
-                .optJSONArray("results")
+        val candidates = weatherCityMatches(normalized)
         val requestedRegion = normalized.substringAfter(',', "").trim()
-        val candidates =
-            if (matches == null) {
-                emptyList()
-            } else {
-                (0 until matches.length()).mapNotNull { matches.optJSONObject(it) }
-            }
         return candidates.firstOrNull {
-            requestedRegion.isNotEmpty() && (
-                it.optString("admin1").equals(requestedRegion, ignoreCase = true) ||
-                    it.optString("country_code").equals(requestedRegion, ignoreCase = true)
-            )
+            displayCity(it).equals(normalized, ignoreCase = true) ||
+                (
+                    requestedRegion.isNotEmpty() &&
+                        listOf("admin1", "country", "country_code").any { field ->
+                            it.optString(field).equals(requestedRegion, ignoreCase = true)
+                        }
+                )
         } ?: candidates.firstOrNull()
     }
+
+    private fun weatherCityMatches(normalized: String): List<JSONObject> {
+        val name = normalized.substringBefore(",").trim()
+        if (name.length < 2) return emptyList()
+        val query = Uri.encode(name)
+        val matches =
+            json(
+                "https://geocoding-api.open-meteo.com/v1/search?name=$query&count=10&language=en&format=json",
+            ).optJSONArray("results")
+        return matches?.let { (0 until it.length()).mapNotNull(it::optJSONObject) }.orEmpty()
+    }
+
+    private fun displayCity(city: JSONObject): String =
+        listOf("name", "admin1", "country")
+            .map { city.optString(it) }
+            .filter(String::isNotBlank)
+            .distinct()
+            .joinToString(", ")
 
     private fun nearbyProvider(manager: LocationManager): String? =
         when {
@@ -264,7 +287,7 @@ internal class HomeWeatherClient(
         }
     }
 
-    private fun json(url: String): JSONObject = HomeWeatherTransport.json(url)
+    private fun json(url: String): JSONObject = request(url)
 
     companion object {
         const val CACHE_LIFETIME_MS = 30 * 60_000L
