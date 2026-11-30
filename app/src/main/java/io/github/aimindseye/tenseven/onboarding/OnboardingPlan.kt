@@ -48,6 +48,7 @@ data class SetupState(
     val extrasChosen: Boolean = false,
     /** False when the notification listener is unavailable on the device. */
     val notificationListenerAvailable: Boolean = true,
+    val overlayAccess: Boolean = false,
 ) {
     fun isDone(step: SetupStep): Boolean =
         when (step) {

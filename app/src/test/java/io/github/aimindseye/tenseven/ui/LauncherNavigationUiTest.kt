@@ -92,7 +92,16 @@ class LauncherNavigationUiTest {
         val drawer = compose.onNodeWithContentDescription("All apps, Home page 2 of 2")
         drawer.performSemanticsAction(SemanticsActions.RequestFocus)
         drawer.performKeyInput { pressKey(Key.Enter) }
+        val drawerApp = compose.onNodeWithText("Yellow Notes")
+        drawerApp.assertExists()
+        compose.onNodeWithText("search + command").assertDoesNotExist()
+        compose.onNodeWithText("search").assertDoesNotExist()
+        drawerApp.performSemanticsAction(SemanticsActions.RequestFocus)
+        drawerApp.performKeyInput { pressKey(Key.Y) }
+        compose.onNodeWithText("search").assertExists()
         compose.onNodeWithText("Yellow Notes").assertExists()
+        compose.runOnIdle { back++ }
+        drawerApp.assertIsFocused()
         compose.runOnIdle { back++ }
         drawer.assertIsFocused()
 
@@ -104,5 +113,31 @@ class LauncherNavigationUiTest {
         compose.onNodeWithTag("launcher-home").assertDoesNotExist()
         compose.runOnIdle { back++ }
         compose.onNodeWithTag("launcher-home").assertExists()
+    }
+
+    @Test
+    fun previouslySinglePageLayoutOpensTheEmptySecondPage() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val settings = StartStateRepository(context)
+        val app = AppEntry("Notes", ComponentName("fixture.notes", "Main"), Process.myUserHandle())
+        settings.saveWorkspace(LauncherWorkspace(listOf(listOf(app.stableKey()))))
+        val live = LiveSurfaceRepository(context)
+        compose.setContent {
+            SableStartScreen(
+                apps = listOf(app),
+                liveSurfaceRepository = live,
+                launcherWorkspace = settings,
+                onLaunchApp = { true },
+                onOpenSystemSettings = {},
+                onOpenAppInfo = {},
+                onRequestLivePermissions = {},
+                onRefreshLive = {},
+            )
+        }
+        compose.onNodeWithContentDescription("All apps, Home page 1 of 2").assertExists()
+        compose.onNodeWithTag("launcher-home").performTouchInput { swipeLeft() }
+        compose.onNodeWithContentDescription("All apps, Home page 2 of 2").assertExists()
+        compose.onNodeWithText("Add app shortcuts").assertExists()
+        assertEquals(listOf(listOf(app.stableKey()), emptyList()), settings.loadWorkspace()?.pages)
     }
 }

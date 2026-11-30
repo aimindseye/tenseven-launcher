@@ -77,7 +77,6 @@ import kotlin.math.abs
 internal fun rememberLauncherWorkspace(
     repository: StartStateRepository,
     apps: List<AppEntry>,
-    separateWidgets: Boolean,
 ): LauncherWorkspace {
     val context = LocalContext.current
     var saved by remember(repository) { mutableStateOf(repository.loadWorkspace()) }
@@ -87,21 +86,19 @@ internal fun rememberLauncherWorkspace(
         onDispose(stop)
     }
     val legacy =
-        remember(repository, apps, saved, separateWidgets) {
-            val migrated =
-                LauncherWorkspace.fromLegacy(
-                    desktop = repository.loadBb7Desktop(),
-                    favorites = repository.loadHomeApps() ?: defaultHomeApps(apps, context).map { it.stableKey() },
-                    folderNames = Bb7Folders.names(context),
-                ) { Bb7Folders.contents(context, it) }
-            if (separateWidgets && migrated.pages.size == 1) migrated.createPage() else migrated
+        remember(repository, apps, saved) {
+            LauncherWorkspace.fromLegacy(
+                desktop = repository.loadBb7Desktop(),
+                favorites = repository.loadHomeApps() ?: defaultHomeApps(apps, context).map { it.stableKey() },
+                folderNames = Bb7Folders.names(context),
+            ) { Bb7Folders.contents(context, it) }
         }
-    LaunchedEffect(repository, saved, legacy, apps.isNotEmpty()) {
-        if (saved == null && (apps.isNotEmpty() || legacy.pages.first().isNotEmpty())) {
-            repository.saveWorkspace(legacy)
-        }
+    val workspace = (saved ?: legacy).withWidgetPage()
+    LaunchedEffect(repository, saved, workspace, apps.isNotEmpty()) {
+        val ready = saved != null || apps.isNotEmpty() || workspace.pages.first().isNotEmpty()
+        if (ready && saved != workspace) repository.saveWorkspace(workspace)
     }
-    return saved ?: legacy
+    return workspace
 }
 
 internal class LauncherHomeActions(
@@ -169,6 +166,7 @@ internal fun LauncherHome(
     }
     LaunchedEffect(editRequest) { if (editRequest > 0) editing = true }
 
+    val emptyPage = page > 0 && slots.isEmpty() && widgetIds.isEmpty()
     val horizontal by rememberUpdatedState<(Boolean) -> Unit> { right ->
         when {
             right && page == 0 -> actions.peek()
@@ -214,6 +212,12 @@ internal fun LauncherHome(
                             )
                         }
                     }
+                }
+                if (emptyPage && !editing) {
+                    EmptyHomePage(
+                        addWidget = controller?.let { host -> { widgetPicker = host.providers() } },
+                        addShortcuts = { appPicker = true },
+                    )
                 }
                 HomeShortcuts(
                     slots = slots.filter { it in workspace.folders || it in appMap },
@@ -331,6 +335,20 @@ internal fun LauncherHome(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun EmptyHomePage(
+    addWidget: (() -> Unit)?,
+    addShortcuts: () -> Unit,
+) {
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (addWidget != null) HomeChoice("Add widget", addWidget)
+        HomeChoice("Add app shortcuts", addShortcuts)
     }
 }
 

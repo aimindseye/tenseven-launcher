@@ -1,10 +1,10 @@
 package io.github.aimindseye.tenseven.ui
 
-import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,14 +18,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -60,10 +58,10 @@ import io.github.aimindseye.tenseven.design.SableAlphabetIndex
 import io.github.aimindseye.tenseven.design.SableAlphabetRail
 import io.github.aimindseye.tenseven.design.SableAlphabetRailWidth
 import io.github.aimindseye.tenseven.design.SableFocusMemory
-import io.github.aimindseye.tenseven.design.SableTypeToJump
 import io.github.aimindseye.tenseven.design.sableFocusRing
 import io.github.aimindseye.tenseven.model.AppEntry
 import io.github.aimindseye.tenseven.model.StartText.t
+import io.github.aimindseye.tenseven.model.StartTypeToSearch
 import io.github.aimindseye.tenseven.model.stableKey
 import io.github.aimindseye.tenseven.privacy.AllAppsKeyAction
 import io.github.aimindseye.tenseven.privacy.AllAppsKeyPolicy
@@ -71,19 +69,36 @@ import io.github.aimindseye.tenseven.privacy.PrivacyFilter
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 
+private fun Modifier.drawerKeyboardSearch(
+    focus: FocusRequester,
+    onSearch: (String) -> Unit,
+): Modifier =
+    onPreviewKeyEvent { event ->
+        if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+        val key = event.nativeKeyEvent
+        val seed = StartTypeToSearch.seed(key.unicodeChar, key.metaState, key.repeatCount > 0)
+        if (seed != null) onSearch(seed.toString())
+        seed != null
+    }.focusRequester(focus).focusable()
+
+internal data class AppDrawerLayout(
+    val columns: Int,
+    val iconSize: Int,
+)
+
 @Composable
 internal fun AppsScreen(
     apps: List<AppEntry>,
     focusMemory: SableFocusMemory,
     onBack: () -> Unit,
-    onSearch: () -> Unit,
+    onSearch: (String) -> Unit,
     onLaunchApp: (AppEntry) -> Unit,
     onLaunchSecond: (AppEntry) -> Unit,
     onOpenPeek: (AppEntry) -> Unit,
     onOpenAppInfo: (AppEntry) -> Unit,
     privateSpaceLocked: Boolean?,
     onTogglePrivateSpace: () -> Unit,
-    drawerColumns: Int? = null,
+    drawer: AppDrawerLayout,
 ) {
     // Private Space apps live in their own section at the end, never in the A-Z list.
     val (privateApps, listedApps) = remember(apps) { apps.partition { it.profileLabel == PROFILE_PRIVATE_LABEL } }
@@ -91,16 +106,13 @@ internal fun AppsScreen(
     val rows = remember(listedApps, filter) { buildRailRows(listedApps.filter { filter.matches(it.privacy) }) }
     val keys = remember(rows) { rows.map { it.app.stableKey() } }
     val labels = remember(rows) { rows.map { it.app.label } }
-    // One alphabet-index concept: section headers, the right-hand rail and
-    // keyboard letters all come from this index (no second, hidden rail).
+    // The rail uses the same app order as the drawer grid.
     val alphabet = remember(labels) { SableAlphabetIndex.build(labels) }
-    val listState = rememberLazyListState()
     val drawerState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
-    val typeToJump = remember { SableTypeToJump() }
+    val drawerFocus = remember { FocusRequester() }
     val requesters = remember { mutableMapOf<String, FocusRequester>() }
     var focusedIndex by remember { mutableStateOf(-1) }
-    var expandedKeys by remember { mutableStateOf(emptySet<String>()) }
     var restoreDone by remember { mutableStateOf(false) }
 
     fun requesterFor(key: String): FocusRequester = requesters.getOrPut(key) { FocusRequester() }
@@ -108,7 +120,7 @@ internal fun AppsScreen(
     fun focusIndex(index: Int) {
         val key = keys.getOrNull(index) ?: return
         scope.launch {
-            if (drawerColumns == null) listState.scrollToItem(index) else drawerState.scrollToItem(index)
+            drawerState.scrollToItem(index)
             withFrameNanos { }
             runCatching { requesterFor(key).requestFocus() }
         }
@@ -117,6 +129,7 @@ internal fun AppsScreen(
     // FOCUS_RESTORATION: back from Peek / App info / Search lands on the same app
     // (or the app now at its old position if it was removed). Runs once per visit
     // so inventory refreshes never move focus under the user.
+    LaunchedEffect(Unit) { drawerFocus.requestFocus() }
     LaunchedEffect(keys.isNotEmpty()) {
         if (!restoreDone && keys.isNotEmpty()) {
             restoreDone = true
@@ -157,16 +170,7 @@ internal fun AppsScreen(
                 onLaunchSecond(row.app)
             }
 
-            AllAppsKeyAction.ToggleDetail -> {
-                if (drawerColumns != null) {
-                    openActions(index)
-                } else {
-                    val key = keys[index]
-                    expandedKeys = if (key in expandedKeys) expandedKeys - key else expandedKeys + key
-                }
-            }
-
-            AllAppsKeyAction.Actions -> {
+            AllAppsKeyAction.ToggleDetail, AllAppsKeyAction.Actions -> {
                 openActions(index)
             }
 
@@ -177,19 +181,10 @@ internal fun AppsScreen(
 
             AllAppsKeyAction.Search -> {
                 focusMemory.remember(FOCUS_SURFACE_ALL_APPS, keys[index], index)
-                onSearch()
+                onSearch("")
             }
 
-            AllAppsKeyAction.TypeToJump -> {
-                val target =
-                    typeToJump.onChar(decision.char, SystemClock.uptimeMillis(), labels, index)
-                        ?: alphabet.indexForChar(decision.char)
-                if (target != null) focusIndex(target)
-            }
-
-            AllAppsKeyAction.IgnoreRepeat, AllAppsKeyAction.PassThrough -> {
-                Unit
-            }
+            AllAppsKeyAction.TypeToJump, AllAppsKeyAction.IgnoreRepeat, AllAppsKeyAction.PassThrough -> {}
         }
         return true
     }
@@ -210,7 +205,8 @@ internal fun AppsScreen(
         modifier =
             Modifier
                 .fillMaxSize()
-                .padding(vertical = if (drawerColumns == null) 18.dp else 6.dp),
+                .padding(vertical = 6.dp)
+                .drawerKeyboardSearch(drawerFocus, onSearch),
     ) {
         Column(
             modifier =
@@ -223,8 +219,6 @@ internal fun AppsScreen(
                 onBack = onBack,
             )
             Spacer(Modifier.height(8.dp))
-            SearchLaunchButton(onClick = onSearch)
-            Spacer(Modifier.height(6.dp))
             PrivacyFilterChips(selected = filter, onSelect = { filter = it })
             Spacer(Modifier.height(8.dp))
 
@@ -232,104 +226,79 @@ internal fun AppsScreen(
                 EmptyState(t("no_apps_match", filter.label))
             } else if (rows.isEmpty() && privateSpaceLocked == null) {
                 EmptyState(t("no_launchable_apps_are_available"))
-            } else if (drawerColumns != null) {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(drawerColumns),
-                    modifier = Modifier.fillMaxSize(),
-                    state = drawerState,
-                    contentPadding = PaddingValues(bottom = 18.dp),
-                ) {
-                    gridItemsIndexed(rows, key = { _, row -> row.app.stableKey() }) { index, row ->
-                        Column(
-                            focusModifier(index)
-                                .sableFocusRing()
-                                .combinedClickable(
-                                    onClick = { onLaunchApp(row.app) },
-                                    onLongClick = { openActions(index) },
-                                ).heightIn(min = 64.dp)
-                                .padding(4.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            AppMark(row.app, 30)
-                            Text(row.app.label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                    if (privateSpaceLocked != null) {
-                        item(key = "private-space", span = { GridItemSpan(maxLineSpan) }) {
-                            PrivateSpaceSection(
-                                locked = privateSpaceLocked,
-                                apps = privateApps,
-                                onToggle = onTogglePrivateSpace,
-                                onLaunchApp = onLaunchApp,
-                                onOpenPeek = onOpenPeek,
-                            )
-                        }
-                    }
-                }
             } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    state = listState,
-                    contentPadding = PaddingValues(bottom = 24.dp),
-                ) {
-                    itemsIndexed(
-                        items = rows,
-                        key = { _, row -> row.app.stableKey() },
-                    ) { index, row ->
-                        if (row.startsSection) {
-                            Text(
-                                text = row.section,
-                                style = MaterialTheme.typography.headlineLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier =
-                                    Modifier
-                                        .padding(top = 12.dp, bottom = 4.dp)
-                                        .semantics { heading() },
-                            )
-                        }
-                        val key = keys[index]
-                        AppRow(
-                            app = row.app,
-                            expanded = key in expandedKeys,
-                            onClick = {
-                                focusMemory.remember(FOCUS_SURFACE_ALL_APPS, key, index)
-                                onLaunchApp(row.app)
-                            },
-                            onContext = { openActions(index) },
-                            modifier = focusModifier(index),
-                        )
+                val privateSpace: (@Composable () -> Unit)? =
+                    privateSpaceLocked?.let { locked ->
+                        { PrivateSpaceSection(locked, privateApps, onTogglePrivateSpace, onLaunchApp, onOpenPeek) }
                     }
-                    if (privateSpaceLocked != null) {
-                        item(key = "private-space") {
-                            PrivateSpaceSection(
-                                locked = privateSpaceLocked,
-                                apps = privateApps,
-                                onToggle = onTogglePrivateSpace,
-                                onLaunchApp = onLaunchApp,
-                                onOpenPeek = onOpenPeek,
-                            )
-                        }
-                    }
-                }
+                AppDrawerGrid(
+                    drawer,
+                    drawerState,
+                    rows,
+                    shortcut = { index, app ->
+                        AppDrawerShortcut(app, drawer.iconSize, focusModifier(index), { onLaunchApp(app) }) { openActions(index) }
+                    },
+                    privateSpace = privateSpace,
+                )
             }
         }
 
         if (!alphabet.isEmpty) {
-            val firstVisible by remember(drawerColumns) {
-                derivedStateOf { if (drawerColumns == null) listState.firstVisibleItemIndex else drawerState.firstVisibleItemIndex }
-            }
+            val firstVisible by remember(drawerState) { derivedStateOf { drawerState.firstVisibleItemIndex } }
             SableAlphabetRail(
                 index = alphabet,
                 activeKey = alphabet.sectionKeyAt(if (focusedIndex >= 0) focusedIndex else firstVisible),
                 onJump = { target ->
                     scope.launch {
-                        if (drawerColumns == null) listState.animateScrollToItem(target) else drawerState.animateScrollToItem(target)
+                        drawerState.animateScrollToItem(target)
                     }
                 },
                 modifier = Modifier.align(Alignment.CenterEnd),
             )
         }
+    }
+}
+
+@Composable
+private fun AppDrawerGrid(
+    layout: AppDrawerLayout,
+    state: LazyGridState,
+    rows: List<AppRailRow>,
+    shortcut: @Composable (Int, AppEntry) -> Unit,
+    privateSpace: (@Composable () -> Unit)?,
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(layout.columns),
+        modifier = Modifier.fillMaxSize(),
+        state = state,
+        contentPadding = PaddingValues(bottom = 18.dp),
+    ) {
+        gridItemsIndexed(rows, key = { _, row -> row.app.stableKey() }) { index, row -> shortcut(index, row.app) }
+        if (privateSpace != null) {
+            item(key = "private-space", span = { GridItemSpan(maxLineSpan) }) { privateSpace() }
+        }
+    }
+}
+
+@Composable
+private fun AppDrawerShortcut(
+    app: AppEntry,
+    iconSize: Int,
+    modifier: Modifier,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
+    Column(
+        modifier
+            .sableFocusRing()
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .heightIn(min = 64.dp)
+            .padding(4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        AppMark(app, iconSize)
+        Text(app.label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

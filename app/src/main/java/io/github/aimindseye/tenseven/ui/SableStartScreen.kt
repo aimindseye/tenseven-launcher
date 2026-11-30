@@ -149,7 +149,6 @@ fun SableStartScreen(
                 apps.filterNot { app ->
                     app.profileLabel == PROFILE_PRIVATE_LABEL
                 },
-                separateWidgets = widgetIds.isNotEmpty(),
             )
         }
     val actualHomePage = homePage.coerceIn(workspace?.pages?.indices ?: 0..0)
@@ -204,6 +203,7 @@ fun SableStartScreen(
     val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
     val gridColumns = HomeViewport.columns(startGridWidthDp(), gridColumnsSetting, fontScale)
     val gridIconScale = AppGrid.iconScale(gridIconSize)
+    val shortcutIconSize = (HOME_SHORTCUT_ICON_DP * gridIconScale).toInt()
     val gridRows = HomeViewport.rows(startGridHeightDp(), (GRID_CELL_MIN_DP * gridIconScale).toInt(), fontScale)
     val gridPerPage = AppGrid.perPage(gridRows, gridColumns)
     val gridPages = AppGrid.pageCount(gridApps.size, gridPerPage)
@@ -557,7 +557,7 @@ fun SableStartScreen(
                                                     focusedKey = homeFocus,
                                                     rememberFocus = { homeFocus = it },
                                                     columns = gridColumns,
-                                                    iconSize = (32 * gridIconScale).toInt().coerceIn(24, 40),
+                                                    iconSize = shortcutIconSize,
                                                     labels = showIconLabels,
                                                     refreshGeneration = refreshGeneration,
                                                     editRequest = editWorkspace,
@@ -710,9 +710,7 @@ fun SableStartScreen(
                                 apps = apps,
                                 focusMemory = focusMemory,
                                 onBack = ::navigateBack,
-                                onSearch = {
-                                    openSearch(SableStartDestination.Apps)
-                                },
+                                onSearch = { seed -> openSearch(SableStartDestination.Apps, seed) },
                                 onLaunchApp = ::launchApp,
                                 onLaunchSecond = ::launchSecond,
                                 onOpenPeek = { app ->
@@ -721,7 +719,7 @@ fun SableStartScreen(
                                 onOpenAppInfo = onOpenAppInfo,
                                 privateSpaceLocked = privateSpaceLocked,
                                 onTogglePrivateSpace = onTogglePrivateSpace,
-                                drawerColumns = if (redesigned) gridColumns else null,
+                                drawer = AppDrawerLayout(gridColumns, shortcutIconSize),
                             )
                         }
 
@@ -834,3 +832,5 @@ fun SableStartScreen(
  * The BB10 look over the Start pages, in the user's Dark theme and Sable accent: the
  * focus fill and rings are the accent ([startPalette]).
  */
+
+private const val HOME_SHORTCUT_ICON_DP = 32

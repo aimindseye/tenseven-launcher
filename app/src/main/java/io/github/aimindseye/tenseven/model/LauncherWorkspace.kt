@@ -7,6 +7,9 @@ internal data class LauncherWorkspace(
 ) {
     fun createPage(): LauncherWorkspace = if (pages.size == MAX_PAGES) this else copy(pages = pages + listOf(emptyList()))
 
+    /** Reserve a real second Home page while keeping all existing page indices stable. */
+    fun withWidgetPage(): LauncherWorkspace = if (pages.size == 1) createPage() else this
+
     fun add(
         page: Int,
         keys: Collection<String>,

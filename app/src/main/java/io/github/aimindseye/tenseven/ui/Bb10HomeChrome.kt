@@ -353,6 +353,7 @@ internal fun StatusDialsRow(
 internal fun DateHeader(
     refreshGeneration: Int,
     compact: Boolean = false,
+    preview: Boolean = false,
 ) {
     val locale = Locale.getDefault()
     val today by
@@ -387,7 +388,11 @@ internal fun DateHeader(
             )
             HomeWeatherLine(header, modifier = Modifier.fillMaxWidth())
         }
-        SoundProfileButton()
+        if (preview) {
+            LineIcon(LineIconPaths.SOUND, Modifier.size(20.dp), Bb10Text)
+        } else {
+            SoundProfileButton()
+        }
     }
 }
 

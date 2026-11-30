@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -32,35 +33,21 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import io.github.aimindseye.tenseven.design.DesignText
 import io.github.aimindseye.tenseven.design.sableFocusRing
+import io.github.aimindseye.tenseven.model.Settings2Flow
 import io.github.aimindseye.tenseven.model.StartText
 import io.github.aimindseye.tenseven.onboarding.SetupState
 import io.github.aimindseye.tenseven.platform.StartStateRepository
-import io.github.aimindseye.tenseven.ui.FrameSettingsSection
 import kotlinx.coroutines.launch
 
 /** Named presentation/protocol values; numeric values unchanged from the reviewed source. */
 private const val LAUNCHER_SETTINGS_ACTIVITY_SETTINGS2_READABIL_MAX_90 = 90
 
-/**
- * Launcher Settings: one screen for the choices people reach for most, laid out like the settings of a
- * BlackBerry-style launcher: the home screen style as two cards (BlackBerry 7 or 10), then Home, Widgets,
- * Device and Privacy. Every change is saved at once; the home screens read it when they come forward.
- */
-private fun settingsCategory(candidate: String?): String =
-    candidate?.takeIf {
-        it in
-            setOf(
-                "permissions",
-                "appearance_home",
-                "themes",
-                "lock",
-                "optional_apps",
-                "review",
-            )
-    } ?: "root"
+internal const val EXTRA_SETTINGS_CATEGORY = "tenseven.settings.category"
+internal const val EXTRA_SETTINGS_FROM_SETUP = "tenseven.settings.from_setup"
 
 class LauncherSettingsActivity : ComponentActivity() {
     private val resumeGeneration = androidx.compose.runtime.mutableIntStateOf(0)
+    private var fromSetup by mutableStateOf(false)
 
     // Kept on the Activity, outside the resume-generation composition key.
     // Android permission screens may pause/resume Settings without resetting its page.
@@ -68,14 +55,16 @@ class LauncherSettingsActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("tenseven.settings.saved_category", settingsPage.value)
+        outState.putBoolean(EXTRA_SETTINGS_FROM_SETUP, fromSetup)
         super.onSaveInstanceState(outState)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        intent.getStringExtra("tenseven.settings.category")?.let { category ->
-            settingsPage.value = settingsCategory(category)
+        intent.getStringExtra(EXTRA_SETTINGS_CATEGORY)?.let { category ->
+            settingsPage.value = Settings2Flow.category(category)
+            fromSetup = intent.getBooleanExtra(EXTRA_SETTINGS_FROM_SETUP, false)
         }
     }
 
@@ -89,10 +78,12 @@ class LauncherSettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settingsPage.value =
-            settingsCategory(
+            Settings2Flow.category(
                 savedInstanceState?.getString("tenseven.settings.saved_category")
-                    ?: intent?.getStringExtra("tenseven.settings.category"),
+                    ?: intent?.getStringExtra(EXTRA_SETTINGS_CATEGORY),
             )
+        fromSetup = savedInstanceState?.getBoolean(EXTRA_SETTINGS_FROM_SETUP)
+            ?: intent.getBooleanExtra(EXTRA_SETTINGS_FROM_SETUP, false)
         StartText.t.bindTo(this)
         DesignText.t.bindTo(this)
         val state = StartStateRepository(this)
@@ -102,6 +93,7 @@ class LauncherSettingsActivity : ComponentActivity() {
                     LauncherSettings(
                         state = state,
                         settingsDestination = settingsPage,
+                        fromSetup = fromSetup,
                         actions =
                             LauncherSettingsActions(
                                 onLanguage = {
@@ -112,6 +104,7 @@ class LauncherSettingsActivity : ComponentActivity() {
                                 onBackup = { runCatching { startActivity(Intent(this, BackupActivity::class.java)) } },
                                 onSetup = { runCatching { startActivity(Intent(this, OnboardingActivity::class.java)) } },
                                 onAndroidSettings = { runCatching { startActivity(Intent(Settings.ACTION_SETTINGS)) } },
+                                close = ::finish,
                             ),
                     )
                 }
@@ -125,6 +118,7 @@ private data class LauncherSettingsActions(
     val onBackup: () -> Unit,
     val onSetup: () -> Unit,
     val onAndroidSettings: () -> Unit,
+    val close: () -> Unit,
 )
 
 @Composable
@@ -132,30 +126,21 @@ private fun LauncherSettings(
     state: StartStateRepository,
     actions: LauncherSettingsActions,
     settingsDestination: androidx.compose.runtime.MutableState<String>,
+    fromSetup: Boolean,
 ) {
     var destination by settingsDestination
     val context = androidx.compose.ui.platform.LocalContext.current
-    // Mark Hub Settings as part of the seven-screen navigation flow; preserve
-    // the existing LauncherSettingsActivity for Back/Next return via onNewIntent.
-    val openHubFlow: () -> Unit = {
+    val openHub: () -> Unit = {
         runCatching {
             context.startActivity(
                 Intent(context, HubSettingsActivity::class.java)
-                    .putExtra("tenseven.settings.flow", true),
+                    .putExtra(HubSettingsActivity.EXTRA_FROM_LAUNCHER_SETTINGS, true),
             )
         }
     }
-    androidx.activity.compose.BackHandler(enabled = destination != "root") {
-        when (
-            val previous =
-                io.github.aimindseye.tenseven.model.Settings2Flow
-                    .previous(destination)
-        ) {
-            "hub" -> openHubFlow()
-            null -> destination = "root"
-            else -> destination = previous
-        }
-    }
+    val parent = Settings2Flow.parent(destination, fromSetup)
+    val onBack: () -> Unit = { if (parent == null) actions.close() else destination = parent }
+    BackHandler(enabled = destination != "root", onBack = onBack)
     val pageScroll = rememberScrollState()
     LaunchedEffect(destination) { pageScroll.scrollTo(0) }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -166,12 +151,15 @@ private fun LauncherSettings(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (destination == "root") {
-                    launcherRootCategories({ destination = it }, openHubFlow)
+                    launcherRootCategories({ destination = it }, openHub)
                 } else {
-                    launcherPageBody(state, context, destination, { destination = it }, openHubFlow, actions)
+                    Settings2BackLink(
+                        label = Settings2Flow.backLabel(destination, fromSetup),
+                        onBack = onBack,
+                    )
+                    launcherPageBody(state, context, destination, { destination = it }, actions)
                 }
-            } // Scrollable settings content ends; navigation stays in the outer Column.
-            launcherSettingsFooter(context, destination, { destination = it }, openHubFlow)
+            }
         }
     }
 }
@@ -181,35 +169,35 @@ private val launcherRootCategories: @Composable ((String) -> Unit, () -> Unit) -
     Text("Launcher Settings", style = MaterialTheme.typography.titleMedium)
     Settings2Category(
         "permissions",
-        "1. Permissions",
+        "Permissions",
         "Default Home, contacts, photos, usage and notifications",
     ) { select(it) }
     Settings2Category(
         "appearance_home",
-        "2. Appearance & Home",
+        "Appearance & Home",
         "Weather, icons, theme and wallpaper",
     ) {
         select(it)
     }
     Settings2Category(
         "hub",
-        "3. Hub Settings",
+        "Hub & Peek",
         "Compose, notifications, sources and diagnostics",
     ) { openHubFlow() }
     Settings2Category(
         "lock",
-        "4. Lockscreen Settings",
+        "Lock screen",
         "Notifications, Peek and privacy",
     ) { select(it) }
     Settings2Category(
         "optional_apps",
-        "5. Optional apps",
+        "Optional apps",
         "Phone, Calendar and other companions",
     ) { select(it) }
     Settings2Category(
-        "review",
-        "6. Review & Finish",
-        "Confirm settings and return to Home",
+        "advanced",
+        "Advanced",
+        "Run setup again, backups, language and device compatibility",
     ) { select(it) }
 }
 
@@ -218,24 +206,16 @@ private val launcherPageBody: @Composable (
     android.content.Context,
     String,
     (String) -> Unit,
-    () -> Unit,
     LauncherSettingsActions,
-) -> Unit = { state, context, destination, select, openHubFlow, actions ->
-    if (destination == "themes") {
-        androidx.compose.material3.TextButton(onClick = { select("appearance_home") }) {
-            Text("← Appearance & Home")
-        }
-    } else {
-        Settings2BackLink { select("root") }
-    }
+) -> Unit = { state, context, destination, select, actions ->
     Text(
         when (destination) {
             "permissions" -> "Permissions"
             "appearance_home" -> "Appearance & Home"
             "themes" -> "Other Themes, Wallpapers"
-            "lock" -> "Lockscreen Settings"
+            "lock" -> "Lock screen"
             "optional_apps" -> "Optional apps"
-            else -> "Review & Finish"
+            else -> "Advanced"
         },
         style = MaterialTheme.typography.titleLarge,
     )
@@ -266,8 +246,8 @@ private val launcherPageBody: @Composable (
                 Text("Notes, Tasks, Media and Compass are planned for the following deliverable.")
             }
 
-            "review" -> {
-                launcherReviewPage(context, select, openHubFlow, actions)
+            "advanced" -> {
+                DeviceSettingsLinks(actions.onLanguage, actions.onBackup, actions.onSetup, actions.onAndroidSettings)
             }
         }
     }
@@ -306,119 +286,13 @@ private val launcherKeyboardSection: @Composable (StartStateRepository) -> Unit 
     }
 }
 
-private val launcherReviewPage: @Composable (
-    android.content.Context,
-    (String) -> Unit,
-    () -> Unit,
-    LauncherSettingsActions,
-) -> Unit = { context, select, openHubFlow, actions ->
-    val access =
-        io.github.aimindseye.tenseven.onboarding.SetupStatus
-            .read(context)
-    val overlayAllowedForReview = android.provider.Settings.canDrawOverlays(context)
-    val weatherLocationForReview =
-        context.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) ==
-            android.content.pm.PackageManager.PERMISSION_GRANTED
-    Card(
-        "Permissions",
-        listOf(
-            access.contactsGranted,
-            access.photosGranted,
-            access.usageAccess,
-            access.notificationAccess,
-            overlayAllowedForReview,
-            weatherLocationForReview,
-        ).count { it }.toString() +
-            " of 6 enabled",
-        false,
-    ) { select("permissions") }
-    Card("Hub", "Compose and notification source choices", false, onClick = openHubFlow)
-    Card("Lock screen", "Notification cover and privacy controls", false) { select("lock") }
-    Card("Finish & Return Home", "Save choices and open " + appName() + " Home", true) {
-        context.startActivity(
-            Intent(context, SableStartActivity::class.java)
-                .addFlags(
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                        Intent
-                            .FLAG_ACTIVITY_SINGLE_TOP,
-                ),
-        )
-        (context as? android.app.Activity)?.finish()
-    }
-    Section("Advanced")
-    DeviceSettingsLinks(actions.onLanguage, actions.onBackup, actions.onSetup, actions.onAndroidSettings)
-}
-
-private val launcherSettingsFooter: @Composable (
-    android.content.Context,
-    String,
-    (String) -> Unit,
-    () -> Unit,
-) -> Unit = { context, destination, select, openHubFlow ->
-    val flow = io.github.aimindseye.tenseven.model.Settings2Flow
-    Settings2FlowFooter(
-        backText = "Back",
-        nextText = if (destination == "review") "Finish" else "Next",
-        onBack = {
-            when (val previous = flow.previous(destination)) {
-                null -> (context as? android.app.Activity)?.finish()
-                "hub" -> openHubFlow()
-                else -> select(previous)
-            }
-        },
-        onNext = {
-            when (val next = flow.next(destination)) {
-                "hub" -> {
-                    openHubFlow()
-                }
-
-                null -> {
-                    context.startActivity(
-                        Intent(context, SableStartActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-                    )
-                    (context as? android.app.Activity)?.finish()
-                }
-
-                else -> {
-                    select(next)
-                }
-            }
-        },
-    )
-}
-
-/** Consistent, sticky Settings navigation, including Hub's standalone settings activity. */
 @Composable
-internal fun Settings2FlowFooter(
-    backText: String,
-    nextText: String,
+internal fun Settings2BackLink(
+    label: String = "All settings",
     onBack: () -> Unit,
-    onNext: () -> Unit,
 ) {
-    androidx.compose.foundation.layout.Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        androidx.compose.material3.OutlinedButton(
-            onClick = onBack,
-            modifier = Modifier.weight(1f),
-        ) { Text(backText) }
-        androidx.compose.material3.Button(
-            onClick = onNext,
-            modifier = Modifier.weight(1f),
-        ) { Text(nextText) }
-    }
-}
-
-/** Same return link for the seven internal pages and the standalone Hub Settings activity. */
-@Composable
-internal fun Settings2BackLink(onBack: () -> Unit) {
-    androidx.compose.material3.TextButton(onClick = onBack) {
-        Text("← All settings", color = MaterialTheme.colorScheme.primary)
+    androidx.compose.material3.TextButton(onClick = onBack, modifier = Modifier.sableFocusRing()) {
+        Text("← $label", color = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -536,22 +410,21 @@ private fun Settings2SpecialPermissions(
                 .settingsIntent(),
         )
     }
-    // Special Android access, not a runtime permission; never silently grant it.
-    val overlayAllowed = android.provider.Settings.canDrawOverlays(context)
     Card(
-        "Display over other apps · " + if (overlayAllowed) "Allowed" else "Not allowed",
-        "Required only for the optional " + appName() + " lock screen to appear over other apps. Without it, " +
-            "Home and Hub still work.",
+        "Display over other apps · " + if (access.overlayAccess) "Allowed" else "Not allowed",
+        LOCK_OVERLAY_PERMISSION_DETAIL,
         false,
-    ) {
-        runCatching {
-            context.startActivity(
-                Intent(
-                    android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    "package:${context.packageName}".toUri(),
-                ),
-            )
-        }
+    ) { openLauncherOverlaySettings(context) }
+}
+
+internal const val LOCK_OVERLAY_PERMISSION_DETAIL =
+    "Lets the optional TenSeven lock cover appear over the Android lock screen. Android still controls unlocking."
+
+private fun openLauncherOverlaySettings(context: android.content.Context) {
+    runCatching {
+        context.startActivity(
+            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}".toUri()),
+        )
     }
 }
 
@@ -829,7 +702,7 @@ internal fun Settings2AppearanceChoices(
                     .Intent(
                         themeLaunchContext,
                         LauncherSettingsActivity::class.java,
-                    ).putExtra("tenseven.settings.category", "themes"),
+                    ).putExtra(EXTRA_SETTINGS_CATEGORY, "themes"),
             )
         }
     }
