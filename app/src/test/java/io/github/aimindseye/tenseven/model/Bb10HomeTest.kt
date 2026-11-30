@@ -202,4 +202,13 @@ class Bb10HomeTest {
         assertEquals(AppGrid.MIN_ICON_DP, AppGrid.iconSizeFor(20, 78, 31, AppGrid.iconScale(Bb7IconSize.Small)))
         assertEquals(40, AppGrid.iconSizeFor(120, 71, 31, AppGrid.iconScale(Bb7IconSize.Large)))
     }
+
+    @Test
+    fun theTwoLargestIconSizesGrowPastLarge() {
+        val scales = Bb7IconSize.entries.map(AppGrid::iconScale)
+        assertEquals(scales.sorted(), scales)
+        assertEquals(81, AppGrid.iconSizeFor(100, 120, 31, AppGrid.iconScale(Bb7IconSize.Larger)))
+        // Largest is capped by the room the cell leaves above its label.
+        assertEquals(89, AppGrid.iconSizeFor(100, 120, 31, AppGrid.iconScale(Bb7IconSize.Largest)))
+    }
 }

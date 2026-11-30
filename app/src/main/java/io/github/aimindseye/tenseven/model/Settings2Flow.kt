@@ -1,6 +1,6 @@
 package io.github.aimindseye.tenseven.model
 
-/** Launcher Settings is a directory of pages. Setup may open one directly. */
+/** Launcher Settings is a directory of pages. A link may open one directly. */
 internal object Settings2Flow {
     fun category(requested: String?): String =
         when (requested) {
@@ -9,23 +9,12 @@ internal object Settings2Flow {
             else -> "root"
         }
 
-    fun parent(
-        page: String,
-        fromSetup: Boolean,
-    ): String? =
-        when {
-            page == "root" || fromSetup -> null
-            page == "themes" -> "appearance_home"
+    fun parent(page: String): String? =
+        when (page) {
+            "root" -> null
+            "themes" -> "appearance_home"
             else -> "root"
         }
 
-    fun backLabel(
-        page: String,
-        fromSetup: Boolean,
-    ): String =
-        when {
-            fromSetup -> "Back to setup"
-            page == "themes" -> "Appearance & Home"
-            else -> "All settings"
-        }
+    fun backLabel(page: String): String = if (page == "themes") "Appearance & Home" else "All settings"
 }

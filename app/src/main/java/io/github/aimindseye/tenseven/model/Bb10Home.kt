@@ -173,12 +173,14 @@ object AppGrid {
         widthDp: Int,
     ): Int = GridColumns.resolve(chosen, widthDp, (widthDp / AUTO_MIN_CELL_DP).coerceIn(3, COLUMNS))
 
-    /** How much the Small, Medium or Large icon-size choice scales the icons and the cells that hold them. */
+    /** How much the icon-size choice (Small to Largest) scales the icons and the cells that hold them. */
     fun iconScale(size: Bb7IconSize): Float =
         when (size) {
             Bb7IconSize.Small -> 0.8f
             Bb7IconSize.Medium -> 1f
             Bb7IconSize.Large -> 1.2f
+            Bb7IconSize.Larger -> 1.45f
+            Bb7IconSize.Largest -> 1.7f
         }
 
     /**

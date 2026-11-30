@@ -12,16 +12,14 @@ class Settings2FlowTest {
         assertEquals("root", Settings2Flow.category(null))
         listOf("permissions", "appearance_home", "themes", "lock", "optional_apps", "advanced").forEach { page ->
             assertEquals(page, Settings2Flow.category(page))
-            assertEquals(if (page == "themes") "appearance_home" else "root", Settings2Flow.parent(page, false))
-            assertNull(Settings2Flow.parent(page, true))
+            assertEquals(if (page == "themes") "appearance_home" else "root", Settings2Flow.parent(page))
         }
-        assertNull(Settings2Flow.parent("root", false))
+        assertNull(Settings2Flow.parent("root"))
     }
 
     @Test
     fun backLabelNamesTheActualDestination() {
-        assertEquals("Back to setup", Settings2Flow.backLabel("lock", true))
-        assertEquals("Appearance & Home", Settings2Flow.backLabel("themes", false))
-        assertEquals("All settings", Settings2Flow.backLabel("lock", false))
+        assertEquals("Appearance & Home", Settings2Flow.backLabel("themes"))
+        assertEquals("All settings", Settings2Flow.backLabel("lock"))
     }
 }

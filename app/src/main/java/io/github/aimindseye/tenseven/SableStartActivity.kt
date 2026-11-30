@@ -105,9 +105,9 @@ class SableStartActivity : ComponentActivity() {
 
         // A recreated activity keeps its own place instead of reopening the requested screen.
         if (savedInstanceState == null) {
-            // Once, on first run: the setup wizard (home role, home style, look, permissions, companion apps).
+            // Once, on first run: setup, which is Launcher Settings walked in order with Back and Next.
             if (!startStateRepository.loadOnboardingDone()) {
-                runCatching { startActivity(Intent(this, OnboardingActivity::class.java)) }
+                runCatching { startActivity(launcherSetupIntent(this)) }
             } else {
                 openSettingsFromOwnIcon(intent)
             }

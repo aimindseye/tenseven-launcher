@@ -20,10 +20,12 @@ separate app. Lite is retired. Setup explains each optional permission and share
 its settings controls with Launcher Settings. Permissions can be skipped and enabled later.
 Active Frames setup applies only to the BlackBerry 10 home style and follows notification access.
 
-Setup opens by itself the first time the launcher starts. It is the same six steps as
-Launcher Settings, with Back and Next: 1. Permissions (default Home first), 2. Appearance & Home,
-3. Hub, 4. Lockscreen, 5. Active Frames (media and radio sources) and 6. Review & Finish.
-Companion apps such as Phone and Calendar are installed separately, like any other app. Run it again from Launcher Settings → Setup, the
+Setup opens by itself the first time the launcher starts. It is Launcher Settings itself, walked
+in order with Back and Next: 1. Permissions (default Home first), 2. Appearance & Home, 3. Hub & Peek,
+4. Lock screen and 5. Optional apps. The last step's **Open Home** finishes setup; **Set up later** on
+the first step skips it. Each step is the same page you reach later from Launcher Settings, so a choice
+made in setup shows there unchanged.
+Companion apps such as Phone and Calendar are installed separately, like any other app. Run it again from Launcher Settings → Advanced → Setup, the
 BB7 Full Menu (**Setup and permissions**) or Command. Launcher Settings opens from the launcher's
 own icon in the app list, the BB7 Full Menu, the BB10 menu and Command. The Widgets page left of
 Hub is off unless you turn it on in Appearance & Home.
@@ -54,6 +56,9 @@ and app panels; BB10 provides Hub, Active Frames and app pages. Phone, Search an
 are available from the BB10 bottom bar. The optional Widgets page sits to the left of Hub.
 
 Grid columns/rows, icon size and text adapt to the available window and saved choices.
+Icon size has five choices, Small, Medium, Large, Larger and Largest; Larger is the default. Launcher
+text size (Appearance & Home) is Small, Default or Large. Default is a little larger than Android's own
+text, and none of them change Android's system font size.
 Home notification display can be compact or show all enabled notification-app icons, independently
 for each home style. In compact mode, `+N` opens Hub. Tapping an individual app icon opens
 that app's notifications in Hub. This does not add per-app buttons to Hub's navigation strip.

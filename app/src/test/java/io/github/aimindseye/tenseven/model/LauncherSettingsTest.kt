@@ -6,10 +6,12 @@ import org.junit.Test
 
 class LauncherSettingsTest {
     @Test
-    fun iconSizeRoundTripsAndFallsBackToMedium() {
+    fun iconSizeRoundTripsAndFallsBackToLarger() {
         Bb7IconSize.entries.forEach { assertEquals(it, Bb7IconSize.fromStable(it.stable)) }
-        assertEquals(Bb7IconSize.Large, Bb7IconSize.fromStable(99))
-        assertEquals(Bb7IconSize.Large, Bb7IconSize.fromStable(null))
+        assertEquals(Bb7IconSize.Larger, Bb7IconSize.fromStable(99))
+        assertEquals(Bb7IconSize.Larger, Bb7IconSize.fromStable(null))
+        assertEquals(Bb7IconSize.Larger, Bb7IconSize.DEFAULT)
+        assertEquals(listOf(0, 1, 2, 3, 4), Bb7IconSize.entries.map { it.stable })
     }
 
     @Test

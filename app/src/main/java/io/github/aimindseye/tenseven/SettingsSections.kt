@@ -145,12 +145,16 @@ internal fun IconGridSection(
                 stringResource(if (bb7) R.string.ls_bb7_title else R.string.ls_bb10_title)
         }
     Text(iconSizeLabel, style = MaterialTheme.typography.bodyLarge)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Bb7IconSize.entries.forEach { size ->
-            Card(title = size.title, detail = "", active = size == iconSize, modifier = Modifier.weight(1f)) {
-                iconSize = size
-                state.saveBb7IconSize(size)
+    // Five sizes: three on the first row and two on the second, so each name fits on one line.
+    Bb7IconSize.entries.chunked(ICON_SIZES_PER_ROW).forEach { row ->
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            row.forEach { size ->
+                Card(title = size.title, detail = "", active = size == iconSize, modifier = Modifier.weight(1f)) {
+                    iconSize = size
+                    state.saveBb7IconSize(size)
+                }
             }
+            repeat(ICON_SIZES_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
         }
     }
     Text(stringResource(R.string.ls_columns), style = MaterialTheme.typography.bodyLarge)
@@ -575,3 +579,5 @@ internal fun SwitchRow(
         }
     }
 }
+
+private const val ICON_SIZES_PER_ROW = 3
