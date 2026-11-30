@@ -10,10 +10,12 @@ enum class Bb7IconSize(
     Small(0, 56, 34, "Small"),
     Medium(1, 64, 40, "Medium"),
     Large(2, 76, 48, "Large"),
+    Larger(3, 88, 56, "Larger"),
+    Largest(4, 100, 64, "Largest"),
     ;
 
     companion object {
-        val DEFAULT = Large
+        val DEFAULT = Larger
 
         fun fromStable(value: Int?): Bb7IconSize = entries.firstOrNull { it.stable == value } ?: DEFAULT
     }

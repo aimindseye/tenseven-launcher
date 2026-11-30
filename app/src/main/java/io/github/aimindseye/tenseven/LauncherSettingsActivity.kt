@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -17,7 +18,9 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,11 +32,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import io.github.aimindseye.tenseven.design.DesignText
 import io.github.aimindseye.tenseven.design.sableFocusRing
 import io.github.aimindseye.tenseven.model.Settings2Flow
+import io.github.aimindseye.tenseven.model.SettingsSetupFlow
 import io.github.aimindseye.tenseven.model.StartText
 import io.github.aimindseye.tenseven.onboarding.SetupState
 import io.github.aimindseye.tenseven.platform.StartStateRepository
@@ -43,11 +49,17 @@ import kotlinx.coroutines.launch
 private const val LAUNCHER_SETTINGS_ACTIVITY_SETTINGS2_READABIL_MAX_90 = 90
 
 internal const val EXTRA_SETTINGS_CATEGORY = "tenseven.settings.category"
-internal const val EXTRA_SETTINGS_FROM_SETUP = "tenseven.settings.from_setup"
+
+/** Opens Launcher Settings as first-run setup: the Settings pages in order, with Back and Next. */
+internal const val EXTRA_SETTINGS_SETUP = "tenseven.settings.setup"
+
+/** Launcher Settings walked as setup, from the first step. */
+internal fun launcherSetupIntent(context: android.content.Context): Intent =
+    Intent(context, LauncherSettingsActivity::class.java).putExtra(EXTRA_SETTINGS_SETUP, true)
 
 class LauncherSettingsActivity : ComponentActivity() {
     private val resumeGeneration = androidx.compose.runtime.mutableIntStateOf(0)
-    private var fromSetup by mutableStateOf(false)
+    private var setupMode by mutableStateOf(false)
 
     // Kept on the Activity, outside the resume-generation composition key.
     // Android permission screens may pause/resume Settings without resetting its page.
@@ -55,16 +67,21 @@ class LauncherSettingsActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("tenseven.settings.saved_category", settingsPage.value)
-        outState.putBoolean(EXTRA_SETTINGS_FROM_SETUP, fromSetup)
+        outState.putBoolean(EXTRA_SETTINGS_SETUP, setupMode)
         super.onSaveInstanceState(outState)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        intent.getStringExtra(EXTRA_SETTINGS_CATEGORY)?.let { category ->
+        // A plain return (for example from the lock preview) keeps the current page and mode.
+        val category = intent.getStringExtra(EXTRA_SETTINGS_CATEGORY)
+        if (intent.getBooleanExtra(EXTRA_SETTINGS_SETUP, false)) {
+            setupMode = true
+            settingsPage.value = SettingsSetupFlow.page(category)
+        } else if (category != null) {
+            setupMode = false
             settingsPage.value = Settings2Flow.category(category)
-            fromSetup = intent.getBooleanExtra(EXTRA_SETTINGS_FROM_SETUP, false)
         }
     }
 
@@ -77,13 +94,12 @@ class LauncherSettingsActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        settingsPage.value =
-            Settings2Flow.category(
-                savedInstanceState?.getString("tenseven.settings.saved_category")
-                    ?: intent?.getStringExtra(EXTRA_SETTINGS_CATEGORY),
-            )
-        fromSetup = savedInstanceState?.getBoolean(EXTRA_SETTINGS_FROM_SETUP)
-            ?: intent.getBooleanExtra(EXTRA_SETTINGS_FROM_SETUP, false)
+        setupMode = savedInstanceState?.getBoolean(EXTRA_SETTINGS_SETUP)
+            ?: intent.getBooleanExtra(EXTRA_SETTINGS_SETUP, false)
+        val requested =
+            savedInstanceState?.getString("tenseven.settings.saved_category")
+                ?: intent?.getStringExtra(EXTRA_SETTINGS_CATEGORY)
+        settingsPage.value = if (setupMode) SettingsSetupFlow.page(requested) else Settings2Flow.category(requested)
         StartText.t.bindTo(this)
         DesignText.t.bindTo(this)
         val state = StartStateRepository(this)
@@ -93,7 +109,7 @@ class LauncherSettingsActivity : ComponentActivity() {
                     LauncherSettings(
                         state = state,
                         settingsDestination = settingsPage,
-                        fromSetup = fromSetup,
+                        setupMode = setupMode,
                         actions =
                             LauncherSettingsActions(
                                 onLanguage = {
@@ -102,9 +118,21 @@ class LauncherSettingsActivity : ComponentActivity() {
                                     runCatching { startActivity(intent) }
                                 },
                                 onBackup = { runCatching { startActivity(Intent(this, BackupActivity::class.java)) } },
-                                onSetup = { runCatching { startActivity(Intent(this, OnboardingActivity::class.java)) } },
+                                onSetup = { runCatching { startActivity(launcherSetupIntent(this)) } },
                                 onAndroidSettings = { runCatching { startActivity(Intent(Settings.ACTION_SETTINGS)) } },
                                 close = ::finish,
+                                finishSetup = {
+                                    state.saveOnboardingDone()
+                                    runCatching {
+                                        startActivity(
+                                            Intent(Intent.ACTION_MAIN)
+                                                .addCategory(Intent.CATEGORY_HOME)
+                                                .setClass(this, SableStartActivity::class.java)
+                                                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                                        )
+                                    }
+                                    finish()
+                                },
                             ),
                     )
                 }
@@ -119,6 +147,7 @@ private data class LauncherSettingsActions(
     val onSetup: () -> Unit,
     val onAndroidSettings: () -> Unit,
     val close: () -> Unit,
+    val finishSetup: () -> Unit,
 )
 
 @Composable
@@ -126,7 +155,7 @@ private fun LauncherSettings(
     state: StartStateRepository,
     actions: LauncherSettingsActions,
     settingsDestination: androidx.compose.runtime.MutableState<String>,
-    fromSetup: Boolean,
+    setupMode: Boolean,
 ) {
     var destination by settingsDestination
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -138,30 +167,102 @@ private fun LauncherSettings(
             )
         }
     }
-    val parent = Settings2Flow.parent(destination, fromSetup)
+    val parent = if (setupMode) SettingsSetupFlow.previous(destination) else Settings2Flow.parent(destination)
     val onBack: () -> Unit = { if (parent == null) actions.close() else destination = parent }
-    BackHandler(enabled = destination != "root", onBack = onBack)
+    BackHandler(enabled = setupMode || destination != "root", onBack = onBack)
     val pageScroll = rememberScrollState()
     LaunchedEffect(destination) { pageScroll.scrollTo(0) }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-            // Content scrolls, navigation never scrolls off the bottom (Titan 2/Q25).
+            if (setupMode) SetupStepHeader(destination)
+            // Content scrolls, navigation never scrolls off the bottom (Titan 2).
             Column(
                 modifier = Modifier.weight(1f).verticalScroll(pageScroll).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (destination == "root") {
-                    launcherRootCategories({ destination = it }, openHub)
-                } else {
-                    Settings2BackLink(
-                        label = Settings2Flow.backLabel(destination, fromSetup),
-                        onBack = onBack,
-                    )
-                    launcherPageBody(state, context, destination, { destination = it }, actions)
+                when {
+                    destination == "root" -> {
+                        launcherRootCategories({ destination = it }, openHub)
+                    }
+
+                    setupMode && destination == "hub" -> {
+                        SetupHubPage(openHub)
+                    }
+
+                    else -> {
+                        // In setup only the themes sub-page needs a link back; steps use the Back button below.
+                        if (!setupMode || destination == "themes") {
+                            Settings2BackLink(label = Settings2Flow.backLabel(destination), onBack = onBack)
+                        }
+                        launcherPageBody(state, context, destination, { destination = it }, actions)
+                    }
                 }
+            }
+            if (setupMode) {
+                SetupNavigation(
+                    page = destination,
+                    onBack = onBack,
+                    onNext = { SettingsSetupFlow.next(destination)?.let { destination = it } ?: actions.finishSetup() },
+                    onLater = actions.finishSetup,
+                )
             }
         }
     }
+}
+
+/** "Setup · Step 2 of 5" above the page, so the person knows where they are in setup. */
+@Composable
+private fun SetupStepHeader(page: String) {
+    val position = SettingsSetupFlow.position(page)
+    val total = SettingsSetupFlow.count
+    Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp)) {
+        Text(appName() + " setup", style = MaterialTheme.typography.titleLarge)
+        Text(
+            "Step $position of $total",
+            modifier = Modifier.semantics { contentDescription = "Step $position of $total" },
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.labelLarge,
+        )
+    }
+}
+
+/** Back and Next stay fixed under the page. The first step offers "Set up later"; the last opens Home. */
+@Composable
+private fun SetupNavigation(
+    page: String,
+    onBack: () -> Unit,
+    onNext: () -> Unit,
+    onLater: () -> Unit,
+) {
+    val first = SettingsSetupFlow.previous(page) == null
+    val last = SettingsSetupFlow.next(page) == null
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedButton(onClick = if (first) onLater else onBack, modifier = Modifier.weight(1f).sableFocusRing()) {
+            Text(if (first) "Set up later" else "Back")
+        }
+        Button(onClick = onNext, modifier = Modifier.weight(1f).sableFocusRing()) {
+            Text(if (last) "Open Home" else stringResource(R.string.setup_next))
+        }
+    }
+}
+
+/** Hub & Peek has its own settings screen; in setup this step opens it and returns here. */
+@Composable
+private fun SetupHubPage(openHub: () -> Unit) {
+    Text("Hub & Peek", style = MaterialTheme.typography.titleLarge)
+    Text(
+        "Hub gathers conversations from the apps you choose. Peek shows them over Home without leaving what you are doing.",
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    Card("Open Hub & Peek settings", "Sources, compose, notifications and diagnostics", false) { openHub() }
+    Text(
+        "Notification access, on the Permissions step, is what lets Hub and Peek show conversations.",
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodySmall,
+    )
 }
 
 private val launcherRootCategories: @Composable ((String) -> Unit, () -> Unit) -> Unit = { select, openHubFlow ->
@@ -440,7 +541,7 @@ private fun Settings2ReadabilityOptions(state: StartStateRepository) {
         }
     }
     Text(
-        "Small / Default / Large scales reading text only; dock icons and system status stay fixed.",
+        "Default is a little larger than Android's text. Small, Default and Large change launcher text only, not the system font size.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -448,10 +549,7 @@ private fun Settings2ReadabilityOptions(state: StartStateRepository) {
 }
 
 @Composable
-internal fun Settings2WeatherOptions(
-    state: StartStateRepository,
-    setup: Boolean = false,
-) {
+internal fun Settings2WeatherOptions(state: StartStateRepository) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val permission = android.Manifest.permission.ACCESS_COARSE_LOCATION
     var weather by remember { mutableStateOf(state.loadHomeWeatherEnabled()) }
@@ -500,7 +598,7 @@ internal fun Settings2WeatherOptions(
         }
     }
     if (locationDenied) Text("Location access is unavailable. Choose a city to show weather.")
-    io.github.aimindseye.tenseven.ui.HomeChoice(if (setup) "Set up later" else "Turn weather off") {
+    io.github.aimindseye.tenseven.ui.HomeChoice("Turn weather off") {
         weather = false
         useDevice = false
         locationDenied = false

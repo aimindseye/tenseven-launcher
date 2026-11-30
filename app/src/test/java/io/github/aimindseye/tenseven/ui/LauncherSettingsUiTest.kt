@@ -9,11 +9,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import io.github.aimindseye.tenseven.EXTRA_SETTINGS_CATEGORY
-import io.github.aimindseye.tenseven.EXTRA_SETTINGS_FROM_SETUP
 import io.github.aimindseye.tenseven.LauncherSettingsActivity
 import io.github.aimindseye.tenseven.platform.StartStateRepository
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,15 +46,13 @@ class LauncherSettingsUiTest {
         val extras =
             Intent(context, LauncherSettingsActivity::class.java)
                 .putExtra(EXTRA_SETTINGS_CATEGORY, "optional_apps")
-                .putExtra(EXTRA_SETTINGS_FROM_SETUP, true)
         ActivityScenario.launch<LauncherSettingsActivity>(extras).use { scenario ->
             scenario.recreate()
             compose.onNodeWithText("Optional apps").assertExists()
             compose.onNodeWithText("Phone and Calendar are planned for the next deliverable.").assertExists()
-            lateinit var settingsActivity: LauncherSettingsActivity
-            scenario.onActivity { settingsActivity = it }
-            compose.onNodeWithText("← Back to setup").performClick()
-            compose.runOnIdle { assertTrue(settingsActivity.isFinishing) }
+            compose.onNodeWithText("Next").assertDoesNotExist()
+            compose.onNodeWithText("← All settings").performClick()
+            compose.onNodeWithText("Launcher Settings").assertExists()
         }
     }
 }

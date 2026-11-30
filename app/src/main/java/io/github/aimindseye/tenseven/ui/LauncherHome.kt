@@ -390,7 +390,7 @@ private fun HomeShortcuts(
                     Column(
                         Modifier
                             .weight(1f)
-                            .heightIn(min = 58.dp)
+                            .heightIn(min = 72.dp)
                             .onGloballyPositioned { coordinates ->
                                 origin = coordinates.positionInRoot()
                                 bounds[key] = coordinates.boundsInRoot()
@@ -442,7 +442,7 @@ private fun HomeShortcuts(
                         if (labels || folder != null) {
                             Text(
                                 folder?.name ?: app?.label.orEmpty(),
-                                style = MaterialTheme.typography.labelSmall,
+                                style = MaterialTheme.typography.labelMedium,
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,

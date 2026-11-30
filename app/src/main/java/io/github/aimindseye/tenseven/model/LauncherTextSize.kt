@@ -1,8 +1,8 @@
 package io.github.aimindseye.tenseven.model
 
-private const val SCALE_SMALL = 0.90f
-private const val SCALE_DEFAULT = 1.0f
-private const val SCALE_LARGE = 1.10f
+private const val SCALE_SMALL = 1.0f
+private const val SCALE_DEFAULT = 1.15f
+private const val SCALE_LARGE = 1.3f
 
 /** Preserve exact WMO weather-code to label mapping used by the launcher. */
 private const val WMO_CLEAR = 0
