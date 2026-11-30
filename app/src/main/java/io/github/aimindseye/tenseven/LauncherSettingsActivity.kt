@@ -360,15 +360,16 @@ private fun OptionalAppsPage(context: android.content.Context) {
             "from the Complete download or on their own.",
         style = MaterialTheme.typography.bodyMedium,
     )
-    val phone =
+    // Named for the role, not "phone": these are launch intents for installed apps, not phone numbers.
+    val callsApp =
         io.github.aimindseye.tenseven.platform.CompanionLaunches
             .intent(context, "tenseven_phone")
-    val calendar =
+    val agendaApp =
         io.github.aimindseye.tenseven.platform.CompanionLaunches
             .intent(context, "tenseven_calendar")
     Section("TenSeven Phone")
-    if (phone != null) {
-        Card("Open TenSeven Phone", "Installed", false) { runCatching { context.startActivity(phone) } }
+    if (callsApp != null) {
+        Card("Open TenSeven Phone", "Installed", false) { runCatching { context.startActivity(callsApp) } }
         Card(
             "Make it the default Phone app",
             "Then green Phone answers or returns to a call, and End call declines or ends it, right from Home.",
@@ -378,8 +379,8 @@ private fun OptionalAppsPage(context: android.content.Context) {
         Text("Not installed. Green Phone opens your default phone app.", style = MaterialTheme.typography.bodySmall)
     }
     Section("TenSeven Calendar")
-    if (calendar != null) {
-        Card("Open TenSeven Calendar", "Installed", false) { runCatching { context.startActivity(calendar) } }
+    if (agendaApp != null) {
+        Card("Open TenSeven Calendar", "Installed", false) { runCatching { context.startActivity(agendaApp) } }
         Text(
             "Add the month widget: touch and hold Home, choose Add, then Android widget, then TenSeven month.",
             style = MaterialTheme.typography.bodySmall,
