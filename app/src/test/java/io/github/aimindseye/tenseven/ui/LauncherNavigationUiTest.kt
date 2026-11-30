@@ -98,9 +98,9 @@ class LauncherNavigationUiTest {
 
         compose.onNodeWithTag("launcher-home").performTouchInput { swipeRight() }
         compose.onNodeWithTag("launcher-home").performTouchInput { swipeRight() }
-        compose.onNodeWithTag("hub-peek-panel").assertExists()
-        compose.onNodeWithTag("hub-peek-panel").performTouchInput { swipeRight() }
-        compose.onNodeWithTag("hub-peek-panel").assertDoesNotExist()
+        compose.onNodeWithTag("hub-peek-panel", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("hub-peek-panel", useUnmergedTree = true).performTouchInput { swipeRight() }
+        compose.onNodeWithTag("hub-peek-panel", useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithTag("launcher-home").assertDoesNotExist()
         compose.runOnIdle { back++ }
         compose.onNodeWithTag("launcher-home").assertExists()

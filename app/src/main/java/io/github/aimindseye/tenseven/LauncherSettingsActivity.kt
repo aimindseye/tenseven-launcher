@@ -74,7 +74,9 @@ class LauncherSettingsActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        settingsPage.value = settingsCategory(intent.getStringExtra("tenseven.settings.category"))
+        intent.getStringExtra("tenseven.settings.category")?.let { category ->
+            settingsPage.value = settingsCategory(category)
+        }
     }
 
     override fun onResume() {

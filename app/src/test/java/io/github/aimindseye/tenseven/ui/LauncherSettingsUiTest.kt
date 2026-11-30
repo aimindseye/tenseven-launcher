@@ -29,11 +29,11 @@ class LauncherSettingsUiTest {
         ActivityScenario.launch(LauncherSettingsActivity::class.java).use {
             compose.onNodeWithText("Launcher Settings").assertExists()
             compose.onNodeWithText("2. Appearance & Home").performScrollTo().performClick()
-            compose.onNodeWithText("Weather on Home").assertExists()
+            compose.onNodeWithText("WEATHER ON HOME").assertExists()
             compose.onNodeWithText("Show Android wallpaper").performScrollTo().performClick()
             assertFalse(settings.loadHomeWallpaper())
             compose.onNodeWithText("Other Themes, Wallpapers").performScrollTo().performClick()
-            compose.onNodeWithText("Additional themes").assertExists()
+            compose.onNodeWithText("ADDITIONAL THEMES").assertExists()
         }
         val extras =
             Intent(context, LauncherSettingsActivity::class.java)

@@ -178,6 +178,43 @@ class LauncherHomeUiTest {
         }
     }
 
+    @Test
+    fun draggingANotesShortcutOntoCalendarCreatesAFolderInTheTargetSlot() {
+        var workspace by mutableStateOf(LauncherWorkspace(listOf(listOf(calendar.stableKey(), notes.stableKey()))))
+        compose.setContent {
+            MaterialTheme {
+                LauncherHome(
+                    workspace,
+                    0,
+                    apps,
+                    null,
+                    {},
+                    4,
+                    30,
+                    true,
+                    0,
+                    0,
+                    false,
+                    LauncherHomeWidgets(null, emptyList(), emptyList()),
+                    actions(change = { workspace = it }),
+                )
+            }
+        }
+        val source = compose.onNodeWithContentDescription("Notes")
+        val target = compose.onNodeWithContentDescription("Calendar")
+        val delta = target.fetchSemanticsNode().boundsInRoot.center - source.fetchSemanticsNode().boundsInRoot.center
+        source.performTouchInput {
+            down(center)
+            advanceEventTime(700)
+            moveTo(center + delta)
+            up()
+        }
+        compose.runOnIdle {
+            val id = workspace.pages.single().single()
+            assertEquals(listOf(calendar.stableKey(), notes.stableKey()), workspace.folders.getValue(id).members)
+        }
+    }
+
     private fun actions(
         selectPage: (Int) -> Unit = {},
         change: (LauncherWorkspace) -> Unit = {},
