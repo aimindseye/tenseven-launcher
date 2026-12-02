@@ -106,7 +106,7 @@ week start chosen in Calendar, and Android refreshes it every half hour.
 
 On a Home page with no widget, shortcuts sit just above the bottom bar.
 
-Home starts empty: the bottom bar already opens Phone, Messages, Hub and the other core apps. Add the
+Home starts empty: the bottom bar already opens the core apps. Add the
 shortcuts you want from Edit Home or All Apps. Updating from 1.0.1 or earlier clears Home once if it still
 holds only the default apps it started with; a Home you changed is kept as it is.
 
