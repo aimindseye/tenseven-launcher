@@ -18,8 +18,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,6 +29,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -68,6 +71,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -906,15 +910,6 @@ internal fun LauncherHome(
                 HomeHint(MOVE_HINT)
             } else if (editing) {
                 HomeHint(HomeFolderGrouping.EDIT_HINT)
-                // Over a wallpaper the accent-coloured buttons sank into the photo: white, bold text there instead.
-                val editColors =
-                    if (LocalOverWallpaper.current) {
-                        androidx.compose.material3.ButtonDefaults
-                            .textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
-                    } else {
-                        androidx.compose.material3.ButtonDefaults
-                            .textButtonColors()
-                    }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     listOf(
                         "Add" to { contentPicker = true },
@@ -925,9 +920,7 @@ internal fun LauncherHome(
                             selectedWidget = null
                         },
                     ).forEach { (label, click) ->
-                        TextButton(onClick = click, colors = editColors, modifier = Modifier.sableFocusRing()) {
-                            Text(label, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                        }
+                        HomeActionButton(label, click)
                     }
                 }
             }
@@ -1153,10 +1146,36 @@ private fun EmptyHomePage(
         Modifier.fillMaxWidth().padding(vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (addWidget != null) HomeChoice("Add widget", addWidget)
-        HomeChoice("Add app shortcuts", addShortcuts)
+        if (addWidget != null) HomeActionButton("Add widget", addWidget)
+        Spacer(Modifier.height(8.dp))
+        HomeActionButton("Add app shortcuts", addShortcuts)
     }
 }
+
+/**
+ * A button drawn straight on Home. Over a wallpaper the accent text sank into the photo, so there it is white,
+ * bold text on a dark translucent pill that reads over a bright sky as well as a dark one.
+ */
+@Composable
+private fun HomeActionButton(
+    label: String,
+    onClick: () -> Unit,
+) {
+    val colors =
+        if (LocalOverWallpaper.current) {
+            ButtonDefaults.textButtonColors(
+                containerColor = Color.Black.copy(alpha = WALLPAPER_PILL_ALPHA),
+                contentColor = Color.White,
+            )
+        } else {
+            ButtonDefaults.textButtonColors()
+        }
+    TextButton(onClick = onClick, colors = colors, modifier = Modifier.sableFocusRing()) {
+        Text(label, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+private const val WALLPAPER_PILL_ALPHA = 0.5f
 
 @Composable
 internal fun LauncherHomeDock(
