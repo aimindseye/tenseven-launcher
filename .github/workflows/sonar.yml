@@ -56,7 +56,9 @@ jobs:
           ./gradlew --no-daemon --console=plain --continue
           :design:koverXmlReportDebug :app:koverXmlReportDebug
           :phone:koverXmlReportDebug :calendar:koverXmlReportDebug
+          :notes:koverXmlReportDebug :tasks:koverXmlReportDebug :media:koverXmlReportDebug :compass:koverXmlReportDebug
           :design:lintDebug :app:lintDebug :phone:lintDebug :calendar:lintDebug
+          :notes:lintDebug :tasks:lintDebug :media:lintDebug :compass:lintDebug
 
       - name: Run SonarQube Cloud analysis
         uses: SonarSource/sonarqube-scan-action@e805d875275f728fac1885b413934be6d7c63f65 # v8.4.1
@@ -68,8 +70,8 @@ jobs:
           args: >
             -Dsonar.qualitygate.wait=true
             -Dsonar.qualitygate.timeout=300
-            -Dsonar.coverage.jacoco.xmlReportPaths=app/build/reports/kover/reportDebug.xml,design/build/reports/kover/reportDebug.xml,phone/build/reports/kover/reportDebug.xml,calendar/build/reports/kover/reportDebug.xml
-            -Dsonar.androidLint.reportPaths=app/build/reports/lint-results-debug.xml,design/build/reports/lint-results-debug.xml,phone/build/reports/lint-results-debug.xml,calendar/build/reports/lint-results-debug.xml
+            -Dsonar.coverage.jacoco.xmlReportPaths=app/build/reports/kover/reportDebug.xml,design/build/reports/kover/reportDebug.xml,phone/build/reports/kover/reportDebug.xml,calendar/build/reports/kover/reportDebug.xml,notes/build/reports/kover/reportDebug.xml,tasks/build/reports/kover/reportDebug.xml,media/build/reports/kover/reportDebug.xml,compass/build/reports/kover/reportDebug.xml
+            -Dsonar.androidLint.reportPaths=app/build/reports/lint-results-debug.xml,design/build/reports/lint-results-debug.xml,phone/build/reports/lint-results-debug.xml,calendar/build/reports/lint-results-debug.xml,notes/build/reports/lint-results-debug.xml,tasks/build/reports/lint-results-debug.xml,media/build/reports/lint-results-debug.xml,compass/build/reports/lint-results-debug.xml
 
       - name: Report quality gate findings
         if: always()

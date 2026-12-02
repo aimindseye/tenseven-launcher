@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import io.github.aimindseye.tenseven.design.DesignText
 import io.github.aimindseye.tenseven.design.sableFocusRing
+import io.github.aimindseye.tenseven.model.OptionalApps
 import io.github.aimindseye.tenseven.model.Settings2Flow
 import io.github.aimindseye.tenseven.model.SettingsSetupFlow
 import io.github.aimindseye.tenseven.model.StartText
@@ -356,8 +357,8 @@ private val launcherPageBody: @Composable (
 @Composable
 private fun OptionalAppsPage(context: android.content.Context) {
     Text(
-        "Your installed Android apps work with TenSeven. TenSeven Phone and Calendar install separately, " +
-            "from the Complete download or on their own.",
+        "Your installed Android apps work with TenSeven. The TenSeven apps install separately, from the Complete " +
+            "download or on their own, and follow the theme and text size you choose here.",
         style = MaterialTheme.typography.bodyMedium,
     )
     // Named for the role, not "phone": these are launch intents for installed apps, not phone numbers.
@@ -388,11 +389,17 @@ private fun OptionalAppsPage(context: android.content.Context) {
     } else {
         Text("Not installed. Add it for the month widget with busy rings.", style = MaterialTheme.typography.bodySmall)
     }
-    Text(
-        "Notes, Tasks, Media and Compass are planned for the following deliverable.",
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodySmall,
-    )
+    OptionalApps.MORE.forEach { app ->
+        Section(app.title)
+        val launch =
+            io.github.aimindseye.tenseven.platform.CompanionLaunches
+                .intent(context, app.id)
+        if (launch != null) {
+            Card("Open ${app.title}", "Installed", false) { runCatching { context.startActivity(launch) } }
+        } else {
+            Text(app.missing, style = MaterialTheme.typography.bodySmall)
+        }
+    }
 }
 
 private val launcherAppearancePage: @Composable (

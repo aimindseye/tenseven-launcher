@@ -66,6 +66,8 @@
         <package android:name="io.github.aimindseye.tenseven.notes" />
         <package android:name="io.github.aimindseye.tenseven.calculator" />
         <package android:name="io.github.aimindseye.tenseven.profiles" />
+        <package android:name="io.github.aimindseye.tenseven.media" />
+        <package android:name="io.github.aimindseye.tenseven.compass" />
         <package android:name="io.github.aimindseye.sablewatch" />
         <package android:name="io.github.aimindseye.tenseven.phone.debug" />
         <package android:name="io.github.aimindseye.tenseven.calendar.debug" />
@@ -73,6 +75,8 @@
         <package android:name="io.github.aimindseye.tenseven.notes.debug" />
         <package android:name="io.github.aimindseye.tenseven.calculator.debug" />
         <package android:name="io.github.aimindseye.tenseven.profiles.debug" />
+        <package android:name="io.github.aimindseye.tenseven.media.debug" />
+        <package android:name="io.github.aimindseye.tenseven.compass.debug" />
         <!-- Sable Media's Favourites list, offered in the home menus when Media is installed. -->
         <intent><action android:name="org.sableos.media.action.FAVOURITES" /></intent>
         <intent><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent>

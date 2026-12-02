@@ -54,5 +54,9 @@ class LauncherSettingsUiTest {
             compose.onNodeWithText("← All settings").performClick()
             compose.onNodeWithText("Launcher Settings").assertExists()
         }
+        ActivityScenario.launch<LauncherSettingsActivity>(extras).use {
+            compose.onNodeWithText("TENSEVEN COMPASS").performScrollTo().assertExists()
+            compose.onNodeWithText("Not installed. A compass that needs no permissions.").performScrollTo().assertExists()
+        }
     }
 }
