@@ -536,6 +536,27 @@ class StartStateRepository(
         return { preferences.unregisterOnSharedPreferenceChangeListener(callback) }
     }
 
+    /** The theme and text size published to TenSeven companion apps. */
+    internal fun loadCompanionStyle(): io.github.aimindseye.tenseven.model.CompanionStyleRow {
+        val custom = loadActiveCustomThemeId()?.let { id -> loadCustomThemes().firstOrNull { it.id == id }?.accent }
+        return io.github.aimindseye.tenseven.model.CompanionStyleRow.of(
+            loadAppearanceMode(),
+            loadAppearanceAccent(),
+            custom,
+            loadLauncherTextSize(),
+        )
+    }
+
+    /** Calls [listener] when the theme or the text size changes; the returned function stops listening. */
+    internal fun onCompanionStyleChanged(listener: () -> Unit): () -> Unit {
+        val callback =
+            SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key in COMPANION_STYLE_KEYS) listener()
+            }
+        preferences.registerOnSharedPreferenceChangeListener(callback)
+        return { preferences.unregisterOnSharedPreferenceChangeListener(callback) }
+    }
+
     /** Whether the Widgets page is the page left of Hub (default on). */
     fun loadWidgetsPage(): Boolean = preferences.getInt(KEY_WIDGETS_PAGE, 0) != 0
 
@@ -638,6 +659,8 @@ class StartStateRepository(
         const val KEY_APPEARANCE_ACCENT = "appearance_accent"
         const val KEY_APPEARANCE_CUSTOM = "appearance_custom"
         const val KEY_CUSTOM_THEMES = "custom_themes"
+        private val COMPANION_STYLE_KEYS =
+            setOf(KEY_APPEARANCE_MODE, KEY_APPEARANCE_ACCENT, KEY_APPEARANCE_CUSTOM, KEY_CUSTOM_THEMES, "launcher_text_size")
         const val KEY_WIDGET_IDS = "widget_ids"
         const val KEY_GLANCE_WIDGETS = "glance_widgets"
 

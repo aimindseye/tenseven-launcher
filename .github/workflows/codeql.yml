@@ -9,6 +9,10 @@ on:
       - 'design/**'
       - 'phone/**'
       - 'calendar/**'
+      - 'notes/**'
+      - 'tasks/**'
+      - 'media/**'
+      - 'compass/**'
       - 'gradle/**'
       - 'build.gradle.kts'
       - 'settings.gradle.kts'
@@ -66,7 +70,7 @@ jobs:
       # the Gradle process instead of the separate Kotlin daemon, which CodeQL cannot trace.
       - name: Build for CodeQL
         run: >-
-          ./gradlew clean :design:compileDebugKotlin :app:compileDebugKotlin :phone:compileDebugKotlin :calendar:compileDebugKotlin
+          ./gradlew clean :design:compileDebugKotlin :app:compileDebugKotlin :phone:compileDebugKotlin :calendar:compileDebugKotlin :notes:compileDebugKotlin :tasks:compileDebugKotlin :media:compileDebugKotlin :compass:compileDebugKotlin
           --no-daemon --no-build-cache --no-configuration-cache --rerun-tasks --console=plain
           -Pkotlin.compiler.execution.strategy=in-process
       - name: Perform CodeQL analysis

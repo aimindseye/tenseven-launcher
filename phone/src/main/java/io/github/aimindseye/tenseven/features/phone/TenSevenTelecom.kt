@@ -251,6 +251,19 @@ internal object PhoneCallState {
                 )?.use { cursor -> cursor.takeIf { it.moveToFirst() }?.getString(0) }
         }.getOrNull()
 
+    /** The current call as the launcher may control it, or null when there is none. */
+    fun controls(): PhoneCallLink.Controls? = call?.let(::TelecomCallControls)
+
+    /** Tells TenSeven Launcher, through its observer on the call-state provider, that the call changed. */
+    fun announce(context: Context) {
+        runCatching {
+            context.contentResolver.notifyChange(
+                Uri.parse("content://${PhoneCallLink.authority(context.packageName)}/call"),
+                null,
+            )
+        }
+    }
+
     fun caller(context: Context): String {
         val number = D6CallIdentityPolicy.publicNumber(call?.details?.handle?.schemeSpecificPart) ?: lastNumber
         val contactName =
@@ -266,25 +279,49 @@ internal object PhoneCallState {
     }
 }
 
+/** Telecom's call as [PhoneCallLink.Controls]: audio-only answer, plain reject without a message. */
+private class TelecomCallControls(
+    private val call: Call,
+) : PhoneCallLink.Controls {
+    override val state: Int get() = call.details.state
+
+    override fun answer() = call.answer(VideoProfile.STATE_AUDIO_ONLY)
+
+    override fun reject() = call.reject(false, null)
+
+    override fun disconnect() = call.disconnect()
+}
+
 class TenSevenInCallService : InCallService() {
     private val channel = "tenseven_incoming_call"
     private val notificationId = 7017
+    private val stateWatcher =
+        object : Call.Callback() {
+            override fun onStateChanged(
+                call: Call,
+                state: Int,
+            ) = PhoneCallState.announce(this@TenSevenInCallService)
+        }
 
     override fun onCallAdded(call: Call) {
         super.onCallAdded(call)
         PhoneCallState.remember(call, newCall = true)
         PhoneCallState.call = call
         PhoneCallState.service = this
+        call.registerCallback(stateWatcher)
         publishCallNotification()
+        PhoneCallState.announce(this)
     }
 
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
+        call.unregisterCallback(stateWatcher)
         if (PhoneCallState.call === call) {
             PhoneCallState.remember(call) // Save caller before Android clears the Call object.
             PhoneCallState.call = null
         }
         getSystemService(NotificationManager::class.java)?.cancel(notificationId)
+        PhoneCallState.announce(this)
     }
 
     override fun onDestroy() {
@@ -342,6 +379,10 @@ class TenSevenInCallService : InCallService() {
 
 /** Approved BB10-style call surface; only Android Telecom owns the actual call. */
 class TenSevenInCallActivity : Activity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(io.github.aimindseye.tenseven.design.CompanionAppearance.wrap(newBase))
+    }
+
     // In-call drawing and control dimensions retained from the approved D5 screen.
     private companion object {
         const val OUTLINE_STROKE_DP = 1

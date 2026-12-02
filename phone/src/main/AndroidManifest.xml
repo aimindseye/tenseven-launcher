@@ -5,10 +5,23 @@
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- TenSeven Launcher reads the call state and answers, declines or ends calls. Signature: same signing key only. -->
+    <permission android:name="${applicationId}.permission.CALL_CONTROL"
+        android:label="Control TenSeven Phone calls"
+        android:protectionLevel="signature" />
+    <!-- The call-state provider takes no writes; no app requests this, so nothing can write to it. -->
+    <permission android:name="${applicationId}.permission.WRITE_CALL_STATE"
+        android:protectionLevel="signature" />
     <queries>
         <intent><action android:name="android.intent.action.DIAL" /><data android:scheme="tel" /></intent>
         <intent><action android:name="android.intent.action.EDIT" /><data android:mimeType="vnd.android.cursor.item/contact" /></intent>
     </queries>
+    <!-- Theme and text size from Launcher Settings (launcher signed with the same key). -->
+    <uses-permission android:name="${launcherPackage}.permission.READ_APPEARANCE" />
+    <queries>
+        <provider android:authorities="${launcherPackage}.appearance" />
+    </queries>
+
     <application android:label="TenSeven Phone" android:allowBackup="false"
         android:icon="@drawable/ic_companion" android:dataExtractionRules="@xml/data_extraction_rules"
         android:usesCleartextTraffic="false" android:theme="@style/TenSevenCompanionTheme">
@@ -40,7 +53,16 @@
             <intent-filter><action android:name="android.telecom.CallScreeningService" /></intent-filter>
         </service>
 
-        <activity android:name="io.github.aimindseye.tenseven.features.phone.TenSevenInCallActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:taskAffinity="io.github.aimindseye.tenseven.incall" />
+        <!-- Exported only to same-signed apps, so TenSeven Launcher's green Phone can return to the call. -->
+        <activity android:name="io.github.aimindseye.tenseven.features.phone.TenSevenInCallActivity" android:exported="true"
+            android:permission="${applicationId}.permission.CALL_CONTROL"
+            android:showWhenLocked="true" android:turnScreenOn="true" android:taskAffinity="io.github.aimindseye.tenseven.incall" />
+
+        <provider android:name="io.github.aimindseye.tenseven.features.phone.PhoneCallStateProvider"
+            android:authorities="${applicationId}.callstate"
+            android:exported="true"
+            android:readPermission="${applicationId}.permission.CALL_CONTROL"
+            android:writePermission="${applicationId}.permission.WRITE_CALL_STATE" />
 
         <activity android:name="io.github.aimindseye.tenseven.D5PhoneRoleRequestActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" />
 

@@ -11,6 +11,10 @@ on:
       - 'design/**'
       - 'phone/**'
       - 'calendar/**'
+      - 'notes/**'
+      - 'tasks/**'
+      - 'media/**'
+      - 'compass/**'
       - 'config/**'
       - 'gradle/**'
       - 'build.gradle.kts'
@@ -27,6 +31,10 @@ on:
       - 'design/**'
       - 'phone/**'
       - 'calendar/**'
+      - 'notes/**'
+      - 'tasks/**'
+      - 'media/**'
+      - 'compass/**'
       - 'config/**'
       - 'gradle/**'
       - 'build.gradle.kts'
@@ -74,13 +82,18 @@ jobs:
         run: >-
           ./gradlew --no-daemon --console=plain --continue "-Ptenseven.strictQuality=$STRICT"
           :design:testDebugUnitTest :app:testDebugUnitTest :phone:testDebugUnitTest :calendar:testDebugUnitTest
+          :notes:testDebugUnitTest :tasks:testDebugUnitTest :media:testDebugUnitTest :compass:testDebugUnitTest
           :app:assembleDebug :phone:assembleDebug :calendar:assembleDebug
+          :notes:assembleDebug :tasks:assembleDebug :media:assembleDebug :compass:assembleDebug
           :app:assembleRelease :phone:assembleRelease :calendar:assembleRelease
+          :notes:assembleRelease :tasks:assembleRelease :media:assembleRelease :compass:assembleRelease
           :app:assembleDebugAndroidTest :phone:compileDebugAndroidTestKotlin :calendar:compileDebugAndroidTestKotlin
           :design:lintDebug :app:lintDebug :phone:lintDebug :calendar:lintDebug
+          :notes:lintDebug :tasks:lintDebug :media:lintDebug :compass:lintDebug
           detekt ktlintCheck
           :design:koverXmlReportDebug :app:koverXmlReportDebug
           :phone:koverXmlReportDebug :calendar:koverXmlReportDebug
+          :notes:koverXmlReportDebug :tasks:koverXmlReportDebug :media:koverXmlReportDebug :compass:koverXmlReportDebug
       - name: Verify compiled Full APK manifest
         run: |
           bash tools/verify-release-apks.sh --ci-unsigned \
@@ -90,7 +103,7 @@ jobs:
           python3 - <<'PY'
           import os, xml.etree.ElementTree as ET
           lines = []
-          for module in ("design", "app", "phone", "calendar"):
+          for module in ("design", "app", "phone", "calendar", "notes", "tasks", "media", "compass"):
               r = ET.parse(f"{module}/build/reports/kover/reportDebug.xml").getroot()
               c = next(x for x in r.findall("counter") if x.attrib.get("type") == "LINE")
               cov, mis = int(c.attrib["covered"]), int(c.attrib["missed"])
@@ -108,6 +121,10 @@ jobs:
             app/build/outputs/apk/debug/*.apk
             phone/build/outputs/apk/debug/*.apk
             calendar/build/outputs/apk/debug/*.apk
+            notes/build/outputs/apk/debug/*.apk
+            tasks/build/outputs/apk/debug/*.apk
+            media/build/outputs/apk/debug/*.apk
+            compass/build/outputs/apk/debug/*.apk
           if-no-files-found: ignore
           retention-days: 14
       - name: Upload reports

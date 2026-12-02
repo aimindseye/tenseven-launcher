@@ -49,10 +49,14 @@ class LauncherSettingsUiTest {
         ActivityScenario.launch<LauncherSettingsActivity>(extras).use { scenario ->
             scenario.recreate()
             compose.onNodeWithText("Optional apps").assertExists()
-            compose.onNodeWithText("Phone and Calendar are planned for the next deliverable.").assertExists()
+            compose.onNodeWithText("Not installed. Green Phone opens your default phone app.").performScrollTo().assertExists()
             compose.onNodeWithText("Next").assertDoesNotExist()
             compose.onNodeWithText("← All settings").performClick()
             compose.onNodeWithText("Launcher Settings").assertExists()
+        }
+        ActivityScenario.launch<LauncherSettingsActivity>(extras).use {
+            compose.onNodeWithText("TENSEVEN COMPASS").performScrollTo().assertExists()
+            compose.onNodeWithText("Not installed. A compass that needs no permissions.").performScrollTo().assertExists()
         }
     }
 }

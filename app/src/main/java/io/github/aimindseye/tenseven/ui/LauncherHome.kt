@@ -15,6 +15,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -62,6 +63,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.aimindseye.tenseven.design.sableFocusRing
 import io.github.aimindseye.tenseven.model.AppEntry
+import io.github.aimindseye.tenseven.model.CompanionPackages
+import io.github.aimindseye.tenseven.model.GreenPhoneAction
+import io.github.aimindseye.tenseven.model.HomeFolderGrouping
+import io.github.aimindseye.tenseven.model.HomeShortcutPlacement
 import io.github.aimindseye.tenseven.model.LauncherWorkspace
 import io.github.aimindseye.tenseven.model.TablerGlyphPaths
 import io.github.aimindseye.tenseven.model.stableKey
@@ -94,9 +99,14 @@ internal fun rememberLauncherWorkspace(
             ) { Bb7Folders.contents(context, it) }
         }
     val workspace = (saved ?: legacy).withWidgetPage()
-    LaunchedEffect(repository, saved, workspace, apps.isNotEmpty()) {
-        val ready = saved != null || apps.isNotEmpty() || workspace.pages.first().isNotEmpty()
-        if (ready && saved != workspace) repository.saveWorkspace(workspace)
+    val bootstrap by rememberUpdatedState(legacy)
+    LaunchedEffect(repository, saved, apps.isNotEmpty()) {
+        // Read the stored value now: a workspace captured by an earlier composition must never overwrite a newer
+        // change, such as a folder made a moment ago.
+        val stored = repository.loadWorkspace()
+        val wanted = (stored ?: bootstrap).withWidgetPage()
+        val ready = stored != null || apps.isNotEmpty() || wanted.pages.first().isNotEmpty()
+        if (ready && stored != wanted) repository.saveWorkspace(wanted)
     }
     return workspace
 }
@@ -158,7 +168,12 @@ internal fun LauncherHome(
         source: String,
         target: String,
     ) {
-        actions.change(workspace.group(page, source, target, "folder:" + UUID.randomUUID()))
+        val id = "folder:" + UUID.randomUUID()
+        val grouped = workspace.group(page, source, target, id)
+        if (grouped == workspace) return
+        actions.change(grouped)
+        // Open the folder straight away: it shows both apps and lets the person name it.
+        folder = HomeFolderGrouping.opened(grouped, target, id)
     }
 
     BackHandler(enabled = editing && !contentPicker && folder == null) {
@@ -190,7 +205,8 @@ internal fun LauncherHome(
             },
     ) {
         DateHeader(refreshGeneration, compact = true)
-        Box(
+        val shownWidgets = if (controller != null) widgetIds.distinct() else emptyList()
+        BoxWithConstraints(
             Modifier.weight(1f).fillMaxWidth().pointerInput(actions.doubleTapLock) {
                 detectTapGestures(
                     onLongPress = { editing = true },
@@ -198,11 +214,22 @@ internal fun LauncherHome(
                 )
             },
         ) {
+            // With no widget on the page, shortcuts sit just above the bottom bar, within thumb reach.
             Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 8.dp),
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight)
+                    .padding(horizontal = 8.dp),
+                verticalArrangement =
+                    if (HomeShortcutPlacement.atBottom(shownWidgets.size, emptyPage && !editing)) {
+                        Arrangement.Bottom
+                    } else {
+                        Arrangement.Top
+                    },
             ) {
                 if (controller != null) {
-                    for (id in widgetIds.distinct()) {
+                    for (id in shownWidgets) {
                         androidx.compose.runtime.key(id) {
                             WidgetItem(
                                 controller,
@@ -229,7 +256,11 @@ internal fun LauncherHome(
                     focusedKey = focusedKey,
                     rememberFocus = rememberFocus,
                     onActivate = { key ->
-                        if (key in workspace.folders) folder = key else appMap[key]?.let(actions.launch)
+                        when {
+                            key in workspace.folders -> folder = key
+                            editing -> shortcutMenu = key
+                            else -> appMap[key]?.let(actions.launch)
+                        }
                     },
                     onMenu = { shortcutMenu = it },
                     onDrop = ::group,
@@ -237,6 +268,13 @@ internal fun LauncherHome(
             }
         }
         if (editing) {
+            Text(
+                HomeFolderGrouping.EDIT_HINT,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+            )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 TextButton(onClick = { contentPicker = true }, modifier = Modifier.sableFocusRing()) { Text("Add") }
                 TextButton(onClick = actions.wallpaper, modifier = Modifier.sableFocusRing()) { Text("Wallpaper") }
@@ -307,7 +345,7 @@ internal fun LauncherHome(
     shortcutMenu?.let { key ->
         HomeChoices(workspace.folders[key]?.name ?: appMap[key]?.label.orEmpty(), onDismiss = { shortcutMenu = null }) {
             if (key !in workspace.folders) {
-                HomeChoice("Create folder or add to folder…") {
+                HomeChoice(HomeFolderGrouping.CREATE_ACTION) {
                     shortcutMenu = null
                     groupSource = key
                 }
@@ -324,7 +362,7 @@ internal fun LauncherHome(
         }
     }
     groupSource?.let { source ->
-        HomeChoices("Group with…", onDismiss = { groupSource = null }) {
+        HomeChoices(HomeFolderGrouping.PICK_TITLE, onDismiss = { groupSource = null }) {
             slots.filter { it != source }.forEach { target ->
                 val name = workspace.folders[target]?.name ?: appMap[target]?.label
                 if (name != null) {
@@ -422,10 +460,11 @@ private fun HomeShortcuts(
                                                 if (!moved) showMenu(key)
                                             },
                                             onDragCancel = { hoverTarget = null },
-                                        ) { _, change ->
+                                        ) { change, _ ->
+                                            change.consume()
                                             moved = true
-                                            position += change
-                                            hoverTarget = bounds.entries.firstOrNull { it.key != key && it.value.contains(position) }?.key
+                                            position = origin + change.position
+                                            hoverTarget = HomeFolderGrouping.target(bounds, key, position)
                                         }
                                     }
                                 },
@@ -491,6 +530,7 @@ internal fun LauncherHomeDock(
     val unread = rememberReferenceUnread()
     val status = rememberPlatformCapabilities().hubNotifications
     val context = LocalContext.current
+    val (call, callBridge) = rememberDockCall(enabled = !preview)
     val accent = MaterialTheme.colorScheme.primary
     val openApps by rememberUpdatedState(actions.allApps)
     val drawerFocus = remember { FocusRequester() }
@@ -538,15 +578,27 @@ internal fun LauncherHomeDock(
             star = unread > 0 && !preview,
         )
         DockButton(
-            "Phone",
+            call.green.label,
             "phone",
             actions.intent.takeUnless { preview }?.let { start ->
                 {
-                    val intent = Intent(Intent.ACTION_DIAL)
-                    val telecom = context.getSystemService(android.telecom.TelecomManager::class.java)
-                    val dialer = telecom?.defaultDialerPackage
-                    val explicit = dialer?.let { Intent(intent).setPackage(it) }
-                    start(explicit?.takeIf { it.resolveActivity(context.packageManager) != null } ?: intent)
+                    when (call.green) {
+                        GreenPhoneAction.Answer -> {
+                            if (!callBridge.perform(CompanionPackages.ANSWER)) callBridge.showCall(start)
+                        }
+
+                        GreenPhoneAction.ReturnToCall -> {
+                            callBridge.showCall(start)
+                        }
+
+                        GreenPhoneAction.OpenDialer -> {
+                            val intent = Intent(Intent.ACTION_DIAL)
+                            val telecom = context.getSystemService(android.telecom.TelecomManager::class.java)
+                            val dialer = telecom?.defaultDialerPackage
+                            val explicit = dialer?.let { Intent(intent).setPackage(it) }
+                            start(explicit?.takeIf { it.resolveActivity(context.packageManager) != null } ?: intent)
+                        }
+                    }
                 }
             },
             tint = Color(0xFF318955),
@@ -577,7 +629,12 @@ internal fun LauncherHomeDock(
                 }
             }
         }
-        DockButton("End call", "phone-off", null)
+        DockButton(
+            call.end.label,
+            "phone-off",
+            call.end.method?.takeUnless { preview }?.let { method -> { callBridge.perform(method) } },
+            tint = if (call.endEnabled) Color(0xFFD5453B) else MaterialTheme.colorScheme.onSurface,
+        )
         DockButton(
             "Camera",
             "camera",

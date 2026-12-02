@@ -54,7 +54,7 @@ Also publish the standalone Launcher APK and each companion APK for independent 
 ## App identity and signing
 
 - Existing Launcher application ID remains `io.github.aimindseye.tenseven`. Each companion requires its own unique ID and relevant Android developer verification/registration before public distribution. This owner has confirmed **Personal (Full distribution)**; no second developer account is planned.
-- Reusing an existing release signer across tightly coupled APKs is possible but **not mandatory**. Resolve separate-per-app keys versus shared signer via security review before implementing the release signer map. Key reuse widens impact of a compromised keystore. The common design module does not require common signing.
+- The owner chose one release signer for the launcher and every companion, because the launcher shares call state and appearance only with apps signed by the same key. Key reuse widens the impact of a compromised keystore, so the keystore stays owner-controlled. Package IDs are listed in [BUILD.md](../BUILD.md#companion-apps).
 - Preserve each package's signer and `applicationId` across future upgrades. The wizard verifies signer certificate, version and app ID before installation. A package name alone is insufficient.
 - The repository must contain **no keystore, private key, passwords, tokens, device IDs or personal exported data**. CI produces unsigned or safely test-signed artifacts; production signing is handled by an owner-controlled release environment.
 

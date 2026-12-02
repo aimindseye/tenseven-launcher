@@ -153,6 +153,14 @@ internal const val CALENDAR_FORM_NOTES_HEIGHT_DP = 95
 
 /** Read-only multi-calendar month + busy arcs + week schedule; creation delegated to Android provider UI. */
 class TenSevenCalendarActivity : Activity() {
+    /** The theme and text size from Launcher Settings that this screen was drawn with. */
+    private var shownStyle = io.github.aimindseye.tenseven.design.CompanionStyle.DEFAULT
+
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(io.github.aimindseye.tenseven.design.CompanionAppearance.wrap(newBase))
+        shownStyle = io.github.aimindseye.tenseven.design.CompanionAppearance.current
+    }
+
     internal val views by lazy { CalendarViews(this) }
     private val contentActions =
         CalendarContentActions(::setDay, ::moveDate, ::selectMode, ::load, ::returnToMain, ::render)
@@ -179,7 +187,32 @@ class TenSevenCalendarActivity : Activity() {
         mode = getSharedPreferences("tenseven_calendar_view", MODE_PRIVATE)
             .getString("default_view", "Today")
             ?.takeIf { it in listOf("Today", "Week", "Month", "Day") } ?: "Today"
+        openAgendaFrom(intent)
         render()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (openAgendaFrom(intent)) {
+            load()
+            render()
+        }
+    }
+
+    /** A month-widget day tap: show that day's agenda. Returns false when the intent names no date. */
+    private fun openAgendaFrom(intent: Intent?): Boolean {
+        val day = CalendarMonthWidgetModel.date(intent?.getStringExtra(CalendarMonthWidgetModel.EXTRA_DATE)) ?: return false
+        selected = day
+        month = YearMonth.from(day)
+        mode = "Day"
+        return true
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // Calendar choices made here (selected calendars, week start) show on the month widget too.
+        CalendarMonthWidgetReceiver.refresh(this)
     }
 
     // Keyboard phones without arrow keys move with I J K L; typing in a field keeps its letters.
@@ -191,6 +224,11 @@ class TenSevenCalendarActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        // A theme or text size changed in Launcher Settings while this screen was away.
+        if (io.github.aimindseye.tenseven.design.CompanionAppearance.load(this) != shownStyle) {
+            recreate()
+            return
+        }
         load()
         render()
     }

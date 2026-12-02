@@ -15,6 +15,24 @@ plugins {
 val strictQuality = providers.gradleProperty("tenseven.strictQuality").map(String::toBoolean).orElse(false)
 extra["strictQuality"] = strictQuality.get()
 
+// Companion apps are signed with the launcher's release key, from the same keystore.properties file or TENSEVEN_*
+// environment variables (see app/build.gradle.kts and docs/BUILD.md). Without them, release builds stay unsigned.
+val companionKeys =
+    java.util.Properties().apply {
+        val file = rootProject.file("keystore.properties")
+        if (file.isFile) file.inputStream().use { load(it) }
+    }
+
+fun companionSigning(
+    property: String,
+    variable: String,
+): String? = (companionKeys.getProperty(property) ?: System.getenv(variable))?.takeIf { it.isNotBlank() }
+
+val companionStoreFile = companionSigning("storeFile", "TENSEVEN_KEYSTORE")
+val companionStorePassword = companionSigning("storePassword", "TENSEVEN_KEYSTORE_PASSWORD")
+val companionKeyAlias = companionSigning("keyAlias", "TENSEVEN_KEY_ALIAS")
+val companionKeyPassword = companionSigning("keyPassword", "TENSEVEN_KEY_PASSWORD")
+
 // Read here: the version catalog accessor is not available inside the subprojects block.
 val ktlintEngineVersion = libs.versions.ktlint.engine.get()
 
@@ -23,6 +41,28 @@ subprojects {
     // (tools/refresh-locks.sh writes them).
     if (file("gradle.lockfile").exists()) {
         dependencyLocking { lockAllConfigurations() }
+    }
+
+    // Every companion app: debug builds pair with the debug launcher, and release builds use the launcher's key.
+    if (path != ":app") {
+        plugins.withId("com.android.application") {
+            extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
+                defaultConfig.manifestPlaceholders["launcherPackage"] = "io.github.aimindseye.tenseven"
+                buildTypes.getByName("debug").manifestPlaceholders["launcherPackage"] = "io.github.aimindseye.tenseven.debug.l0"
+                if (companionStoreFile != null && companionStorePassword != null && companionKeyAlias != null &&
+                    companionKeyPassword != null
+                ) {
+                    val key =
+                        signingConfigs.create("release") {
+                            storeFile = rootProject.file(companionStoreFile)
+                            storePassword = companionStorePassword
+                            keyAlias = companionKeyAlias
+                            keyPassword = companionKeyPassword
+                        }
+                    buildTypes.getByName("release").signingConfig = key
+                }
+            }
+        }
     }
 
     pluginManager.apply("io.gitlab.arturbosch.detekt")

@@ -107,6 +107,17 @@ object AppGlyphs {
             "com.google.android.youtube" to AppGlyph.VIDEO_CAMERA,
             "com.google.android.apps.youtube.music" to AppGlyph.MEDIA,
             "com.spotify.music" to AppGlyph.MEDIA,
+            // TenSeven companion apps (release and debug builds).
+            "io.github.aimindseye.tenseven.phone" to AppGlyph.PHONE,
+            "io.github.aimindseye.tenseven.phone.debug" to AppGlyph.PHONE,
+            "io.github.aimindseye.tenseven.calendar" to AppGlyph.CALENDAR,
+            "io.github.aimindseye.tenseven.calendar.debug" to AppGlyph.CALENDAR,
+            "io.github.aimindseye.tenseven.notes" to AppGlyph.NOTES,
+            "io.github.aimindseye.tenseven.notes.debug" to AppGlyph.NOTES,
+            "io.github.aimindseye.tenseven.tasks" to AppGlyph.TASKS,
+            "io.github.aimindseye.tenseven.tasks.debug" to AppGlyph.TASKS,
+            "io.github.aimindseye.tenseven.media" to AppGlyph.MEDIA,
+            "io.github.aimindseye.tenseven.media.debug" to AppGlyph.MEDIA,
             // Sable apps (product/q25/apps.tsv).
             "org.sableos.hub" to AppGlyph.MESSAGES,
             "org.sableos.messages" to AppGlyph.MESSAGES,

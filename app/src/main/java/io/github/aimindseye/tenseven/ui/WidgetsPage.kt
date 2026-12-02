@@ -47,6 +47,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.core.graphics.drawable.toBitmap
 import io.github.aimindseye.tenseven.R
 import io.github.aimindseye.tenseven.design.sableFocusRing
+import io.github.aimindseye.tenseven.model.WidgetPickerOrder
 import io.github.aimindseye.tenseven.model.WidgetSizing
 import io.github.aimindseye.tenseven.platform.WidgetHostController
 import io.github.aimindseye.tenseven.platform.WidgetHostStore
@@ -181,12 +182,13 @@ internal fun WidgetPicker(
     val rows =
         remember(providers) {
             val pm = context.packageManager
-            providers
-                .map { info ->
+            val entries =
+                providers.map { info ->
                     val app = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(info.provider.packageName, 0)).toString() }
                     val name = runCatching { info.loadLabel(pm) }.getOrDefault(info.provider.shortClassName)
-                    PickerRow(info, app.getOrDefault(info.provider.packageName), name)
-                }.sortedWith(compareBy({ it.app.lowercase() }, { it.name.lowercase() }))
+                    WidgetPickerOrder.Entry(info, info.provider.packageName, app.getOrDefault(info.provider.packageName), name)
+                }
+            WidgetPickerOrder.arrange(entries, context.packageName).map { PickerRow(it.item, it.app, it.name) }
         }
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
@@ -203,7 +205,7 @@ internal fun WidgetPicker(
                     )
                 } else {
                     LazyColumn(
-                        modifier = Modifier.weight(1f, fill = false).heightIn(max = 360.dp),
+                        modifier = Modifier.weight(1f, fill = false).heightIn(max = 560.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         items(rows, key = { it.info.provider.flattenToString() + it.info.profile }) { row ->

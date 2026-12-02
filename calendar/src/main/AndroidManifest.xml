@@ -6,6 +6,12 @@
         <package android:name="io.github.aimindseye.tenseven" />
         <package android:name="io.github.aimindseye.tenseven.debug.l0" />
     </queries>
+    <!-- Theme and text size from Launcher Settings (launcher signed with the same key). -->
+    <uses-permission android:name="${launcherPackage}.permission.READ_APPEARANCE" />
+    <queries>
+        <provider android:authorities="${launcherPackage}.appearance" />
+    </queries>
+
     <application android:label="TenSeven Calendar" android:allowBackup="false"
         android:icon="@drawable/ic_companion" android:dataExtractionRules="@xml/data_extraction_rules"
         android:usesCleartextTraffic="false" android:theme="@style/TenSevenCompanionTheme">
@@ -21,5 +27,21 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- WID-02 month widget with busy rings, offered to any launcher through Android's widget picker. -->
+        <!-- Only the system (which holds BIND_APPWIDGET) may send it widget updates and time changes. -->
+        <receiver android:name="io.github.aimindseye.tenseven.features.calendar.CalendarMonthWidgetReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_APPWIDGET"
+            android:label="@string/calendar_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/calendar_month_widget_info" />
+        </receiver>
     </application>
 </manifest>
