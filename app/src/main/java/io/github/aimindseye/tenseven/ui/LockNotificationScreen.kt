@@ -78,34 +78,37 @@ internal fun LockNotificationScreen(
     BackHandler(content.source != null) { actions.select(null) }
     val unlockHint = stringResource(R.string.lock_hint)
     val context = LocalContext.current
-    val background = remember(context) { if (StartStateRepository(context).loadHomeWallpaper()) HomeBackground.Wallpaper else HomeBackground.Solid }
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(Color.Black.overBackground(background))
-            .lockUnlockSwipe(actions.unlock)
-            .safeDrawingPadding()
-            .padding(12.dp),
-    ) {
-        val shown = remember(context) { StartStateRepository(context) }
-        LockClock(shown.loadLockShow("clock"), shown.loadLockShow("date"), shown.loadLockShow("weather"))
-        if (shown.loadLockShow("media")) LockMediaCard(Modifier.padding(bottom = 8.dp))
-        if (shown.loadLockShow("notifications")) {
-            LockNotificationBody(content, actions, Modifier.weight(1f))
-        } else {
-            androidx.compose.foundation.layout
-                .Spacer(Modifier.weight(1f))
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            if (content.source != null) {
-                LockFooterAction("Collapse", "Collapse") { actions.select(null) }
-                LockFooterAction("Unlock", unlockHint, actions.unlock)
+    val background =
+        remember(context) { if (StartStateRepository(context).loadHomeWallpaper()) HomeBackground.Wallpaper else HomeBackground.Solid }
+    ReadableOverWallpaper(background == HomeBackground.Wallpaper) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black.overBackground(background))
+                .lockUnlockSwipe(actions.unlock)
+                .safeDrawingPadding()
+                .padding(12.dp),
+        ) {
+            val shown = remember(context) { StartStateRepository(context) }
+            LockClock(shown.loadLockShow("clock"), shown.loadLockShow("date"), shown.loadLockShow("weather"))
+            if (shown.loadLockShow("media")) LockMediaCard(Modifier.padding(bottom = 8.dp))
+            if (shown.loadLockShow("notifications")) {
+                LockNotificationBody(content, actions, Modifier.weight(1f))
             } else {
-                // Swipe up or Enter still unlocks; no visible link on the clean lock screen.
                 androidx.compose.foundation.layout
-                    .Spacer(Modifier)
+                    .Spacer(Modifier.weight(1f))
             }
-            HomeBarControl(HomeBarControlSpec("Camera", "camera"), onClick = actions.camera)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                if (content.source != null) {
+                    LockFooterAction("Collapse", "Collapse") { actions.select(null) }
+                    LockFooterAction("Unlock", unlockHint, actions.unlock)
+                } else {
+                    // Swipe up or Enter still unlocks; no visible link on the clean lock screen.
+                    androidx.compose.foundation.layout
+                        .Spacer(Modifier)
+                }
+                HomeBarControl(HomeBarControlSpec("Camera", "camera"), onClick = actions.camera)
+            }
         }
     }
 }
@@ -235,7 +238,7 @@ private fun LockClock(
                 DateFormat.getTimeFormat(context).format(now),
                 style = MaterialTheme.typography.displayLarge,
                 color = Bb10Text,
-                fontWeight = FontWeight.Light,
+                fontWeight = if (LocalOverWallpaper.current) FontWeight.Normal else FontWeight.Light,
             )
         }
         if (showDate) {
