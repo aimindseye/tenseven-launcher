@@ -60,7 +60,7 @@ class MediaControllersTest {
             MediaHostServices(
                 contentResolver = app.contentResolver,
                 window = activity.window,
-                playbackController = PlaybackController(app) {},
+                playbackController = PlaybackController(app, {}),
                 playUri = { uri, _, _ -> played += uri.toString() },
                 playLocalQueue = { items, index -> queued += items.size to index },
                 adjustVolume = { raise -> volume += raise },

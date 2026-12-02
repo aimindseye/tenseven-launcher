@@ -50,9 +50,11 @@ internal data class PlaybackUiState(
 internal class PlaybackController(
     context: Context,
     private val onStateChanged: (PlaybackUiState) -> Unit,
+    /** Hands over the player once connected; by default a controller of [PlaybackService]'s session. */
+    connect: (Context, (Player) -> Unit) -> Unit = ::connectToPlaybackService,
 ) {
     private val handler = Handler(Looper.getMainLooper())
-    private var controller: MediaController? = null
+    private var controller: Player? = null
     private var cachedQueue: List<QueueItemUiState> = emptyList()
     private var closed = false
     private var progressUpdatesEnabled = false
@@ -88,29 +90,7 @@ internal class PlaybackController(
     private val ticker = Runnable { tick() }
 
     init {
-        val token =
-            SessionToken(
-                context,
-                ComponentName(
-                    context,
-                    PlaybackService::class.java,
-                ),
-            )
-
-        val future =
-            MediaController
-                .Builder(
-                    context,
-                    token,
-                ).buildAsync()
-
-        future.addListener(
-            {
-                runCatching { future.get() }
-                    .onSuccess(::attachController)
-            },
-            { command -> command.run() },
-        )
+        connect(context) { player -> attachController(player) }
     }
 
     fun setPlaying(playing: Boolean) {
@@ -254,7 +234,7 @@ internal class PlaybackController(
         controller = null
     }
 
-    private fun attachController(resolved: MediaController) {
+    private fun attachController(resolved: Player) {
         handler.post {
             if (closed) {
                 resolved.release()
@@ -353,4 +333,17 @@ internal class PlaybackController(
     private companion object {
         const val TICK_INTERVAL_MS = 500L
     }
+}
+
+/** Connects to [PlaybackService]'s media session and hands its controller to [onConnected]. */
+private fun connectToPlaybackService(
+    context: Context,
+    onConnected: (Player) -> Unit,
+) {
+    val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
+    val future = MediaController.Builder(context, token).buildAsync()
+    future.addListener(
+        { runCatching { future.get() }.onSuccess(onConnected) },
+        { command -> command.run() },
+    )
 }

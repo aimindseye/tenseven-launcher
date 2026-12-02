@@ -32,9 +32,7 @@ class MainActivity : CompanionActivity() {
         super.onCreate(savedInstanceState)
 
         playbackController =
-            PlaybackController(applicationContext) { state ->
-                playbackState = state
-            }
+            PlaybackController(applicationContext, onStateChanged = { state -> playbackState = state })
 
         fmController =
             FmController(applicationContext) { state ->

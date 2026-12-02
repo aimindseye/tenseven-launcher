@@ -220,8 +220,7 @@ internal object FmRegion {
                 }
             },
         )
-        done.await(GEOCODER_WAIT_SECONDS, TimeUnit.SECONDS)
-        return found.get()
+        return if (done.await(GEOCODER_WAIT_SECONDS, TimeUnit.SECONDS)) found.get() else null
     }
 
     private const val GEOCODER_WAIT_SECONDS = 5L

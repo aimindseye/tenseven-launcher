@@ -70,6 +70,15 @@ internal object MediaArtwork {
     private val memory = LruCache<String, Bitmap>(MEMORY_ENTRIES)
     private val missing = mutableSetOf<String>()
 
+    /** Opens a picture's address; tests serve fixed answers instead of the network. */
+    internal var open: (String) -> HttpURLConnection = { url -> URI(url).toURL().openConnection() as HttpURLConnection }
+
+    /** Forgets the pictures held in memory, for tests. */
+    internal fun clearMemory() {
+        memory.evictAll()
+        synchronized(missing) { missing.clear() }
+    }
+
     fun cached(
         source: ArtworkSource,
         sizePx: Int,
@@ -172,7 +181,7 @@ internal object MediaArtwork {
 
     private fun download(url: String): ByteArray? {
         if (!PodcastUrlPolicy.isHttpsUrl(url)) return null
-        val connection = URI(url).toURL().openConnection() as HttpURLConnection
+        val connection = open(url)
         return try {
             connection.connectTimeout = TIMEOUT_MS
             connection.readTimeout = TIMEOUT_MS
