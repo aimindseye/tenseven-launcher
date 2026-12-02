@@ -138,7 +138,8 @@ A change shows the next time you return to the app.
 ## Moving shortcuts and folders
 
 Home is a grid: each shortcut keeps its cell, and a cell can stay empty. Touch and hold a shortcut or folder
-until it lifts, then drag it; it follows your finger.
+until it lifts (about half a second, with a short buzz), then drag it; it follows your finger. This works on
+the normal Home screen as well as in Edit Home. Holding an empty spot opens Edit Home.
 
 - **Onto the middle of another shortcut:** a ring shows; let go to make a folder (or to add it to that folder).
 - **Into a cell:** an outline shows; let go to move it there. An empty cell takes it and its old cell stays

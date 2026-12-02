@@ -1,6 +1,8 @@
 package io.github.aimindseye.tenseven.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -17,13 +19,17 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -33,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import io.github.aimindseye.tenseven.model.AppEntry
 import io.github.aimindseye.tenseven.model.HomeDropTarget
 import io.github.aimindseye.tenseven.model.LauncherWorkspace
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
 
 /** A shortcut or folder lifted on Home: what it is, where the finger is, and what it would land on. */
@@ -162,3 +169,67 @@ internal fun BoxWithConstraintsScope.HomeDragOverlay(
         }
     }
 }
+
+/**
+ * Home's drag layer, modelled on Launcher3's DragLayer and DragController: one handler over the whole shortcut
+ * area sees each touch before the icons, scroll and page swipe do. A quick tap or a swipe is left to them. Once a
+ * finger has rested for the long-press time, the shortcut under it is lifted and this handler keeps every later
+ * event of the gesture, so nothing underneath can cancel the drag halfway.
+ */
+internal fun Modifier.homeDragGestures(
+    drag: HomeDragState,
+    keyAt: (Offset) -> String?,
+    onLongPressEmpty: () -> Unit,
+    onLift: (String) -> Unit,
+    onMove: () -> Unit,
+    onRelease: (moved: Boolean) -> Unit,
+): Modifier =
+    composed {
+        val find by rememberUpdatedState(keyAt)
+        val empty by rememberUpdatedState(onLongPressEmpty)
+        val lift by rememberUpdatedState(onLift)
+        val move by rememberUpdatedState(onMove)
+        val release by rememberUpdatedState(onRelease)
+        pointerInput(drag) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                val slop = viewConfiguration.touchSlop
+                // Wait out the long-press time without taking anything, so taps and swipes still reach the icons.
+                val waited =
+                    withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
+                            if (!change.pressed || (change.position - down.position).getDistance() > slop) {
+                                return@withTimeoutOrNull true
+                            }
+                        }
+                        @Suppress("UNREACHABLE_CODE")
+                        true
+                    }
+                if (waited != null) return@awaitEachGesture
+                val start = drag.area.topLeft + down.position
+                val key = find(start)
+                if (key == null) {
+                    empty()
+                } else {
+                    lift(key)
+                    drag.finger = start
+                    move()
+                }
+                var moved = false
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val change = event.changes.firstOrNull { it.id == down.id }
+                    event.changes.forEach { it.consume() }
+                    if (change == null || !change.pressed) break
+                    if (key != null) {
+                        if (!moved && (change.position - down.position).getDistance() > slop) moved = true
+                        drag.finger = drag.area.topLeft + change.position
+                        move()
+                    }
+                }
+                if (key != null) release(moved)
+            }
+        }
+    }

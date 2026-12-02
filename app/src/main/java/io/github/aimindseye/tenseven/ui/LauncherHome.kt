@@ -10,7 +10,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -52,7 +51,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -217,6 +215,55 @@ internal fun LauncherHome(
         }
     }
 
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val edgePx = with(androidx.compose.ui.platform.LocalDensity.current) { HOME_DRAG_EDGE.toPx() }
+    val shownSlots = slots.map { if (it in workspace.folders || it in appMap) it else LauncherWorkspace.GAP }
+
+    fun dragKeyAt(finger: Offset): String? =
+        drag.cells.entries
+            .firstOrNull { it.value.contains(finger) }
+            ?.key
+            ?.let { shownSlots.getOrNull(it) }
+            ?.takeIf { it != LauncherWorkspace.GAP }
+
+    fun retarget() {
+        val key = drag.key ?: return
+
+        fun targetAt(edge: Float) =
+            HomeDrop.target(
+                dragged = key,
+                draggedIsApp = key !in workspace.folders,
+                finger = drag.finger,
+                cells = drag.cells,
+                occupant = { cell -> shownSlots.getOrNull(cell)?.takeIf { it != LauncherWorkspace.GAP } },
+                remove = drag.remove,
+                area = drag.area,
+                edge = edge,
+                hasPageBefore = page > 0,
+            )
+        // A side edge counts only after the finger rests there (HomeDragOverlay's timer), so a shortcut in the outer
+        // column can be moved without flipping the page.
+        val edgeHit = targetAt(edgePx) as? HomeDropTarget.Page
+        drag.pendingEdge = edgeHit
+        val next = if (edgeHit != null && drag.target == edgeHit) edgeHit else targetAt(0f)
+        if (next != drag.target && next != null) {
+            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+        }
+        drag.target = next
+    }
+
+    fun release(moved: Boolean) {
+        val key = drag.key ?: return
+        val landing = drag.target
+        drag.key = null
+        drag.target = null
+        drag.pendingEdge = null
+        when {
+            !moved -> shortcutMenu = key
+            landing != null -> drop(key, landing)
+        }
+    }
+
     BackHandler(enabled = editing && !contentPicker && folder == null) {
         editing = false
     }
@@ -254,11 +301,22 @@ internal fun LauncherHome(
                         1f,
                     ).fillMaxWidth()
                     .onGloballyPositioned { drag.area = it.boundsInRoot() }
-                    .pointerInput(actions.doubleTapLock) {
-                        detectTapGestures(
-                            onLongPress = { editing = true },
-                            onDoubleTap = actions.doubleTapLock?.let { lock -> { lock() } },
-                        )
+                    // Like Launcher3's DragLayer: one handler over the whole shortcut area sees every touch first,
+                    // and once a long press lifts a shortcut it keeps the rest of the gesture, so no scroll, page
+                    // swipe or click underneath can take it away.
+                    .homeDragGestures(
+                        drag = drag,
+                        keyAt = { finger -> dragKeyAt(finger) },
+                        onLongPressEmpty = { editing = true },
+                        onLift = { key ->
+                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                            drag.target = null
+                            drag.key = key
+                        },
+                        onMove = ::retarget,
+                        onRelease = ::release,
+                    ).pointerInput(actions.doubleTapLock) {
+                        detectTapGestures(onDoubleTap = actions.doubleTapLock?.let { lock -> { lock() } })
                     },
             ) {
                 // With no widget on the page, shortcuts sit just above the bottom bar, within thumb reach.
@@ -294,11 +352,10 @@ internal fun LauncherHome(
                         )
                     }
                     HomeShortcuts(
-                        slots = slots.map { if (it in workspace.folders || it in appMap) it else LauncherWorkspace.GAP },
+                        slots = shownSlots,
                         workspace = workspace,
                         editing = editing,
                         drag = drag,
-                        hasPageBefore = page > 0,
                         apps = appMap,
                         columns = columns,
                         iconSize = iconSize,
@@ -313,8 +370,6 @@ internal fun LauncherHome(
                             }
                         },
                         onMenu = { shortcutMenu = it },
-                        onLift = {},
-                        onDrop = ::drop,
                     )
                 }
                 HomeDragOverlay(drag, workspace, appMap, iconSize, page, workspace.pages.size)
@@ -467,7 +522,6 @@ private fun HomeShortcuts(
     workspace: LauncherWorkspace,
     editing: Boolean,
     drag: HomeDragState,
-    hasPageBefore: Boolean,
     apps: Map<String, AppEntry>,
     columns: Int,
     iconSize: Int,
@@ -476,18 +530,9 @@ private fun HomeShortcuts(
     rememberFocus: (String) -> Unit,
     onActivate: (String) -> Unit,
     onMenu: (String) -> Unit,
-    onLift: () -> Unit,
-    onDrop: (String, HomeDropTarget) -> Unit,
 ) {
     val focus = remember { mutableMapOf<String, FocusRequester>() }
     val showMenu by rememberUpdatedState(onMenu)
-    val drop by rememberUpdatedState(onDrop)
-    val lift by rememberUpdatedState(onLift)
-    val current by rememberUpdatedState(slots)
-    val folders by rememberUpdatedState(workspace.folders)
-    val before by rememberUpdatedState(hasPageBefore)
-    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val edgePx = with(androidx.compose.ui.platform.LocalDensity.current) { HOME_DRAG_EDGE.toPx() }
     val accent = MaterialTheme.colorScheme.primary
     val outline = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
     LaunchedEffect(Unit) { focus[focusedKey]?.let { runCatching { it.requestFocus() } } }
@@ -503,7 +548,6 @@ private fun HomeShortcuts(
                 androidx.compose.runtime.key(key ?: "cell#$index") {
                     val folder = key?.let { workspace.folders[it] }
                     val app = key?.let { apps[it] }
-                    var origin by remember { mutableStateOf(Offset.Zero) }
                     DisposableEffect(index) { onDispose { drag.cells.remove(index) } }
                     DisposableEffect(key) { onDispose { key?.let(focus::remove) } }
                     val target = drag.target
@@ -519,7 +563,6 @@ private fun HomeShortcuts(
                             .weight(1f)
                             .heightIn(min = 72.dp)
                             .onGloballyPositioned { coordinates ->
-                                origin = coordinates.positionInRoot()
                                 drag.cells[index] = coordinates.boundsInRoot()
                             }.border(if (ring == outline) 1.dp else 2.dp, ring, RoundedCornerShape(8.dp))
                     if (key == null) {
@@ -534,62 +577,7 @@ private fun HomeShortcuts(
                                 .homeMenuKey(menu)
                                 .sableFocusRing()
                                 .combinedClickable(onClick = { onActivate(key) })
-                                .pointerInput(key) {
-                                    var moved = false
-
-                                    fun reset() {
-                                        drag.key = null
-                                        drag.target = null
-                                        drag.pendingEdge = null
-                                    }
-                                    detectDragGesturesAfterLongPress(
-                                        onDragStart = { at ->
-                                            moved = false
-                                            drag.key = key
-                                            drag.finger = origin + at
-                                            drag.target = null
-                                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-                                            lift()
-                                        },
-                                        onDragEnd = {
-                                            val landing = drag.target
-                                            reset()
-                                            when {
-                                                !moved -> showMenu(key)
-                                                landing != null -> drop(key, landing)
-                                            }
-                                        },
-                                        onDragCancel = ::reset,
-                                    ) { change, _ ->
-                                        change.consume()
-                                        moved = true
-                                        drag.finger = origin + change.position
-
-                                        fun targetAt(edge: Float) =
-                                            HomeDrop.target(
-                                                dragged = key,
-                                                draggedIsApp = key !in folders,
-                                                finger = drag.finger,
-                                                cells = drag.cells,
-                                                occupant = { cell -> current.getOrNull(cell)?.takeIf { it != LauncherWorkspace.GAP } },
-                                                remove = drag.remove,
-                                                area = drag.area,
-                                                edge = edge,
-                                                hasPageBefore = before,
-                                            )
-                                        // A side edge counts only after the finger rests there (HomeDragOverlay's timer),
-                                        // so a shortcut in the outer column can be moved without flipping the page.
-                                        val edgeHit = targetAt(edgePx) as? HomeDropTarget.Page
-                                        drag.pendingEdge = edgeHit
-                                        val next = if (edgeHit != null && drag.target == edgeHit) edgeHit else targetAt(0f)
-                                        if (next != drag.target && next != null) {
-                                            haptics.performHapticFeedback(
-                                                androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove,
-                                            )
-                                        }
-                                        drag.target = next
-                                    }
-                                }.semantics { contentDescription = folder?.name ?: app?.label.orEmpty() }
+                                .semantics { contentDescription = folder?.name ?: app?.label.orEmpty() }
                                 .padding(4.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
