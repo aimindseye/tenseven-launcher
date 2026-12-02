@@ -99,12 +99,32 @@ answers and the red End call declines; during a call, green Phone returns to the
 End call ends it. With no call, End call is dimmed and keyboard focus skips it. TenSeven Phone
 shares the call only with apps signed with the same key (the matching TenSeven Launcher build).
 
-TenSeven Calendar adds a **TenSeven month** widget: this month with the Calendar app's busy rings
+TenSeven Calendar adds a **Calendar month** widget: this month with the Calendar app's busy rings
 (time booked between 08:00 and 20:00). Tap a day to open its agenda, or the month name to open
-Calendar. Add it from Home: touch and hold, **Add**, **Android widget**. It follows the calendars and
+Calendar. Add it from Home: touch and hold, **Add**, **Android widget**; TenSeven widgets are listed first. If it is missing, open Calendar once after installing it. It follows the calendars and
 week start chosen in Calendar, and Android refreshes it every half hour.
 
 On a Home page with no widget, shortcuts sit just above the bottom bar.
+
+## Notes, Tasks, Media and Compass
+
+These four apps also install separately and are listed under Launcher Settings → Optional apps.
+
+- **TenSeven Notes**: notes with colour labels and checklists. C writes a new note, S searches, K shows every
+  open checklist item; in that list R hands the item to TenSeven Tasks. Share text to Notes to start a note.
+- **TenSeven Tasks**: tasks with due dates and reminders.
+- **TenSeven Media**: your songs, albums and playlists, online radio, podcasts and, on phones with a tuner, FM.
+  The launcher's Favourites tile opens Media's Favourites.
+- **TenSeven Compass**: the heading in degrees and as a direction. Space or Enter holds the reading. It needs
+  no permissions.
+
+Phone, Calendar and these apps follow Launcher Settings: dark or light, the accent colour and the text size.
+A change shows the next time you return to the app.
+
+## Folders
+
+Drag a shortcut onto another to make a folder, or onto a folder to add it. In Edit Home, tap a shortcut and
+choose **Create folder or add to folder…**, then pick the shortcut or folder to join.
 
 ## Hub and peek
 

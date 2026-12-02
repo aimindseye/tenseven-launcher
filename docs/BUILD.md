@@ -124,6 +124,28 @@ With signing credentials present, Gradle verifies the keystore certificate again
 for every release: Android refuses to update an app signed with a different one. The release app id is
 `io.github.aimindseye.tenseven` (no `.debug`), so it installs beside the debug build as a separate app.
 
+### Companion apps
+
+Every companion is its own APK and package. Release builds use the launcher's keystore (the same
+`keystore.properties` or `TENSEVEN_*` variables), which the launcher's signature permissions require:
+
+| App | Gradle module | Release package | Debug package |
+|---|---|---|---|
+| TenSeven Launcher | `:app` | `io.github.aimindseye.tenseven` | `io.github.aimindseye.tenseven.debug.l0` |
+| TenSeven Phone | `:phone` | `io.github.aimindseye.tenseven.phone` | `io.github.aimindseye.tenseven.phone.debug` |
+| TenSeven Calendar | `:calendar` | `io.github.aimindseye.tenseven.calendar` | `io.github.aimindseye.tenseven.calendar.debug` |
+| TenSeven Notes | `:notes` | `io.github.aimindseye.tenseven.notes` | `io.github.aimindseye.tenseven.notes.debug` |
+| TenSeven Tasks | `:tasks` | `io.github.aimindseye.tenseven.tasks` | `io.github.aimindseye.tenseven.tasks.debug` |
+| TenSeven Media | `:media` | `io.github.aimindseye.tenseven.media` | `io.github.aimindseye.tenseven.media.debug` |
+| TenSeven Compass | `:compass` | `io.github.aimindseye.tenseven.compass` | `io.github.aimindseye.tenseven.compass.debug` |
+
+```bash
+./gradlew :phone:assembleRelease :calendar:assembleRelease :notes:assembleRelease \
+  :tasks:assembleRelease :media:assembleRelease :compass:assembleRelease
+```
+
+Debug companions pair with the debug launcher, release companions with the release launcher.
+
 ### 2b. Mandatory Full-only signing and APK verification
 
 The Lite variant is retired. A local Mac build with the *existing* registered keystore
