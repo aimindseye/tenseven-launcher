@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_widget_name">Reproduciendo</string>
+    <string name="media_widget_description">Lo que suena, con reproducir, pausa y saltar, y tus emisoras favoritas.</string>
+    <string name="media_widget_idle">No se reproduce nada</string>
+    <string name="media_widget_idle_hint">Toca para abrir Multimedia</string>
+    <string name="media_widget_play">Reproducir</string>
+    <string name="media_widget_pause">Pausa</string>
+    <string name="media_widget_previous">Anterior</string>
+    <string name="media_widget_next">Siguiente</string>
+    <string name="media_widget_station">Escuchar %1$s</string>
+</resources>

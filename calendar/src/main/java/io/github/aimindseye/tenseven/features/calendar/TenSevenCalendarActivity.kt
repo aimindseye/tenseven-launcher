@@ -212,6 +212,7 @@ class TenSevenCalendarActivity : Activity() {
         super.onPause()
         // Calendar choices made here (selected calendars, week start) show on the month widget too.
         CalendarMonthWidgetReceiver.refresh(this)
+        CalendarAgendaWidget.refresh(this)
     }
 
     // Keyboard phones without arrow keys move with I J K L; typing in a field keeps its letters.

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_widget_name">Ulubione</string>
+    <string name="phone_widget_description">Kontakty oznaczone gwiazdką: dotknij, aby zadzwonić. Pokazuje też nieodebrane połączenia.</string>
+    <string name="phone_widget_title">Ulubione</string>
+    <string name="phone_widget_empty">Oznacz kontakty gwiazdką w Telefonie, aby je tu zobaczyć.</string>
+    <string name="phone_widget_permission">Otwórz Telefon, aby zezwolić na kontakty i połączenia.</string>
+    <string name="phone_widget_call">Zadzwoń: %1$s</string>
+    <string name="phone_widget_missed">Nieodebrane: %1$d</string>
+</resources>

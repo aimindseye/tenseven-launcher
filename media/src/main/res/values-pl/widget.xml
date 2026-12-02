@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_widget_name">Teraz odtwarzane</string>
+    <string name="media_widget_description">To, co gra, z odtwarzaniem, pauzą i przewijaniem, oraz ulubione stacje.</string>
+    <string name="media_widget_idle">Nic nie jest odtwarzane</string>
+    <string name="media_widget_idle_hint">Dotknij, aby otworzyć Multimedia</string>
+    <string name="media_widget_play">Odtwórz</string>
+    <string name="media_widget_pause">Pauza</string>
+    <string name="media_widget_previous">Poprzedni</string>
+    <string name="media_widget_next">Następny</string>
+    <string name="media_widget_station">Odtwórz: %1$s</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_widget_name">Taken vandaag</string>
+    <string name="tasks_widget_description">Achterstallige taken en die van vandaag. Vink ze direct af op het startscherm.</string>
+    <string name="tasks_widget_title">Vandaag</string>
+    <string name="tasks_widget_add">Nieuwe taak</string>
+    <string name="tasks_widget_empty">Vandaag staat er niets.</string>
+    <string name="tasks_widget_more">Nog %1$d</string>
+    <string name="tasks_widget_overdue">Achterstallig</string>
+</resources>

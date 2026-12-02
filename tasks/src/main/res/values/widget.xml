@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_widget_name">Tasks today</string>
+    <string name="tasks_widget_description">Overdue and today\'s tasks. Tick one off right on Home.</string>
+    <string name="tasks_widget_title">Today</string>
+    <string name="tasks_widget_add">New task</string>
+    <string name="tasks_widget_empty">Nothing due today.</string>
+    <string name="tasks_widget_more">%1$d more</string>
+    <string name="tasks_widget_overdue">Overdue</string>
+</resources>

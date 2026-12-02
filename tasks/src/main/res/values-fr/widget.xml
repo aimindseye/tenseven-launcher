@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_widget_name">Tâches du jour</string>
+    <string name="tasks_widget_description">Tâches en retard et du jour. Cochez-les directement sur l\'écran d\'accueil.</string>
+    <string name="tasks_widget_title">Aujourd\'hui</string>
+    <string name="tasks_widget_add">Nouvelle tâche</string>
+    <string name="tasks_widget_empty">Rien à faire aujourd\'hui.</string>
+    <string name="tasks_widget_more">%1$d de plus</string>
+    <string name="tasks_widget_overdue">En retard</string>
+</resources>

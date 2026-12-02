@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_widget_name">Aufgaben heute</string>
+    <string name="tasks_widget_description">Überfällige und heutige Aufgaben. Direkt auf dem Startbildschirm abhaken.</string>
+    <string name="tasks_widget_title">Heute</string>
+    <string name="tasks_widget_add">Neue Aufgabe</string>
+    <string name="tasks_widget_empty">Heute ist nichts fällig.</string>
+    <string name="tasks_widget_more">%1$d weitere</string>
+    <string name="tasks_widget_overdue">Überfällig</string>
+</resources>

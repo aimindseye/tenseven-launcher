@@ -20,6 +20,7 @@ import io.github.aimindseye.tenseven.tasks.core.TaskScheduler
 import io.github.aimindseye.tenseven.tasks.core.TaskStore
 import io.github.aimindseye.tenseven.tasks.core.TasksText
 import io.github.aimindseye.tenseven.tasks.core.TasksText.t
+import io.github.aimindseye.tenseven.tasks.widget.TasksTodayWidget
 
 /** The app's one repository over its private files, with Android alarms as the scheduler. */
 fun taskRepository(context: Context): TaskRepository {
@@ -170,6 +171,8 @@ class TaskAlarmReceiver : BroadcastReceiver() {
                 repository.snooze(task)
             }
         }
+        // A task done or snoozed from its notification, or one that just fell due, changes the widget's list.
+        TasksTodayWidget.refresh(context)
     }
 }
 
@@ -184,7 +187,10 @@ class TaskBootReceiver : BroadcastReceiver() {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
-            -> taskRepository(context).rescheduleAll()
+            -> {
+                taskRepository(context).rescheduleAll()
+                TasksTodayWidget.refresh(context)
+            }
         }
     }
 }

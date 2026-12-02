@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_widget_name">Favoriler</string>
+    <string name="phone_widget_description">Yıldızlı kişileriniz: aramak için birine dokunun. Cevapsız aramaları da gösterir.</string>
+    <string name="phone_widget_title">Favoriler</string>
+    <string name="phone_widget_empty">Burada görmek için Telefon\'da kişileri yıldızlayın.</string>
+    <string name="phone_widget_permission">Kişilere ve aramalara izin vermek için Telefon\'u açın.</string>
+    <string name="phone_widget_call">%1$s kişisini ara</string>
+    <string name="phone_widget_missed">Cevapsız: %1$d</string>
+</resources>

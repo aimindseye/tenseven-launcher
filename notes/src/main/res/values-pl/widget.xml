@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_widget_name">Przypięta notatka</string>
+    <string name="notes_widget_description">Jedna notatka na ekranie głównym. Odhaczaj jej listę od razu tam.</string>
+    <string name="notes_widget_choose">Wybierz notatkę do przypięcia</string>
+    <string name="notes_widget_none">Nie ma jeszcze notatek. Najpierw napisz jedną w Notatkach.</string>
+    <string name="notes_widget_missing">Ta notatka została usunięta. Dotknij, aby otworzyć Notatki.</string>
+    <string name="notes_widget_more">Jeszcze wiersze: %1$d</string>
+</resources>

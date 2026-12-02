@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_widget_name">Zadania na dziś</string>
+    <string name="tasks_widget_description">Zaległe i dzisiejsze zadania. Odhaczaj je prosto na ekranie głównym.</string>
+    <string name="tasks_widget_title">Dziś</string>
+    <string name="tasks_widget_add">Nowe zadanie</string>
+    <string name="tasks_widget_empty">Na dziś nic nie ma.</string>
+    <string name="tasks_widget_more">Jeszcze %1$d</string>
+    <string name="tasks_widget_overdue">Zaległe</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_widget_name">अभी चल रहा है</string>
+    <string name="media_widget_description">जो चल रहा है, चलाने, रोकने और छोड़ने के बटन के साथ, और आपके पसंदीदा स्टेशन।</string>
+    <string name="media_widget_idle">कुछ नहीं चल रहा</string>
+    <string name="media_widget_idle_hint">मीडिया खोलने के लिए टैप करें</string>
+    <string name="media_widget_play">चलाएँ</string>
+    <string name="media_widget_pause">रोकें</string>
+    <string name="media_widget_previous">पिछला</string>
+    <string name="media_widget_next">अगला</string>
+    <string name="media_widget_station">%1$s चलाएँ</string>
+</resources>

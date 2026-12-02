@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_widget_name">Избранное</string>
+    <string name="phone_widget_description">Избранные контакты: нажмите, чтобы позвонить. Показывает и пропущенные вызовы.</string>
+    <string name="phone_widget_title">Избранное</string>
+    <string name="phone_widget_empty">Отметьте контакты звёздочкой в Телефоне, чтобы видеть их здесь.</string>
+    <string name="phone_widget_permission">Откройте Телефон, чтобы разрешить доступ к контактам и вызовам.</string>
+    <string name="phone_widget_call">Позвонить: %1$s</string>
+    <string name="phone_widget_missed">Пропущено: %1$d</string>
+</resources>

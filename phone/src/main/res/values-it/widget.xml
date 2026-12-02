@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_widget_name">Preferiti</string>
+    <string name="phone_widget_description">I tuoi contatti preferiti: toccane uno per chiamare. Mostra anche le chiamate perse.</string>
+    <string name="phone_widget_title">Preferiti</string>
+    <string name="phone_widget_empty">Aggiungi contatti ai preferiti in Telefono per vederli qui.</string>
+    <string name="phone_widget_permission">Apri Telefono per consentire contatti e chiamate.</string>
+    <string name="phone_widget_call">Chiama %1$s</string>
+    <string name="phone_widget_missed">Perse: %1$d</string>
+</resources>

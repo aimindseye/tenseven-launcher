@@ -53,5 +53,22 @@
                 <action android:name="androidx.media3.session.MediaSessionService" />
             </intent-filter>
         </service>
+        <!-- Now playing widget, offered to any launcher. Only the system (which holds BIND_APPWIDGET) may send
+             it updates; its buttons go to MediaWidgetActions, which only this app's widget can reach. -->
+        <receiver
+            android:name=".MediaNowPlayingWidget"
+            android:exported="true"
+            android:label="@string/media_widget_name"
+            android:permission="android.permission.BIND_APPWIDGET">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/media_now_playing_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".MediaWidgetActions"
+            android:exported="false" />
     </application>
 </manifest>

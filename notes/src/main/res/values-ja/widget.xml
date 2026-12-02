@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_widget_name">固定したメモ</string>
+    <string name="notes_widget_description">ホーム画面に 1 件のメモ。チェックリストをその場でチェックできます。</string>
+    <string name="notes_widget_choose">固定するメモを選択</string>
+    <string name="notes_widget_none">メモがまだありません。先にメモで作成してください。</string>
+    <string name="notes_widget_missing">このメモは削除されました。タップしてメモを開きます。</string>
+    <string name="notes_widget_more">他 %1$d 行</string>
+</resources>

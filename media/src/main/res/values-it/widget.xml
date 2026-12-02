@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_widget_name">In riproduzione</string>
+    <string name="media_widget_description">Ciò che è in riproduzione, con play, pausa e salto, e le tue stazioni preferite.</string>
+    <string name="media_widget_idle">Niente in riproduzione</string>
+    <string name="media_widget_idle_hint">Tocca per aprire Media</string>
+    <string name="media_widget_play">Riproduci</string>
+    <string name="media_widget_pause">Pausa</string>
+    <string name="media_widget_previous">Precedente</string>
+    <string name="media_widget_next">Successivo</string>
+    <string name="media_widget_station">Ascolta %1$s</string>
+</resources>

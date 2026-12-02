@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_widget_name">المفضلة</string>
+    <string name="phone_widget_description">جهات الاتصال المميزة بنجمة: انقر على إحداها للاتصال. تعرض المكالمات الفائتة أيضاً.</string>
+    <string name="phone_widget_title">المفضلة</string>
+    <string name="phone_widget_empty">ميّز جهات الاتصال بنجمة في الهاتف لتظهر هنا.</string>
+    <string name="phone_widget_permission">افتح الهاتف للسماح بجهات الاتصال والمكالمات.</string>
+    <string name="phone_widget_call">اتصال بـ %1$s</string>
+    <string name="phone_widget_missed">فائتة: %1$d</string>
+</resources>

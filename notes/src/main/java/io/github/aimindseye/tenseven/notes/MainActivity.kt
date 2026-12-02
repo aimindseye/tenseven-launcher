@@ -45,4 +45,15 @@ class MainActivity : CompanionActivity() {
         controller.flushAll()
         super.onPause()
     }
+
+    override fun onRestart() {
+        super.onRestart()
+        // A checklist item may have been ticked on the Pinned note widget while Notes was away.
+        controller.load()
+    }
+
+    companion object {
+        /** Opens this note, from the Pinned note widget. */
+        const val EXTRA_NOTE_ID = "io.github.aimindseye.tenseven.notes.extra.NOTE_ID"
+    }
 }

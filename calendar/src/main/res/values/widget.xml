@@ -3,4 +3,13 @@
     <string name="calendar_widget_name">Calendar month</string>
     <string name="calendar_widget_description">This month with busy rings. Tap a day for its agenda.</string>
     <string name="calendar_widget_permission">Open Calendar to allow calendar access.</string>
+    <string name="agenda_widget_name">Calendar agenda</string>
+    <string name="agenda_widget_description">Your next events, day by day. Tap one for that day\'s agenda.</string>
+    <string name="agenda_widget_title">Agenda</string>
+    <string name="agenda_widget_add">New event</string>
+    <string name="agenda_widget_empty">Nothing in the next two weeks.</string>
+    <string name="agenda_widget_all_day">All day</string>
+    <string name="agenda_widget_today">Today</string>
+    <string name="agenda_widget_tomorrow">Tomorrow</string>
+    <string name="agenda_widget_more">%1$d more</string>
 </resources>

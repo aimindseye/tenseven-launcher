@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_widget_name">Καρφιτσωμένη σημείωση</string>
+    <string name="notes_widget_description">Μία σημείωση στην αρχική οθόνη. Σημειώστε τη λίστα της επιτόπου.</string>
+    <string name="notes_widget_choose">Επιλέξτε σημείωση για καρφίτσωμα</string>
+    <string name="notes_widget_none">Δεν υπάρχουν σημειώσεις ακόμη. Γράψτε πρώτα μία στις Σημειώσεις.</string>
+    <string name="notes_widget_missing">Αυτή η σημείωση διαγράφηκε. Πατήστε για να ανοίξουν οι Σημειώσεις.</string>
+    <string name="notes_widget_more">%1$d γραμμές ακόμη</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_widget_name">آج کے کام</string>
+    <string name="tasks_widget_description">واجب الادا اور آج کے کام۔ ہوم اسکرین پر ہی انہیں مکمل نشان زد کریں۔</string>
+    <string name="tasks_widget_title">آج</string>
+    <string name="tasks_widget_add">نیا کام</string>
+    <string name="tasks_widget_empty">آج کچھ باقی نہیں۔</string>
+    <string name="tasks_widget_more">%1$d مزید</string>
+    <string name="tasks_widget_overdue">واجب الادا</string>
+</resources>

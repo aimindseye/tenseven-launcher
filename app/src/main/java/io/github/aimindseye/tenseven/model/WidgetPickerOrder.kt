@@ -1,8 +1,8 @@
 package io.github.aimindseye.tenseven.model
 
 /**
- * The order of the widget picker. TenSeven's own companions come first so the Calendar month widget is the first
- * thing a person sees, then every other app by name. A launcher's instrumentation package (`<launcher>.test`) only
+ * The order of the widget picker. TenSeven's own companions come first (Phone, Calendar, Notes, Tasks and Media
+ * each offer widgets), then every other app by name. A launcher's instrumentation package (`<launcher>.test`) only
  * carries test fixtures and is left out.
  */
 internal object WidgetPickerOrder {
@@ -17,7 +17,7 @@ internal object WidgetPickerOrder {
         entries: List<Entry<T>>,
         launcherPackage: String,
     ): List<Entry<T>> {
-        val own = setOf(CompanionPackages.calendar(launcherPackage), CompanionPackages.phone(launcherPackage))
+        val own = OptionalApps.ALL.map { OptionalApps.packageFor(it, launcherPackage) }.toSet()
         return entries
             .filterNot { it.packageName == "$launcherPackage.test" }
             .sortedWith(

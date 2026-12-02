@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_widget_name">再生中</string>
+    <string name="media_widget_description">再生中の曲。再生・一時停止・スキップと、お気に入りの局。</string>
+    <string name="media_widget_idle">再生していません</string>
+    <string name="media_widget_idle_hint">タップしてメディアを開く</string>
+    <string name="media_widget_play">再生</string>
+    <string name="media_widget_pause">一時停止</string>
+    <string name="media_widget_previous">前へ</string>
+    <string name="media_widget_next">次へ</string>
+    <string name="media_widget_station">%1$s を再生</string>
+</resources>

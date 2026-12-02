@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_widget_name">Favorieten</string>
+    <string name="phone_widget_description">Je contacten met ster: tik om te bellen. Toont ook gemiste oproepen.</string>
+    <string name="phone_widget_title">Favorieten</string>
+    <string name="phone_widget_empty">Geef contacten in Telefoon een ster om ze hier te zien.</string>
+    <string name="phone_widget_permission">Open Telefoon om contacten en oproepen toe te staan.</string>
+    <string name="phone_widget_call">%1$s bellen</string>
+    <string name="phone_widget_missed">Gemist: %1$d</string>
+</resources>

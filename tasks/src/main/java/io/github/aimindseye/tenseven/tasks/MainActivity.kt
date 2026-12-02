@@ -20,6 +20,7 @@ import io.github.aimindseye.tenseven.tasks.platform.taskRepository
 import io.github.aimindseye.tenseven.tasks.ui.TasksApp
 import io.github.aimindseye.tenseven.tasks.ui.TasksState
 import io.github.aimindseye.tenseven.tasks.ui.undoDelete
+import io.github.aimindseye.tenseven.tasks.widget.TasksTodayWidget
 import java.time.Instant
 import java.time.ZoneId
 
@@ -58,6 +59,8 @@ class MainActivity : CompanionActivity() {
 
     private fun refresh() {
         state.tasks = repository.list()
+        // The Tasks today widget shows the same tasks; keep it in step with every change made here.
+        TasksTodayWidget.refresh(this)
         state.notificationsAllowed = TaskAlarms.notificationsAllowed(this)
     }
 
@@ -73,6 +76,10 @@ class MainActivity : CompanionActivity() {
                     .getStringExtra(Intent.EXTRA_TEXT)
                     ?.let(TaskRecord::fromSharedText)
                     ?.let { state.openEditor(it, isNew = true) }
+            }
+
+            intent.action == TasksTodayWidget.ACTION_NEW -> {
+                state.openEditor(TaskRecord(title = TasksState.NEW_PLACEHOLDER), isNew = true)
             }
 
             intent.action == ACTION_FOLLOW_UP -> {

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_widget_name">Παίζει τώρα</string>
+    <string name="media_widget_description">Ό,τι παίζει, με αναπαραγωγή, παύση και παράλειψη, και οι αγαπημένοι σας σταθμοί.</string>
+    <string name="media_widget_idle">Δεν παίζει τίποτα</string>
+    <string name="media_widget_idle_hint">Πατήστε για να ανοίξουν τα Πολυμέσα</string>
+    <string name="media_widget_play">Αναπαραγωγή</string>
+    <string name="media_widget_pause">Παύση</string>
+    <string name="media_widget_previous">Προηγούμενο</string>
+    <string name="media_widget_next">Επόμενο</string>
+    <string name="media_widget_station">Αναπαραγωγή: %1$s</string>
+</resources>

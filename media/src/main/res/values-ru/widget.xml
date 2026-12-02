@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_widget_name">Сейчас играет</string>
+    <string name="media_widget_description">Что играет сейчас, с воспроизведением, паузой и переключением, и избранные станции.</string>
+    <string name="media_widget_idle">Ничего не играет</string>
+    <string name="media_widget_idle_hint">Нажмите, чтобы открыть Медиа</string>
+    <string name="media_widget_play">Воспроизвести</string>
+    <string name="media_widget_pause">Пауза</string>
+    <string name="media_widget_previous">Назад</string>
+    <string name="media_widget_next">Далее</string>
+    <string name="media_widget_station">Слушать: %1$s</string>
+</resources>

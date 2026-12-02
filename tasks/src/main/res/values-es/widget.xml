@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_widget_name">Tareas de hoy</string>
+    <string name="tasks_widget_description">Tareas vencidas y de hoy. Márcalas directamente en la pantalla de inicio.</string>
+    <string name="tasks_widget_title">Hoy</string>
+    <string name="tasks_widget_add">Nueva tarea</string>
+    <string name="tasks_widget_empty">No hay nada para hoy.</string>
+    <string name="tasks_widget_more">%1$d más</string>
+    <string name="tasks_widget_overdue">Vencida</string>
+</resources>

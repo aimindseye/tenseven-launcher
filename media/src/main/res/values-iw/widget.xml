@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_widget_name">מתנגן עכשיו</string>
+    <string name="media_widget_description">מה שמתנגן, עם הפעלה, השהיה ודילוג, והתחנות המועדפות שלכם.</string>
+    <string name="media_widget_idle">שום דבר לא מתנגן</string>
+    <string name="media_widget_idle_hint">הקישו כדי לפתוח את מדיה</string>
+    <string name="media_widget_play">הפעלה</string>
+    <string name="media_widget_pause">השהיה</string>
+    <string name="media_widget_previous">הקודם</string>
+    <string name="media_widget_next">הבא</string>
+    <string name="media_widget_station">השמעת %1$s</string>
+</resources>

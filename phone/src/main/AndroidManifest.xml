@@ -64,6 +64,25 @@
             android:readPermission="${applicationId}.permission.CALL_CONTROL"
             android:writePermission="${applicationId}.permission.WRITE_CALL_STATE" />
 
+        <!-- Favourites widget, offered to any launcher. Only the system (which holds BIND_APPWIDGET) may send it updates. -->
+        <receiver android:name="io.github.aimindseye.tenseven.features.phone.PhoneFavouritesWidget"
+            android:exported="true"
+            android:label="@string/phone_widget_name"
+            android:permission="android.permission.BIND_APPWIDGET">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/phone_favourites_widget_info" />
+        </receiver>
+        <!-- A favourite tapped on the widget; not exported, so no other app can make it call. -->
+        <activity android:name="io.github.aimindseye.tenseven.features.phone.PhoneWidgetCallActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <activity android:name="io.github.aimindseye.tenseven.D5PhoneRoleRequestActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" />
 
     </application>

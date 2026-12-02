@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_widget_name">Favoriten</string>
+    <string name="phone_widget_description">Deine Kontakte mit Stern: zum Anrufen antippen. Zeigt auch verpasste Anrufe.</string>
+    <string name="phone_widget_title">Favoriten</string>
+    <string name="phone_widget_empty">Markiere Kontakte in Telefon mit einem Stern, um sie hier zu sehen.</string>
+    <string name="phone_widget_permission">Öffne Telefon, um Kontakte und Anrufe zu erlauben.</string>
+    <string name="phone_widget_call">%1$s anrufen</string>
+    <string name="phone_widget_missed">Verpasst: %1$d</string>
+</resources>

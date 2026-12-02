@@ -41,11 +41,20 @@ class CalendarMonthWidgetReceiver : AppWidgetProvider() {
         }
     }
 
+    override fun onEnabled(context: Context) = CalendarWidgetSync.watch(context)
+
+    override fun onDisabled(context: Context) {
+        // Keep watching while the other calendar widget is still on Home.
+        val manager = AppWidgetManager.getInstance(context)
+        if (manager.getAppWidgetIds(ComponentName(context, CalendarAgendaWidget::class.java)).isEmpty()) CalendarWidgetSync.stop(context)
+    }
+
     override fun onUpdate(
         context: Context,
         manager: AppWidgetManager,
         ids: IntArray,
     ) {
+        CalendarWidgetSync.watch(context)
         render(context, manager, ids)
     }
 

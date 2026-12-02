@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_widget_name">收藏</string>
+    <string name="phone_widget_description">已加星标的联系人：点按即可拨打。也显示未接来电。</string>
+    <string name="phone_widget_title">收藏</string>
+    <string name="phone_widget_empty">在电话中为联系人加星标即可在此显示。</string>
+    <string name="phone_widget_permission">打开电话以允许访问联系人和通话。</string>
+    <string name="phone_widget_call">拨打 %1$s</string>
+    <string name="phone_widget_missed">未接：%1$d</string>
+</resources>

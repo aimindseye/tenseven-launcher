@@ -38,6 +38,11 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
+            <!-- New task, from the Tasks today widget's + (this app's own widget sends it). -->
+            <intent-filter>
+                <action android:name="io.github.aimindseye.tenseven.tasks.action.NEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
             <!-- A follow-up for a Hub notification: the source package and key only, never its text. -->
             <intent-filter>
                 <action android:name="io.github.aimindseye.tenseven.tasks.action.FOLLOW_UP" />
@@ -60,5 +65,22 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- Tasks today widget, offered to any launcher. Only the system (which holds BIND_APPWIDGET) may
+             send it updates; ticks go to the receiver below, which only this app's widget can reach. -->
+        <receiver
+            android:name=".widget.TasksTodayWidget"
+            android:exported="true"
+            android:label="@string/tasks_widget_name"
+            android:permission="android.permission.BIND_APPWIDGET">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tasks_today_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.TasksWidgetActions"
+            android:exported="false" />
     </application>
 </manifest>

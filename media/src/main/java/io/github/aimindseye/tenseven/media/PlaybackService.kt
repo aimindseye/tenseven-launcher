@@ -12,13 +12,13 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import io.github.aimindseye.tenseven.media.MediaText.t
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import io.github.aimindseye.tenseven.media.MediaText.t
 
 class PlaybackService : MediaSessionService() {
     private var player: ExoPlayer? = null
@@ -46,28 +46,35 @@ class PlaybackService : MediaSessionService() {
                 .setWakeMode(C.WAKE_MODE_NETWORK)
                 .build()
                 .also { resolvedPlayer ->
-                resolvedPlayer.addListener(
-                    object : Player.Listener {
-                        override fun onIsPlayingChanged(isPlaying: Boolean) {
-                            mainHandler.removeCallbacks(idleRelease)
-                            if (!isPlaying) {
-                                mainHandler.postDelayed(idleRelease, IDLE_RELEASE_MS)
-                            }
-                        }
-
-                        override fun onPlaybackStateChanged(playbackState: Int) {
-                            // A finished queue has nothing left to show.
-                            if (playbackState == Player.STATE_ENDED) {
-                                releaseIdle()
-                            }
-                            // Stop from the app: the player goes idle with its queue kept, so nothing should be shown.
-                            if (playbackState == Player.STATE_IDLE && resolvedPlayer.mediaItemCount > 0) {
+                    resolvedPlayer.addListener(
+                        object : Player.Listener {
+                            override fun onIsPlayingChanged(isPlaying: Boolean) {
                                 mainHandler.removeCallbacks(idleRelease)
+                                if (!isPlaying) {
+                                    mainHandler.postDelayed(idleRelease, IDLE_RELEASE_MS)
+                                }
                             }
-                        }
-                    },
-                )
-            }
+
+                            override fun onEvents(
+                                player: Player,
+                                events: Player.Events,
+                            ) {
+                                publishWidget()
+                            }
+
+                            override fun onPlaybackStateChanged(playbackState: Int) {
+                                // A finished queue has nothing left to show.
+                                if (playbackState == Player.STATE_ENDED) {
+                                    releaseIdle()
+                                }
+                                // Stop from the app: the player goes idle with its queue kept, so nothing should be shown.
+                                if (playbackState == Player.STATE_IDLE && resolvedPlayer.mediaItemCount > 0) {
+                                    mainHandler.removeCallbacks(idleRelease)
+                                }
+                            }
+                        },
+                    )
+                }
 
         player = exoPlayer
         session =
@@ -77,6 +84,61 @@ class PlaybackService : MediaSessionService() {
     }
 
     private val idleRelease = Runnable { releaseIdle() }
+
+    private var widgetArtFor: String? = null
+    private var widgetArt: android.graphics.Bitmap? = null
+    private var widgetShown: Pair<NowPlaying, android.graphics.Bitmap?>? = null
+
+    /** Redraws the widget only when what it shows changed; the player reports many events while playing. */
+    private fun show(
+        now: NowPlaying,
+        cover: android.graphics.Bitmap?,
+    ) {
+        val next = now to cover
+        if (widgetShown == next) return
+        widgetShown = next
+        MediaNowPlayingWidget.publish(this, now, cover)
+    }
+
+    /** Shows what is playing on the Now playing widget; the cover follows once it is loaded. */
+    private fun publishWidget() {
+        val current = player ?: return
+        val item = current.currentMediaItem
+        if (item == null || current.playbackState == Player.STATE_IDLE) {
+            widgetArtFor = null
+            widgetArt = null
+            show(NowPlaying.NOTHING, null)
+            return
+        }
+        val metadata = item.mediaMetadata
+        val now =
+            NowPlaying(
+                title =
+                    metadata.title
+                        ?.toString()
+                        .orEmpty()
+                        .ifBlank { t("sable_media") },
+                artist = metadata.artist?.toString().orEmpty(),
+                playing = current.isPlaying || (current.playWhenReady && current.playbackState == Player.STATE_BUFFERING),
+                mediaId = item.mediaId,
+            )
+        if (widgetArtFor != item.mediaId) {
+            widgetArtFor = item.mediaId
+            widgetArt = null
+            NowPlayingArt.source(item.mediaId)?.let { source ->
+                serviceScope.launch {
+                    val cover = MediaArtwork.load(this@PlaybackService, source, MediaNowPlayingWidget.ART_PX)
+                    mainHandler.post {
+                        if (cover != null && widgetArtFor == item.mediaId) {
+                            widgetArt = cover
+                            publishWidget()
+                        }
+                    }
+                }
+            }
+        }
+        show(now, widgetArt)
+    }
 
     /** Stops the player and clears what the launcher and lock screen show, so a finished or forgotten song does not linger. */
     private fun releaseIdle() {
@@ -236,6 +298,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        MediaNowPlayingWidget.publish(this, NowPlaying.NOTHING, null)
         cancelPendingQueueBuild()
         mainHandler.removeCallbacksAndMessages(null)
         serviceScope.cancel()

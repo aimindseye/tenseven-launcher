@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_widget_name">Nota fixada</string>
+    <string name="notes_widget_description">Uma nota na tela inicial. Marque a lista dela ali mesmo.</string>
+    <string name="notes_widget_choose">Escolha uma nota para fixar</string>
+    <string name="notes_widget_none">Ainda não há notas. Escreva uma em Notas primeiro.</string>
+    <string name="notes_widget_missing">Esta nota foi excluída. Toque para abrir Notas.</string>
+    <string name="notes_widget_more">Mais %1$d linhas</string>
+</resources>

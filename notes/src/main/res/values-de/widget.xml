@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_widget_name">Angeheftete Notiz</string>
+    <string name="notes_widget_description">Eine Notiz auf dem Startbildschirm. Checklisten direkt dort abhaken.</string>
+    <string name="notes_widget_choose">Notiz zum Anheften wählen</string>
+    <string name="notes_widget_none">Noch keine Notizen. Schreibe zuerst eine in Notizen.</string>
+    <string name="notes_widget_missing">Diese Notiz wurde gelöscht. Tippen, um Notizen zu öffnen.</string>
+    <string name="notes_widget_more">%1$d weitere Zeilen</string>
+</resources>

@@ -40,7 +40,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextOverflow
-import kotlinx.coroutines.delay
 import io.github.aimindseye.tenseven.design.SableActionButton
 import io.github.aimindseye.tenseven.design.SableListFocus
 import io.github.aimindseye.tenseven.design.SableListKeys
@@ -59,6 +58,7 @@ import io.github.aimindseye.tenseven.notes.core.NoteTime
 import io.github.aimindseye.tenseven.notes.core.NotesKeys
 import io.github.aimindseye.tenseven.notes.core.NotesText.t
 import io.github.aimindseye.tenseven.notes.core.Tasks
+import kotlinx.coroutines.delay
 
 private const val NOTICE_MS = 3_000L
 
@@ -82,7 +82,8 @@ fun NotesApp(
         is Screen.Editor -> {
             val note = state.notes.firstOrNull { it.id == screen.id }
             if (note == null) {
-                LaunchedEffect(screen.id) { actions.back() }
+                // A note opened from the widget may still be loading; leave only once the list is in.
+                if (state.loaded) LaunchedEffect(screen.id) { actions.back() }
             } else {
                 EditorScreen(note, actions)
             }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_widget_name">Nota fissata</string>
+    <string name="notes_widget_description">Una nota nella schermata Home. Spunta la sua lista lì stesso.</string>
+    <string name="notes_widget_choose">Scegli una nota da fissare</string>
+    <string name="notes_widget_none">Ancora nessuna nota. Scrivine prima una in Note.</string>
+    <string name="notes_widget_missing">Questa nota è stata eliminata. Tocca per aprire Note.</string>
+    <string name="notes_widget_more">Altre %1$d righe</string>
+</resources>
