@@ -65,6 +65,7 @@ import io.github.aimindseye.tenseven.design.sableFocusRing
 import io.github.aimindseye.tenseven.model.AppEntry
 import io.github.aimindseye.tenseven.model.CompanionPackages
 import io.github.aimindseye.tenseven.model.GreenPhoneAction
+import io.github.aimindseye.tenseven.model.HomeFolderGrouping
 import io.github.aimindseye.tenseven.model.HomeShortcutPlacement
 import io.github.aimindseye.tenseven.model.LauncherWorkspace
 import io.github.aimindseye.tenseven.model.TablerGlyphPaths
@@ -98,9 +99,14 @@ internal fun rememberLauncherWorkspace(
             ) { Bb7Folders.contents(context, it) }
         }
     val workspace = (saved ?: legacy).withWidgetPage()
-    LaunchedEffect(repository, saved, workspace, apps.isNotEmpty()) {
-        val ready = saved != null || apps.isNotEmpty() || workspace.pages.first().isNotEmpty()
-        if (ready && saved != workspace) repository.saveWorkspace(workspace)
+    val bootstrap by rememberUpdatedState(legacy)
+    LaunchedEffect(repository, saved, apps.isNotEmpty()) {
+        // Read the stored value now: a workspace captured by an earlier composition must never overwrite a newer
+        // change, such as a folder made a moment ago.
+        val stored = repository.loadWorkspace()
+        val wanted = (stored ?: bootstrap).withWidgetPage()
+        val ready = stored != null || apps.isNotEmpty() || wanted.pages.first().isNotEmpty()
+        if (ready && stored != wanted) repository.saveWorkspace(wanted)
     }
     return workspace
 }
@@ -162,7 +168,12 @@ internal fun LauncherHome(
         source: String,
         target: String,
     ) {
-        actions.change(workspace.group(page, source, target, "folder:" + UUID.randomUUID()))
+        val id = "folder:" + UUID.randomUUID()
+        val grouped = workspace.group(page, source, target, id)
+        if (grouped == workspace) return
+        actions.change(grouped)
+        // Open the folder straight away: it shows both apps and lets the person name it.
+        folder = HomeFolderGrouping.opened(grouped, target, id)
     }
 
     BackHandler(enabled = editing && !contentPicker && folder == null) {
@@ -245,7 +256,11 @@ internal fun LauncherHome(
                     focusedKey = focusedKey,
                     rememberFocus = rememberFocus,
                     onActivate = { key ->
-                        if (key in workspace.folders) folder = key else appMap[key]?.let(actions.launch)
+                        when {
+                            key in workspace.folders -> folder = key
+                            editing -> shortcutMenu = key
+                            else -> appMap[key]?.let(actions.launch)
+                        }
                     },
                     onMenu = { shortcutMenu = it },
                     onDrop = ::group,
@@ -253,6 +268,13 @@ internal fun LauncherHome(
             }
         }
         if (editing) {
+            Text(
+                HomeFolderGrouping.EDIT_HINT,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+            )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 TextButton(onClick = { contentPicker = true }, modifier = Modifier.sableFocusRing()) { Text("Add") }
                 TextButton(onClick = actions.wallpaper, modifier = Modifier.sableFocusRing()) { Text("Wallpaper") }
@@ -323,7 +345,7 @@ internal fun LauncherHome(
     shortcutMenu?.let { key ->
         HomeChoices(workspace.folders[key]?.name ?: appMap[key]?.label.orEmpty(), onDismiss = { shortcutMenu = null }) {
             if (key !in workspace.folders) {
-                HomeChoice("Create folder or add to folder…") {
+                HomeChoice(HomeFolderGrouping.CREATE_ACTION) {
                     shortcutMenu = null
                     groupSource = key
                 }
@@ -340,7 +362,7 @@ internal fun LauncherHome(
         }
     }
     groupSource?.let { source ->
-        HomeChoices("Group with…", onDismiss = { groupSource = null }) {
+        HomeChoices(HomeFolderGrouping.PICK_TITLE, onDismiss = { groupSource = null }) {
             slots.filter { it != source }.forEach { target ->
                 val name = workspace.folders[target]?.name ?: appMap[target]?.label
                 if (name != null) {
@@ -438,10 +460,11 @@ private fun HomeShortcuts(
                                                 if (!moved) showMenu(key)
                                             },
                                             onDragCancel = { hoverTarget = null },
-                                        ) { _, change ->
+                                        ) { change, _ ->
+                                            change.consume()
                                             moved = true
-                                            position += change
-                                            hoverTarget = bounds.entries.firstOrNull { it.key != key && it.value.contains(position) }?.key
+                                            position = origin + change.position
+                                            hoverTarget = HomeFolderGrouping.target(bounds, key, position)
                                         }
                                     }
                                 },

@@ -20,6 +20,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.swipeUp
 import io.github.aimindseye.tenseven.model.AppEntry
+import io.github.aimindseye.tenseven.model.HomeFolderGrouping
 import io.github.aimindseye.tenseven.model.LauncherWorkspace
 import io.github.aimindseye.tenseven.model.stableKey
 import org.junit.Assert.assertEquals
@@ -213,6 +214,41 @@ class LauncherHomeUiTest {
             val id = workspace.pages.single().single()
             assertEquals(listOf(calendar.stableKey(), notes.stableKey()), workspace.folders.getValue(id).members)
         }
+        compose.onNodeWithText("Add apps").assertExists()
+    }
+
+    @Test
+    fun inEditModeATapOffersCreateFolderAndOpensTheNewFolder() {
+        var workspace by mutableStateOf(LauncherWorkspace(listOf(listOf(calendar.stableKey(), notes.stableKey()))))
+        compose.setContent {
+            MaterialTheme {
+                LauncherHome(
+                    workspace,
+                    0,
+                    apps,
+                    null,
+                    {},
+                    4,
+                    30,
+                    false,
+                    0,
+                    1,
+                    true,
+                    LauncherHomeWidgets(null, emptyList(), emptyList()),
+                    actions(change = { workspace = it }),
+                )
+            }
+        }
+        compose.onNodeWithText(HomeFolderGrouping.EDIT_HINT).assertExists()
+        compose.onNodeWithContentDescription("Notes").performClick()
+        compose.onNodeWithText(HomeFolderGrouping.CREATE_ACTION).performClick()
+        compose.onNodeWithText(HomeFolderGrouping.PICK_TITLE).assertExists()
+        compose.onNodeWithText("Calendar").performClick()
+        compose.runOnIdle {
+            val id = workspace.pages.first().single()
+            assertEquals(listOf(calendar.stableKey(), notes.stableKey()), workspace.folders.getValue(id).members)
+        }
+        compose.onNodeWithText("Add apps").assertExists()
     }
 
     private fun actions(
