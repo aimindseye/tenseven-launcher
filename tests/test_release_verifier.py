@@ -59,9 +59,11 @@ class VerifyApkReleaseTest(unittest.TestCase):
         self.full = self.root / "full.apk"
         self.full.write_bytes(b"fake full")
 
-    def gate(self, expected_success=True, ci_unsigned=False, **overrides):
+    def gate(self, expected_success=True, ci_unsigned=False, companion=None, **overrides):
         env = dict(os.environ, ANDROID_HOME=str(self.root), **overrides)
         args = ["bash", str(SCRIPT)]
+        if companion:
+            args += ["--companion", companion]
         if ci_unsigned:
             args.append("--ci-unsigned")
             self.full = self.root / "full-unsigned.apk"
@@ -115,6 +117,18 @@ class VerifyApkReleaseTest(unittest.TestCase):
 
     def test_tampered_apk(self):
         self.gate(False, TEST_CORRUPT="1")
+
+    def test_companion_signed_with_the_registered_key(self):
+        notes = "io.github.aimindseye.tenseven.notes"
+        out = self.gate(companion=notes, TEST_PACKAGE=notes, TEST_MISSING_ACCESS="1")
+        self.assertIn(f"PASS {notes} APK signed", out)
+
+    def test_companion_with_another_package_is_rejected(self):
+        self.gate(False, companion="io.github.aimindseye.tenseven.notes")
+
+    def test_companion_with_another_key_is_rejected(self):
+        notes = "io.github.aimindseye.tenseven.notes"
+        self.gate(False, companion=notes, TEST_PACKAGE=notes, TEST_CERT="b" * 64)
 
     def test_package_mismatch(self):
         self.gate(False, TEST_PACKAGE="org.invalid")

@@ -2,17 +2,20 @@
 # Verify the single compiled Full APK identity. No keystore, passwords or secrets are needed.
 # Default: require signed APKs using the cert registered in Android Developer Console.
 # --ci-unsigned: verify build outputs/manifests, explicitly without claiming release signatures.
+# --companion PACKAGE: verify a companion APK (Phone, Calendar, Notes, ...) signed with the same registered key.
 set -euo pipefail
 
 EXPECTED_PACKAGE=io.github.aimindseye.tenseven
+companion=false
 EXPECTED_CERT=9b2047390e5aa77537b8e8875cdfd3c2c72d0a0715e172a7f77457fc4300f292
 EXPECTED_MIN_SDK=34
 BUILD_TOOLS_VERSION=36.0.0
 
 mode=signed
 if [[ "${1:-}" == "--ci-unsigned" ]]; then mode=ci-unsigned; shift; fi
+if [[ "${1:-}" == "--companion" && -n "${2:-}" ]]; then companion=true; EXPECTED_PACKAGE="$2"; shift 2; fi
 if [[ $# -ne 1 || ! -f "$1" ]]; then
-  echo "Usage: $0 [--ci-unsigned] FULL_APK" >&2
+  echo "Usage: $0 [--ci-unsigned] [--companion PACKAGE] APK" >&2
   exit 2
 fi
 full="$1"
@@ -64,8 +67,10 @@ check_apk() {
     echo "ERROR: wrong release versionName" >&2; exit 1
   fi
 
-  grep -Fq LockScreenAccessibilityService <<< "$xml" || { echo "ERROR: Full missing Accessibility service" >&2; exit 1; }
-  grep -Fq ConversationListenerService <<< "$xml" || { echo "ERROR: Full missing notification listener service" >&2; exit 1; }
+  if [[ "$companion" == false ]]; then
+    grep -Fq LockScreenAccessibilityService <<< "$xml" || { echo "ERROR: Full missing Accessibility service" >&2; exit 1; }
+    grep -Fq ConversationListenerService <<< "$xml" || { echo "ERROR: Full missing notification listener service" >&2; exit 1; }
+  fi
 
   if [[ "$mode" == "signed" ]]; then
     [[ "$apk" != *-unsigned.apk ]] || { echo "ERROR: $kind unsigned artifact rejected in release mode" >&2; exit 1; }
@@ -95,8 +100,10 @@ check_apk() {
 
 full_badging="$("$AAPT2" dump badging "$full")"
 full_xml="$("$AAPT2" dump xmltree "$full" --file AndroidManifest.xml)"
-check_apk full "$full" "$full_badging" "$full_xml"
+kind=full
+[[ "$companion" == false ]] || kind="$EXPECTED_PACKAGE"
+check_apk "$kind" "$full" "$full_badging" "$full_xml"
 if [[ "$mode" == "signed" ]]; then
-  echo "PASS Full APK signed with registered SHA-256 certificate $EXPECTED_CERT"
+  echo "PASS $kind APK signed with registered SHA-256 certificate $EXPECTED_CERT"
   if command -v shasum >/dev/null 2>&1; then shasum -a 256 "$full"; else sha256sum "$full"; fi
 fi

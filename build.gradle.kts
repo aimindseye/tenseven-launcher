@@ -33,6 +33,11 @@ val companionStorePassword = companionSigning("storePassword", "TENSEVEN_KEYSTOR
 val companionKeyAlias = companionSigning("keyAlias", "TENSEVEN_KEY_ALIAS")
 val companionKeyPassword = companionSigning("keyPassword", "TENSEVEN_KEY_PASSWORD")
 
+// A release gives its version on the command line (tools/build-release.sh passes -Ptenseven.versionName and
+// -Ptenseven.versionCode) and every app is stamped with it. Without them each app keeps its own build file's version.
+val releaseVersionName = providers.gradleProperty("tenseven.versionName").orNull
+val releaseVersionCode = providers.gradleProperty("tenseven.versionCode").orNull?.toInt()
+
 // Read here: the version catalog accessor is not available inside the subprojects block.
 val ktlintEngineVersion = libs.versions.ktlint.engine.get()
 
@@ -60,6 +65,17 @@ subprojects {
                             keyPassword = companionKeyPassword
                         }
                     buildTypes.getByName("release").signingConfig = key
+                }
+            }
+        }
+    }
+
+    plugins.withId("com.android.application") {
+        extensions.configure<com.android.build.api.variant.ApplicationAndroidComponentsExtension> {
+            onVariants { variant ->
+                variant.outputs.forEach { output ->
+                    releaseVersionName?.let { output.versionName.set(it) }
+                    releaseVersionCode?.let { output.versionCode.set(it) }
                 }
             }
         }
