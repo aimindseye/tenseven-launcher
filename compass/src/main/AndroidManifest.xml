@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- No permissions: the heading comes from the phone's own motion sensors, and nothing goes online. -->
+    <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
+    <!-- Theme and text size from Launcher Settings (launcher signed with the same key). -->
+    <uses-permission android:name="${launcherPackage}.permission.READ_APPEARANCE" />
+    <queries>
+        <provider android:authorities="${launcherPackage}.appearance" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
+        android:icon="@mipmap/ic_compass"
+        android:roundIcon="@mipmap/ic_compass"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
