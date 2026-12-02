@@ -82,5 +82,5 @@ internal const val ASSIGN_ROWS = 6
 /** How far a swipe down on the BlackBerry 10 home must travel to open Command. */
 internal const val HOME_SWIPE_DP = 120
 
-/** How solid the BlackBerry 10 home is over the wallpaper: enough dim to keep text readable. */
-internal const val HOME_BACKDROP_ALPHA = 0.6f
+/** How solid the BlackBerry 10 home is over the wallpaper: none, so the chosen wallpaper shows cleanly. */
+internal const val HOME_BACKDROP_ALPHA = 0f

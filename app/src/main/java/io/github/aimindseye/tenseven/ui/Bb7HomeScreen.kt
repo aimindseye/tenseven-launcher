@@ -1053,7 +1053,7 @@ private class Bb7HomeCanvas(
                 enabledDials = feeds.display.enabledDials,
                 statusMode = feeds.display.statusMode,
                 compact = state.open || model.searching,
-                scrim = Color.Black.copy(alpha = Bb7Scrim.bannerAlpha(input.visual.scrimLevel)),
+                scrim = if (feeds.display.wallpaperEnabled) Color.Transparent else Color.Black.copy(alpha = Bb7Scrim.bannerAlpha(input.visual.scrimLevel)),
             ),
             Bb7BannerNotifications(
                 counts = feeds.live.live.hubApps,
@@ -1109,7 +1109,7 @@ private class Bb7HomeCanvas(
                     style =
                         Bb7TrayStyle(
                             open || model.searching,
-                            Color.Black.copy(alpha = Bb7Scrim.trayAlpha(input.visual.scrimLevel)),
+                            if (feeds.display.wallpaperEnabled) Color.Transparent else Color.Black.copy(alpha = Bb7Scrim.trayAlpha(input.visual.scrimLevel)),
                             if (open || model.searching) Modifier.weight(1f) else Modifier,
                         ),
                 ),
