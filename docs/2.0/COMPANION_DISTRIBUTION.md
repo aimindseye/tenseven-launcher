@@ -1,6 +1,6 @@
 # TenSeven 2.0 companion distribution, installer and migration contract
 
-**Specification only — no wizard or separate APKs are implemented by this PR.** Governing decision: [ADR-0001](../decisions/ADR-0001-MODULAR-COMPANION-APKS.md). Release entry point: a single Full TenSeven Launcher APK; companions remain optional.
+**Status (2026-12-02):** the separate APKs exist and their package IDs are registered. Setup and Optional apps show each companion's state (missing, current, older than the launcher, signed with another key) and install APK files the person picks: each must be a TenSeven package for this launcher, signed with the launcher's own certificate and not a downgrade, and Android's PackageInstaller confirms every install. Not yet built: the Complete ZIP, release manifest and presets below. Governing decision: [ADR-0001](../decisions/ADR-0001-MODULAR-COMPANION-APKS.md). Release entry point: a single Full TenSeven Launcher APK; companions remain optional.
 
 Games use a separate repository and installer under [ADR-0002](../decisions/ADR-0002-GAMES-OUTSIDE-LAUNCHER.md). They are not Launcher companions or part of the Launcher Complete ZIP.
 
@@ -53,7 +53,7 @@ Also publish the standalone Launcher APK and each companion APK for independent 
 
 ## App identity and signing
 
-- Existing Launcher application ID remains `io.github.aimindseye.tenseven`. Each companion requires its own unique ID and relevant Android developer verification/registration before public distribution. This owner has confirmed **Personal (Full distribution)**; no second developer account is planned.
+- Existing Launcher application ID remains `io.github.aimindseye.tenseven`. Each companion has its own unique ID; all are registered in Android Developer Console. This owner has confirmed **Personal (Full distribution)**; no second developer account is planned.
 - The owner chose one release signer for the launcher and every companion, because the launcher shares call state and appearance only with apps signed by the same key. Key reuse widens the impact of a compromised keystore, so the keystore stays owner-controlled. Package IDs are listed in [BUILD.md](../BUILD.md#companion-apps).
 - Preserve each package's signer and `applicationId` across future upgrades. The wizard verifies signer certificate, version and app ID before installation. A package name alone is insufficient.
 - The repository must contain **no keystore, private key, passwords, tokens, device IDs or personal exported data**. CI produces unsigned or safely test-signed artifacts; production signing is handled by an owner-controlled release environment.

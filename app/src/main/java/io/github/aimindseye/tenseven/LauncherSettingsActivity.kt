@@ -45,6 +45,7 @@ import io.github.aimindseye.tenseven.model.Settings2Flow
 import io.github.aimindseye.tenseven.model.SettingsSetupFlow
 import io.github.aimindseye.tenseven.model.StartText
 import io.github.aimindseye.tenseven.onboarding.SetupState
+import io.github.aimindseye.tenseven.platform.CompanionInstaller
 import io.github.aimindseye.tenseven.platform.CompanionInventory
 import io.github.aimindseye.tenseven.platform.StartStateRepository
 import kotlinx.coroutines.launch
@@ -369,6 +370,7 @@ private fun OptionalAppsPage(context: android.content.Context) {
     )
     val states = rememberCompanionStates(context)
     OptionalApps.summary(states.values.toList())?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
+    CompanionInstallCard(context)
     states.forEach { (app, state) ->
         Section(app.title)
         Text(OptionalApps.describe(app, state), style = MaterialTheme.typography.bodySmall)
@@ -390,6 +392,43 @@ private fun OptionalAppsPage(context: android.content.Context) {
             }
         }
     }
+}
+
+/**
+ * Install or update: pick the companion APKs (from the release folder or the Complete download). Each is checked
+ * for this launcher's signing key and handed to Android, which asks before installing.
+ */
+@Composable
+private fun CompanionInstallCard(context: android.content.Context) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var results by remember { mutableStateOf(emptyList<String>()) }
+    val pick =
+        androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments(),
+        ) { files ->
+            if (files.isNotEmpty()) {
+                results = listOf("Checking ${files.size} file(s)…")
+                scope.launch {
+                    results =
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            CompanionInstaller.install(context, files)
+                        }
+                }
+            }
+        }
+    Card(
+        "Install or update TenSeven apps",
+        "Choose the TenSeven APK files from the release download. Only apps signed with this launcher's key are installed.",
+        false,
+    ) {
+        if (CompanionInstaller.canInstall(context)) {
+            pick.launch(arrayOf("application/vnd.android.package-archive"))
+        } else {
+            results = listOf("Allow TenSeven to install apps, then come back and choose Install again.")
+            runCatching { context.startActivity(CompanionInstaller.allowInstallsIntent(context)) }
+        }
+    }
+    results.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
 }
 
 /** The companions' states, read again whenever the page returns to the screen (after an install, say). */
