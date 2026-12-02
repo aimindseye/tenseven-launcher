@@ -99,8 +99,9 @@ answers and the red End call declines; during a call, green Phone returns to the
 End call ends it. With no call, End call is dimmed and keyboard focus skips it. TenSeven Phone
 shares the call only with apps signed with the same key (the matching TenSeven Launcher build).
 
-TenSeven Calendar adds a **Calendar month** widget: this month with the Calendar app's busy rings
-(time booked between 08:00 and 20:00). Tap a day to open its agenda, or the month name to open
+TenSeven Calendar adds a **Calendar month** widget: this month with the same busy rings as the
+Calendar app's month view: one arc per event around the 24-hour day, in its calendar's colour, with today
+filled in. Tap a day to open its agenda, or the month name to open
 Calendar. Add it from Home: touch and hold, **Add**, **Widgets**; TenSeven widgets are listed first. If it is missing, open Calendar once after installing it. It follows the calendars and
 week start chosen in Calendar, and Android refreshes it every half hour.
 

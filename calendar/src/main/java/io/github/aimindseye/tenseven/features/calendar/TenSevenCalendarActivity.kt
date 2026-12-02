@@ -86,10 +86,6 @@ private const val CALENDAR_HOME_SP_12_F = 12f
 private const val CALENDAR_HOME_SP_15_F = 15f
 private const val CALENDAR_HOME_SP_18_F = 18f
 private const val CALENDAR_HOME_VALUE_6 = 6
-private const val CALENDAR_LOAD_COL_3 = 3
-private const val CALENDAR_LOAD_COL_4 = 4
-private const val CALENDAR_LOAD_COL_5 = 5
-private const val CALENDAR_LOAD_MAX_3000 = 3000
 internal const val CALENDAR_MONTH_DATE_6 = 6
 internal const val CALENDAR_MONTH_DATE_7 = 7
 internal const val CALENDAR_MONTH_VALUE_27 = 27
@@ -157,7 +153,10 @@ class TenSevenCalendarActivity : Activity() {
     private var shownStyle = io.github.aimindseye.tenseven.design.CompanionStyle.DEFAULT
 
     override fun attachBaseContext(newBase: android.content.Context) {
-        super.attachBaseContext(io.github.aimindseye.tenseven.design.CompanionAppearance.wrap(newBase))
+        super.attachBaseContext(
+            io.github.aimindseye.tenseven.design.CompanionAppearance
+                .wrap(newBase),
+        )
         shownStyle = io.github.aimindseye.tenseven.design.CompanionAppearance.current
     }
 
@@ -225,7 +224,9 @@ class TenSevenCalendarActivity : Activity() {
     override fun onResume() {
         super.onResume()
         // A theme or text size changed in Launcher Settings while this screen was away.
-        if (io.github.aimindseye.tenseven.design.CompanionAppearance.load(this) != shownStyle) {
+        if (io.github.aimindseye.tenseven.design.CompanionAppearance
+                .load(this) != shownStyle
+        ) {
             recreate()
             return
         }
@@ -258,11 +259,7 @@ class TenSevenCalendarActivity : Activity() {
             },
         )
 
-    internal fun selectedIds(): Set<Long> {
-        val prefs = getSharedPreferences("tenseven_calendars", MODE_PRIVATE)
-        val saved = prefs.getStringSet("selected_ids", null)
-        return if (saved == null) calendars.map { it.id }.toSet() else saved.mapNotNull { it.toLongOrNull() }.toSet()
-    }
+    internal fun selectedIds(): Set<Long> = CalendarMonthRings.selectedIds(this, calendars)
 
     internal fun storeIds(ids: Set<Long>) {
         getSharedPreferences(
@@ -297,82 +294,12 @@ class TenSevenCalendarActivity : Activity() {
         }.start()
     }
 
-    private fun queryCalendarSources(): List<D5R2Calendar> {
-        val found = mutableListOf<D5R2Calendar>()
-        try {
-            val cols =
-                arrayOf(
-                    CalendarContract.Calendars._ID,
-                    CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
-                    CalendarContract.Calendars.CALENDAR_COLOR,
-                    CalendarContract.Calendars.ACCOUNT_NAME,
-                )
-            contentResolver
-                .query(
-                    CalendarContract.Calendars.CONTENT_URI,
-                    cols,
-                    null,
-                    null,
-                    "${CalendarContract.Calendars.CALENDAR_DISPLAY_NAME} COLLATE LOCALIZED ASC",
-                )?.use { cursor ->
-                    while (cursor.moveToNext()) {
-                        found.add(
-                            D5R2Calendar(
-                                cursor.getLong(0),
-                                cursor.getString(1) ?: "Calendar",
-                                cursor.getInt(2),
-                                cursor.getString(CALENDAR_LOAD_COL_3).orEmpty(),
-                            ),
-                        )
-                    }
-                }
-        } catch (_: Exception) {
-            // Permission or provider change.
-        }
-        return found
-    }
+    private fun queryCalendarSources(): List<D5R2Calendar> = CalendarProviderQueries.calendars(contentResolver)
 
     private fun queryCalendarEvents(targetMonth: YearMonth): List<D5R2Event> {
         val from = targetMonth.atDay(1).minusWeeks(1)
         val to = targetMonth.atEndOfMonth().plusWeeks(2)
-        val loaded = mutableListOf<D5R2Event>()
-        try {
-            val columns =
-                arrayOf(
-                    CalendarContract.Instances.EVENT_ID,
-                    CalendarContract.Instances.CALENDAR_ID,
-                    CalendarContract.Instances.TITLE,
-                    CalendarContract.Instances.BEGIN,
-                    CalendarContract.Instances.END,
-                    CalendarContract.Instances.ALL_DAY,
-                )
-            CalendarContract.Instances
-                .query(
-                    contentResolver,
-                    columns,
-                    dateMs(from),
-                    dateMs(
-                        to
-                            .plusDays(1),
-                    ),
-                )?.use { cursor ->
-                    while (cursor.moveToNext() && loaded.size < CALENDAR_LOAD_MAX_3000) {
-                        loaded.add(
-                            D5R2Event(
-                                cursor.getLong(0),
-                                cursor.getLong(1),
-                                cursor.getString(2) ?: "(untitled)",
-                                cursor.getLong(CALENDAR_LOAD_COL_3),
-                                cursor.getLong(CALENDAR_LOAD_COL_4),
-                                cursor.getInt(CALENDAR_LOAD_COL_5) != 0,
-                            ),
-                        )
-                    }
-                }
-        } catch (_: Exception) {
-            // Do not invent events when the provider fails.
-        }
-        return loaded
+        return CalendarProviderQueries.events(contentResolver, dateMs(from), dateMs(to.plusDays(1)))
     }
 
     internal fun visibleEvents() = events.filter { it.calendarId in selectedIds() }
@@ -708,11 +635,6 @@ private const val CALENDAR_DRAWING_MONTH_RING_HEIGHT = 0.38f
 private const val CALENDAR_DRAWING_MONTH_RING_STROKE_DP = 1.1f
 private const val CALENDAR_DRAWING_SELECTED_DAY_RADIUS = 0.8f
 private const val CALENDAR_DRAWING_DAY_NUMBER_BASELINE_DP = 5f
-private const val CALENDAR_DRAWING_ARC_EVENT_LIMIT = 24
-private const val CALENDAR_DRAWING_ARC_FULL_DEGREES = 360f
-private const val CALENDAR_DRAWING_ARC_START_DEGREES = -90f
-private const val CALENDAR_DRAWING_ARC_MIN_DEGREES = 3f
-private const val CALENDAR_DRAWING_ARC_LAYER_COUNT = 3
 private const val CALENDAR_DRAWING_ARC_STROKE_DP = 2.7f
 private const val CALENDAR_DRAWING_MONTH_SWIPE_DP = 65f
 private const val CALENDAR_DRAWING_TIMELINE_HOURS = 24
@@ -857,35 +779,12 @@ internal class BusyMonthView private constructor(
         y: Float,
         radius: Float,
     ) {
-        val dayStart = day.atStartOfDay(zone).toInstant().toEpochMilli()
-        val dayEnd =
-            day
-                .plusDays(1)
-                .atStartOfDay(zone)
-                .toInstant()
-                .toEpochMilli()
-        val period = (dayEnd - dayStart).coerceAtLeast(1L).toFloat()
-        val matched = events.filter { it.start < dayEnd && it.end > dayStart }
-        matched.take(CALENDAR_DRAWING_ARC_EVENT_LIMIT).forEachIndexed { order, event ->
-            val first = ((maxOf(event.start, dayStart) - dayStart) / period).coerceIn(0f, 1f)
-            val last = ((minOf(event.end, dayEnd) - dayStart) / period).coerceIn(0f, 1f)
-            val sweep =
-                maxOf(
-                    CALENDAR_DRAWING_ARC_MIN_DEGREES,
-                    (last - first) * CALENDAR_DRAWING_ARC_FULL_DEGREES,
-                )
-            val radiusLayer =
-                radius - (order % CALENDAR_DRAWING_ARC_LAYER_COUNT) * CALENDAR_DRAWING_ARC_STROKE_DP * density
-            paint.color = colors[event.calendarId] ?: selectedColor
+        CalendarMonthRings.arcs(day, events, zone).forEach { arc ->
+            val radiusLayer = radius - arc.layer * CALENDAR_DRAWING_ARC_STROKE_DP * density
+            paint.color = colors[arc.calendarId] ?: selectedColor
             paint.strokeWidth = CALENDAR_DRAWING_ARC_STROKE_DP * density
             arcBounds.set(x - radiusLayer, y - radiusLayer, x + radiusLayer, y + radiusLayer)
-            canvas.drawArc(
-                arcBounds,
-                CALENDAR_DRAWING_ARC_START_DEGREES + first * CALENDAR_DRAWING_ARC_FULL_DEGREES,
-                sweep,
-                false,
-                paint,
-            )
+            canvas.drawArc(arcBounds, arc.startDegrees, arc.sweep, false, paint)
         }
     }
 
