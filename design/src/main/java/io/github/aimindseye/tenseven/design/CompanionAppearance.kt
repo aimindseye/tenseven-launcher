@@ -93,7 +93,7 @@ object CompanionAppearance {
     ): Configuration =
         Configuration(base).apply {
             fontScale = base.fontScale * style.textScale
-            val systemNight = base.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+            val systemNight = (base.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
             val nightBits = if (night(style, systemNight)) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
             uiMode = (base.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or nightBits
         }

@@ -3,6 +3,7 @@ package io.github.aimindseye.tenseven.media
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.Address
 import android.location.Geocoder
 import android.location.LocationManager
 import android.telephony.TelephonyManager
@@ -17,6 +18,9 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 /** What an FM station is, from the public radio directory: its name, genre and an internet stream of the same broadcast. */
 internal data class FmDirectoryEntry(
@@ -181,7 +185,7 @@ internal object FmRegion {
     }
 
     /** The state or region the phone is in ("New Jersey"), or empty when location is off or no geocoder answers. */
-    @Suppress("DEPRECATION", "MissingPermission")
+    @Suppress("MissingPermission")
     fun state(context: Context): String {
         if (context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) return ""
         return runCatching {
@@ -189,16 +193,41 @@ internal object FmRegion {
             val here =
                 manager.getProviders(true).mapNotNull { manager.getLastKnownLocation(it) }.maxByOrNull { it.time }
                     ?: return ""
-            Geocoder(context, Locale.getDefault())
-                .getFromLocation(here.latitude, here.longitude, 1)
-                ?.firstOrNull()
-                ?.adminArea
-                .orEmpty()
+            address(context, here.latitude, here.longitude)?.adminArea.orEmpty()
         }.getOrDefault("")
     }
 
+    /** The address the geocoder gives for a place, waiting at most [GEOCODER_WAIT_SECONDS]; null when it gives none. */
+    private fun address(
+        context: Context,
+        latitude: Double,
+        longitude: Double,
+    ): Address? {
+        val found = AtomicReference<Address?>()
+        val done = CountDownLatch(1)
+        Geocoder(context, Locale.getDefault()).getFromLocation(
+            latitude,
+            longitude,
+            1,
+            object : Geocoder.GeocodeListener {
+                override fun onGeocode(addresses: MutableList<Address>) {
+                    found.set(addresses.firstOrNull())
+                    done.countDown()
+                }
+
+                override fun onError(errorMessage: String?) {
+                    done.countDown()
+                }
+            },
+        )
+        done.await(GEOCODER_WAIT_SECONDS, TimeUnit.SECONDS)
+        return found.get()
+    }
+
+    private const val GEOCODER_WAIT_SECONDS = 5L
+
     /** The town the phone is in when location is allowed and a geocoder exists, else the country's name. */
-    @Suppress("DEPRECATION", "MissingPermission")
+    @Suppress("MissingPermission")
     fun place(context: Context): String {
         val country = country(context)
         val fallback = if (country.isEmpty()) "" else Locale.Builder().setRegion(country).build().displayCountry
@@ -208,11 +237,7 @@ internal object FmRegion {
             val here =
                 manager.getProviders(true).mapNotNull { manager.getLastKnownLocation(it) }.maxByOrNull { it.time }
                     ?: return fallback
-            Geocoder(context, Locale.getDefault())
-                .getFromLocation(here.latitude, here.longitude, 1)
-                ?.firstOrNull()
-                ?.let { it.locality ?: it.subAdminArea }
-                ?: fallback
+            address(context, here.latitude, here.longitude)?.let { it.locality ?: it.subAdminArea } ?: fallback
         }.getOrDefault(fallback)
     }
 }
