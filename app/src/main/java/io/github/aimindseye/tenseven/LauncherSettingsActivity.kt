@@ -382,7 +382,7 @@ private fun OptionalAppsPage(context: android.content.Context) {
     if (agendaApp != null) {
         Card("Open TenSeven Calendar", "Installed", false) { runCatching { context.startActivity(agendaApp) } }
         Text(
-            "Add the month widget: touch and hold Home, choose Add, then Android widget, then TenSeven month.",
+            "Add the month widget: touch and hold Home, choose Add, then Android widget, then Calendar month (listed first).",
             style = MaterialTheme.typography.bodySmall,
         )
     } else {

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="calendar_widget_name">TenSeven month</string>
+    <string name="calendar_widget_name">Calendar month</string>
     <string name="calendar_widget_description">This month with busy rings. Tap a day for its agenda.</string>
     <string name="calendar_widget_permission">Open Calendar to allow calendar access.</string>
 </resources>
