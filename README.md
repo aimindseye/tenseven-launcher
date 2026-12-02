@@ -84,11 +84,12 @@ registered keystore credentials are configured; do not sign the resulting APK a 
 
 ```bash
 ./gradlew :app:assembleDebug
-bash tools/build-release.sh
+bash tools/build-release.sh "$HOME/tenseven-release-2.jks" tenseven 1.0.1
 ```
 
-The verified release package is `~/Downloads/tenseven-release/1.0.0/TenSeven-Launcher-1.0.0.apk`,
-with a SHA-256 checksum and source commit. The old consolidated-test helper delegates to this
+The release script asks for the keystore password and writes the launcher and the six companion APKs to
+`~/Downloads/tenseven-release/<version>/` (for example `TenSeven-Launcher-1.0.1.apk`), with SHA-256 checksums
+and the source commit. The old consolidated-test helper delegates to this
 release helper. Lite builds are retired. Full setup, Google Play AAB and GitHub publishing:
 [BUILD.md](docs/BUILD.md).
 

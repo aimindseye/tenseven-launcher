@@ -185,14 +185,22 @@ git switch main
 git pull --ff-only origin main
 export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
 export ANDROID_HOME="$HOME/Library/Android/sdk"
-bash tools/build-release.sh
+bash tools/build-release.sh "$HOME/tenseven-release-2.jks" tenseven 1.0.1
 ```
 
-The helper requires clean tracked sources and the existing signing configuration. It runs
-unit tests, release lint and the registered-key check, builds the signed APK, verifies its
-compiled package/minSdk/version/signature, then copies the APK, checksum, release notes and
-`SOURCE_COMMIT.txt` into `~/Downloads/tenseven-release/1.0.0/`. No manual signing command is needed.
-`TENSEVEN_RELEASE_DIR` can override the output folder. Do not publish CI unsigned APKs.
+Arguments: the keystore, the key alias and the version (`MAJOR.MINOR.PATCH`). An optional fourth argument
+sets the version code; by default it is `MAJOR*10000 + MINOR*100 + PATCH` (1.0.1 is 10001), which is always
+above 1.0.0's code 18. With a `keystore.properties` file or the `TENSEVEN_*` variables, give only the version:
+`bash tools/build-release.sh 1.0.1`. The script asks for the keystore password unless
+`TENSEVEN_KEYSTORE_PASSWORD` is set; the key password defaults to the same.
+
+The version is passed to Gradle (`-Ptenseven.versionName`, `-Ptenseven.versionCode`) and stamped on the
+launcher and every companion; nothing in the repository changes. The helper requires clean tracked
+sources. It checks the registered key, runs the unit tests and release lint, builds the seven signed
+APKs, verifies each one's package, minSdk, version and registered signing certificate, then copies
+them with `SHA256SUMS`, `SOURCE_COMMIT.txt` and `docs/releases/<version>.md` (when present) into
+`~/Downloads/tenseven-release/<version>/`. `TENSEVEN_RELEASE_DIR` can override the output folder.
+Do not publish CI unsigned APKs.
 
 Install and test the exact versioned asset:
 
