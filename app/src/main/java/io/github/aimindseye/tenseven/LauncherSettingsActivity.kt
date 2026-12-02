@@ -38,11 +38,14 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import io.github.aimindseye.tenseven.design.DesignText
 import io.github.aimindseye.tenseven.design.sableFocusRing
+import io.github.aimindseye.tenseven.model.CompanionState
+import io.github.aimindseye.tenseven.model.OptionalApp
 import io.github.aimindseye.tenseven.model.OptionalApps
 import io.github.aimindseye.tenseven.model.Settings2Flow
 import io.github.aimindseye.tenseven.model.SettingsSetupFlow
 import io.github.aimindseye.tenseven.model.StartText
 import io.github.aimindseye.tenseven.onboarding.SetupState
+import io.github.aimindseye.tenseven.platform.CompanionInventory
 import io.github.aimindseye.tenseven.platform.StartStateRepository
 import kotlinx.coroutines.launch
 
@@ -353,7 +356,10 @@ private val launcherPageBody: @Composable (
     }
 }
 
-/** APP-02: TenSeven Phone and Calendar install separately; this page says which are present and what each adds. */
+/**
+ * APP-02: the TenSeven apps install separately. This page (also Setup's last step) says which are installed, which
+ * are left over from an earlier release or signed with another key, and opens each one.
+ */
 @Composable
 private fun OptionalAppsPage(context: android.content.Context) {
     Text(
@@ -361,45 +367,45 @@ private fun OptionalAppsPage(context: android.content.Context) {
             "download or on their own, and follow the theme and text size you choose here.",
         style = MaterialTheme.typography.bodyMedium,
     )
-    // Named for the role, not "phone": these are launch intents for installed apps, not phone numbers.
-    val callsApp =
-        io.github.aimindseye.tenseven.platform.CompanionLaunches
-            .intent(context, "tenseven_phone")
-    val agendaApp =
-        io.github.aimindseye.tenseven.platform.CompanionLaunches
-            .intent(context, "tenseven_calendar")
-    Section("TenSeven Phone")
-    if (callsApp != null) {
-        Card("Open TenSeven Phone", "Installed", false) { runCatching { context.startActivity(callsApp) } }
-        Card(
-            "Make it the default Phone app",
-            "Then green Phone answers or returns to a call, and End call declines or ends it, right from Home.",
-            false,
-        ) { runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) } }
-    } else {
-        Text("Not installed. Green Phone opens your default phone app.", style = MaterialTheme.typography.bodySmall)
-    }
-    Section("TenSeven Calendar")
-    if (agendaApp != null) {
-        Card("Open TenSeven Calendar", "Installed", false) { runCatching { context.startActivity(agendaApp) } }
-        Text(
-            "Add the month widget: touch and hold Home, choose Add, then Android widget, then Calendar month (listed first).",
-            style = MaterialTheme.typography.bodySmall,
-        )
-    } else {
-        Text("Not installed. Add it for the month widget with busy rings.", style = MaterialTheme.typography.bodySmall)
-    }
-    OptionalApps.MORE.forEach { app ->
+    val states = rememberCompanionStates(context)
+    OptionalApps.summary(states.values.toList())?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
+    states.forEach { (app, state) ->
         Section(app.title)
-        val launch =
-            io.github.aimindseye.tenseven.platform.CompanionLaunches
-                .intent(context, app.id)
-        if (launch != null) {
-            Card("Open ${app.title}", "Installed", false) { runCatching { context.startActivity(launch) } }
-        } else {
-            Text(app.missing, style = MaterialTheme.typography.bodySmall)
+        Text(OptionalApps.describe(app, state), style = MaterialTheme.typography.bodySmall)
+        val launch = io.github.aimindseye.tenseven.platform.CompanionLaunches.intent(context, app.id)
+        if (state != CompanionState.Missing && launch != null) {
+            Card("Open ${app.title}", "", false) { runCatching { context.startActivity(launch) } }
+            if (app == OptionalApps.PHONE) {
+                Card(
+                    "Make it the default Phone app",
+                    "Then green Phone answers or returns to a call, and End call declines or ends it, right from Home.",
+                    false,
+                ) { runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) } }
+            }
+            if (app == OptionalApps.CALENDAR) {
+                Text(
+                    "Add the month widget: touch and hold Home, choose Add, then Android widget, then Calendar month (listed first).",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
     }
+}
+
+/** The companions' states, read again whenever the page returns to the screen (after an install, say). */
+@Composable
+private fun rememberCompanionStates(context: android.content.Context): Map<OptionalApp, CompanionState> {
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    var states by remember(context) { mutableStateOf(CompanionInventory.states(context)) }
+    androidx.compose.runtime.DisposableEffect(lifecycle) {
+        val observer =
+            androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) states = CompanionInventory.states(context)
+            }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    return states
 }
 
 private val launcherAppearancePage: @Composable (
