@@ -49,6 +49,13 @@ class StartStateRepository(
         preferences.edit { putString(LauncherWorkspace.KEY, LauncherWorkspace.encode(workspace)) }
     }
 
+    /** True once Home has dropped the phone's default apps it used to start with (1.0.1 and earlier). */
+    internal fun loadDefaultAppsCleared(): Boolean = preferences.getBoolean(KEY_DEFAULT_APPS_CLEARED, false)
+
+    internal fun saveDefaultAppsCleared() {
+        preferences.edit { putBoolean(KEY_DEFAULT_APPS_CLEARED, true) }
+    }
+
     internal fun onWorkspaceChanged(listener: () -> Unit): () -> Unit {
         val observer =
             SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -649,6 +656,7 @@ class StartStateRepository(
         const val KEY_HOME_MODE = "home_mode"
         const val KEY_HOME_STYLE = "home_style"
         const val KEY_ONBOARDING_DONE = "onboarding_done"
+        private const val KEY_DEFAULT_APPS_CLEARED = "home_default_apps_cleared"
         const val KEY_ICON_PACK = "icon_pack"
         const val KEY_ICON_PRESENTATION = "icon_presentation"
         const val KEY_DOUBLE_TAP_LOCK = "double_tap_lock"

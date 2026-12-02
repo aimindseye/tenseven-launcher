@@ -111,4 +111,14 @@ class LauncherWorkspaceTest {
             assertNotNull(LauncherBackup.decode(backup).exceptionOrNull())
         }
     }
+
+    @Test
+    fun recognisesHomeLeftAsTheOldDefaultsOnly() {
+        val seeded = LauncherWorkspace(listOf(listOf("phone", "mail"), emptyList()))
+        assertTrue(LauncherWorkspace.unchangedSeed(LauncherWorkspace(listOf(listOf("mail"), listOf("phone"))), seeded))
+        assertFalse(LauncherWorkspace.unchangedSeed(LauncherWorkspace(listOf(listOf("phone", "mail", "maps"))), seeded))
+        assertFalse(LauncherWorkspace.unchangedSeed(LauncherWorkspace(listOf(listOf("phone"))), seeded))
+        val empty = LauncherWorkspace(listOf(emptyList()))
+        assertFalse(LauncherWorkspace.unchangedSeed(empty, empty))
+    }
 }

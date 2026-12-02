@@ -90,20 +90,28 @@ internal fun rememberLauncherWorkspace(
         saved = repository.loadWorkspace()
         onDispose(stop)
     }
-    val legacy =
-        remember(repository, apps, saved) {
-            LauncherWorkspace.fromLegacy(
-                desktop = repository.loadBb7Desktop(),
-                favorites = repository.loadHomeApps() ?: defaultHomeApps(apps, context).map { it.stableKey() },
-                folderNames = Bb7Folders.names(context),
-            ) { Bb7Folders.contents(context, it) }
-        }
+    // A new Home starts empty: the bottom bar already opens Phone, Messages and the rest, and the phone's own
+    // default apps placed here duplicated (and fought with) the TenSeven ones.
+    fun fromLegacy(favorites: List<String>) =
+        LauncherWorkspace.fromLegacy(
+            desktop = repository.loadBb7Desktop(),
+            favorites = repository.loadHomeApps() ?: favorites,
+            folderNames = Bb7Folders.names(context),
+        ) { Bb7Folders.contents(context, it) }
+    val legacy = remember(repository, apps, saved) { fromLegacy(emptyList()) }
     val workspace = (saved ?: legacy).withWidgetPage()
     val bootstrap by rememberUpdatedState(legacy)
+    val currentApps by rememberUpdatedState(apps)
     LaunchedEffect(repository, saved, apps.isNotEmpty()) {
         // Read the stored value now: a workspace captured by an earlier composition must never overwrite a newer
         // change, such as a folder made a moment ago.
-        val stored = repository.loadWorkspace()
+        var stored = repository.loadWorkspace()
+        if (currentApps.isNotEmpty() && !repository.loadDefaultAppsCleared()) {
+            // Once: a Home still exactly as an earlier release seeded it loses those default apps.
+            val seeded = fromLegacy(defaultHomeApps(currentApps, context).map { it.stableKey() }).withWidgetPage()
+            if (stored != null && LauncherWorkspace.unchangedSeed(stored, seeded)) stored = null
+            repository.saveDefaultAppsCleared()
+        }
         val wanted = (stored ?: bootstrap).withWidgetPage()
         val ready = stored != null || apps.isNotEmpty() || wanted.pages.first().isNotEmpty()
         if (ready && stored != wanted) repository.saveWorkspace(wanted)
