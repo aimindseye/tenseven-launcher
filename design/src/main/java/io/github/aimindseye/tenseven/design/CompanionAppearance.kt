@@ -136,3 +136,15 @@ object CompanionAppearance {
                 style.accent.color.toArgb()
             }
 }
+
+/** Package names of the TenSeven companion apps, which share the launcher's key. */
+object CompanionPackage {
+    private const val ROOT = "io.github.aimindseye.tenseven"
+    private const val DEBUG_SUFFIX = ".debug"
+
+    /** Another companion of the same build: Notes debug pairs with Tasks debug. */
+    fun sibling(
+        ownPackage: String,
+        app: String,
+    ): String = "$ROOT.$app" + if (ownPackage.endsWith(DEBUG_SUFFIX)) DEBUG_SUFFIX else ""
+}

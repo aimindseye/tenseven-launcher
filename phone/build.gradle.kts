@@ -19,14 +19,9 @@ android {
         versionCode = 1
         versionName = "2.0-L0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // The launcher whose theme and text size this app follows (same signing key).
-        manifestPlaceholders["launcherPackage"] = "io.github.aimindseye.tenseven"
     }
     buildTypes {
-        debug {
-            applicationIdSuffix = ".debug"
-            manifestPlaceholders["launcherPackage"] = "io.github.aimindseye.tenseven.debug.l0"
-        }
+        debug { applicationIdSuffix = ".debug" }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

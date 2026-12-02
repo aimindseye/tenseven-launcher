@@ -24,3 +24,5 @@ include(":app")
 
 include(":phone")
 include(":calendar")
+include(":notes")
+include(":tasks")

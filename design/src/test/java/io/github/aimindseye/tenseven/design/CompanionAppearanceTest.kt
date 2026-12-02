@@ -42,3 +42,25 @@ class CompanionAppearanceTest {
         assertFalse(CompanionAppearance.night(style.copy(mode = AppearanceMode.FollowSystem), systemNight = false))
     }
 }
+
+class CompanionThemeTest {
+    @Test
+    fun importedAccentIsDrawnWithReadableText() {
+        val dark = CompanionStyle.DEFAULT.copy(customAccent = 0xFF102030.toInt()).themeAppearance()
+        assertEquals(androidx.compose.ui.graphics.Color.White, dark.custom?.onAccent)
+        val light = CompanionStyle.DEFAULT.copy(customAccent = 0xFFF0F0A0.toInt()).themeAppearance()
+        assertEquals(androidx.compose.ui.graphics.Color.Black, light.custom?.onAccent)
+        assertEquals(CompanionStyle.DEFAULT.appearance, CompanionStyle.DEFAULT.themeAppearance())
+    }
+}
+
+class CompanionPackageTest {
+    @Test
+    fun siblingsShareTheBuild() {
+        assertEquals("io.github.aimindseye.tenseven.tasks", CompanionPackage.sibling("io.github.aimindseye.tenseven.notes", "tasks"))
+        assertEquals(
+            "io.github.aimindseye.tenseven.tasks.debug",
+            CompanionPackage.sibling("io.github.aimindseye.tenseven.notes.debug", "tasks"),
+        )
+    }
+}
