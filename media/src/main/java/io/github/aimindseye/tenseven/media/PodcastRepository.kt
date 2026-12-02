@@ -40,6 +40,8 @@ internal data class PodcastRefreshResult(
 
 internal class PodcastRepository(
     context: Context,
+    /** Opens a feed URL; tests pass a connection that serves a fixed feed. */
+    private val connect: (String) -> HttpURLConnection = ::openFeedConnection,
 ) {
     private val preferences =
         context.getSharedPreferences(
@@ -117,7 +119,7 @@ internal class PodcastRepository(
     }
 
     private fun fetch(feedUrl: String): PodcastSubscription {
-        val connection = openConnection(feedUrl)
+        val connection = connect(feedUrl)
 
         try {
             require(connection.responseCode in HTTP_SUCCESS_RANGE) {
@@ -145,22 +147,6 @@ internal class PodcastRepository(
             connection.disconnect()
         }
     }
-
-    private fun openConnection(feedUrl: String): HttpURLConnection =
-        (URI(feedUrl).toURL().openConnection() as HttpURLConnection).apply {
-            connectTimeout = CONNECT_TIMEOUT_MS
-            readTimeout = READ_TIMEOUT_MS
-            instanceFollowRedirects = true
-            requestMethod = HTTP_METHOD_GET
-            setRequestProperty(
-                HEADER_ACCEPT,
-                PODCAST_ACCEPT,
-            )
-            setRequestProperty(
-                HEADER_USER_AGENT,
-                USER_AGENT,
-            )
-        }
 
     private fun readLimited(input: InputStream): ByteArray {
         val output = ByteArrayOutputStream()
@@ -297,21 +283,28 @@ internal class PodcastRepository(
         private const val KEY_SUBSCRIPTIONS = "subscriptions"
         private const val JSON_TITLE = "title"
         private const val JSON_DESCRIPTION = "description"
-        private const val USER_AGENT =
-            "SableMedia/0.2 (Android; privacy-first podcast client)"
-        private const val CONNECT_TIMEOUT_MS = 12_000
-        private const val READ_TIMEOUT_MS = 20_000
+        const val USER_AGENT =
+            "TenSevenMedia/2.0 (Android; privacy-first podcast client)"
+        const val CONNECT_TIMEOUT_MS = 12_000
+        const val READ_TIMEOUT_MS = 20_000
         private const val MAX_FEED_BYTES = 4 * 1_024 * 1_024
         private const val READ_BUFFER_BYTES = 16 * 1_024
-        private const val HTTP_METHOD_GET = "GET"
-        private const val HEADER_ACCEPT = "Accept"
-        private const val HEADER_USER_AGENT = "User-Agent"
-        private const val PODCAST_ACCEPT =
+        const val PODCAST_ACCEPT =
             "application/rss+xml, application/atom+xml, " +
                 "application/xml, text/xml;q=0.9, */*;q=0.1"
         private val HTTP_SUCCESS_RANGE = 200..299
     }
 }
+
+private fun openFeedConnection(feedUrl: String): HttpURLConnection =
+    (URI(feedUrl).toURL().openConnection() as HttpURLConnection).apply {
+        connectTimeout = PodcastRepository.CONNECT_TIMEOUT_MS
+        readTimeout = PodcastRepository.READ_TIMEOUT_MS
+        instanceFollowRedirects = true
+        requestMethod = "GET"
+        setRequestProperty("Accept", PodcastRepository.PODCAST_ACCEPT)
+        setRequestProperty("User-Agent", PodcastRepository.USER_AGENT)
+    }
 
 internal class PodcastStateRepository(
     context: Context,

@@ -48,22 +48,8 @@ class PlaybackService : MediaSessionService() {
                 .also { resolvedPlayer ->
                 resolvedPlayer.addListener(
                     object : Player.Listener {
-                        override fun onMediaItemTransition(
-                            mediaItem: MediaItem?,
-                            reason: Int,
-                        ) {
-                            MediaSnapshotStore.update(
-                                this@PlaybackService,
-                                resolvedPlayer,
-                            )
-                        }
-
                         override fun onIsPlayingChanged(isPlaying: Boolean) {
                             mainHandler.removeCallbacks(idleRelease)
-                            MediaSnapshotStore.update(
-                                this@PlaybackService,
-                                resolvedPlayer,
-                            )
                             if (!isPlaying) {
                                 mainHandler.postDelayed(idleRelease, IDLE_RELEASE_MS)
                             }
@@ -77,7 +63,6 @@ class PlaybackService : MediaSessionService() {
                             // Stop from the app: the player goes idle with its queue kept, so nothing should be shown.
                             if (playbackState == Player.STATE_IDLE && resolvedPlayer.mediaItemCount > 0) {
                                 mainHandler.removeCallbacks(idleRelease)
-                                MediaSnapshotStore.clear(this@PlaybackService)
                             }
                         }
                     },
@@ -99,7 +84,6 @@ class PlaybackService : MediaSessionService() {
         val current = player ?: return
         if (current.isPlaying) return
         current.stop()
-        MediaSnapshotStore.clear(this)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
@@ -141,7 +125,6 @@ class PlaybackService : MediaSessionService() {
             ACTION_STOP -> {
                 cancelPendingQueueBuild()
                 player?.stop()
-                MediaSnapshotStore.clear(this)
             }
 
             ACTION_PREVIOUS -> {
