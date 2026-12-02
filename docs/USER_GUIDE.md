@@ -143,7 +143,7 @@ with a short buzz), then drag it; it follows your finger. This works on the norm
 Edit Home. Holding an empty spot opens Edit Home.
 
 - **Onto the middle of another shortcut:** a ring shows; let go to make a folder (or to add it to that folder).
-- **Into a cell:** an outline shows; let go to move it there. An empty cell takes it and its old cell stays
+- **Into a cell:** the cell lights up; let go to move it there. An empty cell takes it and its old cell stays
   empty; an occupied cell makes the others shift along, past any widget.
 - **Onto Remove from Home** (over the date): takes it off Home. An app stays in All Apps.
 - **Resting at the left or right edge** for a moment: a strip names the page; let go to move it there. Past the
