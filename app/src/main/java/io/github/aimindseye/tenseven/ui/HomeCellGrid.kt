@@ -98,7 +98,7 @@ internal class HomeGridEvents(
 
 /**
  * Home's cell grid, as on Android: every shortcut and folder keeps its cell, widgets cover the cells they span, and
- * empty cells stay empty (outlined while editing or dragging). The grid tells [drag] where each cell and widget is.
+ * empty cells stay empty and unmarked, as on Android; only the cell a drop would land in lights up. The grid tells [drag] where each cell and widget is.
  */
 @Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod")
 @Composable
@@ -120,14 +120,12 @@ internal fun HomeCellGrid(
 ) {
     val focus = remember { mutableMapOf<String, FocusRequester>() }
     val accent = MaterialTheme.colorScheme.primary
-    val outline = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
     LaunchedEffect(Unit) { focus[focusedKey]?.let { runCatching { it.requestFocus() } } }
     val covered = remember(widgets, columns) { widgets.flatMap { w -> w.spot.cells(columns).map { it to w.id } }.toMap() }
     val icons = slots.indices.filter { slots[it] != LauncherWorkspace.GAP }.toSet()
     // Edit Home adds one empty row, so there is always somewhere to drop. Lifting changes no layout: the icons must
     // not jump away from the finger.
     val rows = maxOf(HomeGrid.usedRows(icons, widgets.map { it.spot }, columns), 1) + if (editing) 1 else 0
-    val showGrid = editing || drag.key != null
     val cellHeight = homeCellHeight(iconSize, labels)
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -159,7 +157,6 @@ internal fun HomeCellGrid(
                         when {
                             key != null && target == HomeDropTarget.Folder(key) -> accent
                             drag.key != null && drag.widgetDrop == null && target == HomeDropTarget.Cell(index) -> accent
-                            showGrid && key == null -> outline
                             else -> Color.Transparent
                         }
                     val cell =
@@ -167,7 +164,8 @@ internal fun HomeCellGrid(
                             .offset(cellWidth * (index % columns), cellHeight * (index / columns))
                             .size(cellWidth, cellHeight)
                             .padding(2.dp)
-                            .border(if (ring == outline) 1.dp else 2.dp, ring, RoundedCornerShape(8.dp))
+                            .background(if (ring == accent) accent.copy(alpha = DROP_FILL) else Color.Transparent, RoundedCornerShape(8.dp))
+                            .border(2.dp, ring, RoundedCornerShape(8.dp))
                     if (key == null) {
                         Box(cell)
                     } else {
@@ -237,6 +235,8 @@ internal fun HomeCellGrid(
         }
     }
 }
+
+private const val DROP_FILL = 0.18f
 
 internal fun homeWidgetKey(id: Int): String = "widget:$id"
 
