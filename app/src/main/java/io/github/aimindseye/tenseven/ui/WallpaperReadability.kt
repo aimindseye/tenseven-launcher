@@ -1,5 +1,7 @@
 package io.github.aimindseye.tenseven.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -100,3 +102,26 @@ private val WallpaperLine = Color(0xFF3A3A3A)
 private val WallpaperMuted = Color(0xFFEDEDED)
 private val WallpaperDim = Color(0xFFC8C8C8)
 private val WallpaperOutline = Color(0xFFD0D0D0)
+
+/**
+ * One Start page over the wallpaper. Hub keeps its theme: a solid Light or Dark page with the normal type, because a
+ * busy inbox does not read over a photo. Home and Widgets show the wallpaper with [ReadableOverWallpaper] text.
+ */
+@Composable
+internal fun StartPageBackdrop(
+    hub: Boolean,
+    wallpaper: Boolean,
+    content: @Composable () -> Unit,
+) {
+    if (hub) {
+        CompositionLocalProvider(LocalHomeBackground provides HomeBackground.Solid) {
+            androidx.compose.foundation.layout.Box(
+                androidx.compose.ui.Modifier
+                    .fillMaxSize()
+                    .background(Bb10Background),
+            ) { content() }
+        }
+    } else {
+        ReadableOverWallpaper(wallpaper, content)
+    }
+}

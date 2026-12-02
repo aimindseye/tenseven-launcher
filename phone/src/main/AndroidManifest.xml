@@ -23,7 +23,7 @@
     </queries>
 
     <application android:label="TenSeven Phone" android:allowBackup="false"
-        android:icon="@drawable/ic_companion" android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_sable_phone" android:roundIcon="@mipmap/ic_sable_phone_round" android:dataExtractionRules="@xml/data_extraction_rules"
         android:usesCleartextTraffic="false" android:theme="@style/TenSevenCompanionTheme">
         <activity android:name="io.github.aimindseye.tenseven.features.phone.TenSevenPhoneActivity" android:exported="true" android:taskAffinity="io.github.aimindseye.tenseven.phone">
             <intent-filter>

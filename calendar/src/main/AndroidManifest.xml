@@ -13,7 +13,7 @@
     </queries>
 
     <application android:label="TenSeven Calendar" android:allowBackup="false"
-        android:icon="@drawable/ic_companion" android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_sable_calendar" android:roundIcon="@mipmap/ic_sable_calendar_round" android:dataExtractionRules="@xml/data_extraction_rules"
         android:usesCleartextTraffic="false" android:theme="@style/TenSevenCompanionTheme">
         <activity android:name="io.github.aimindseye.tenseven.features.calendar.TenSevenCalendarActivity"
             android:exported="true">

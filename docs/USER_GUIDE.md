@@ -107,7 +107,8 @@ week start chosen in Calendar, and Android refreshes it every half hour.
 On a Home page with no widget, shortcuts sit just above the bottom bar.
 
 With **Wallpaper background** on, text and icons on Home, Hub and the lock screen are white with a soft shadow
-and never thin, in either Light or Dark, so they read over any photo. Menus opened there are dark.
+and never thin, in either Light or Dark, so they read over any photo. Menus opened there are dark. Hub and
+Hub Peek keep a solid page in your Light or Dark theme and accent.
 
 Home starts empty: the bottom bar already opens the core apps. Add the
 shortcuts you want from Edit Home or All Apps. Updating from 1.0.1 or earlier clears Home once if it still
