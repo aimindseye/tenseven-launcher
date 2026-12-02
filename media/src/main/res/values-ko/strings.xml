@@ -2,7 +2,7 @@
 <!-- Korean. Draft from the project owner (2026-10-29), checked against the English, not yet reviewed by a fluent speaker. Keys and placeholders must match values/strings.xml (MediaTextTest checks). -->
 <resources>
     <string name="no_episodes_yet">아직 에피소드가 없습니다</string>
-    <string name="add_an_rss_or_atom">RSS 또는 Atom 피드를 추가하세요. Sable Media는 직접 구독한 피드에만 연결합니다.</string>
+    <string name="add_an_rss_or_atom">RSS 또는 Atom 피드를 추가하세요. TenSeven Media는 직접 구독한 피드에만 연결합니다.</string>
     <string name="no_subscriptions">구독 없음</string>
     <string name="paste_a_direct_podcast_feed">아래에 팟캐스트 피드 URL을 직접 붙여 넣으세요. 계정, 추천 프로필, 디렉터리 자동 조회는 없습니다.</string>
     <string name="nothing_saved">저장된 항목 없음</string>
@@ -22,7 +22,7 @@
     <string name="subscribe">구독</string>
     <string name="working">작업 중…</string>
     <string name="network_model">네트워크 모델</string>
-    <string name="sable_media_refreshes_only_feeds">Sable Media는 추가한 피드만 새로고침하고 선택한 에피소드만 스트리밍합니다. 이 흐름에는 팟캐스트 계정, 분석 SDK, 추천 프로필, 디렉터리 자동 쿼리가 포함되어 있지 않습니다.</string>
+    <string name="sable_media_refreshes_only_feeds">TenSeven Media는 추가한 피드만 새로고침하고 선택한 에피소드만 스트리밍합니다. 이 흐름에는 팟캐스트 계정, 분석 SDK, 추천 프로필, 디렉터리 자동 쿼리가 포함되어 있지 않습니다.</string>
     <string name="n1_min">1분 미만</string>
     <string name="n1_min_2">1분</string>
     <string name="min">%1$s분</string>
@@ -44,7 +44,7 @@
     <string name="add_local_audio_to_the">재생목록을 만들기 전에 컬렉션에 로컬 오디오를 추가하세요.</string>
     <string name="cancel">취소</string>
     <string name="save_playlist">재생목록 저장</string>
-    <string name="playlists_contain_references_to_audio">재생목록에는 Sable Media에 직접 추가한 오디오 파일에 대한 참조가 들어 있습니다. 이 기기에만 저장됩니다.</string>
+    <string name="playlists_contain_references_to_audio">재생목록에는 TenSeven Media에 직접 추가한 오디오 파일에 대한 참조가 들어 있습니다. 이 기기에만 저장됩니다.</string>
     <string name="media_settings">미디어 설정</string>
     <string name="start_screen">시작 화면</string>
     <string name="collection">컬렉션</string>
@@ -54,12 +54,12 @@
     <string name="show_mini_player">미니 플레이어 표시</string>
     <string name="show_the_active_item_below">활성 항목을 컬렉션과 라디오 아래에 표시합니다.</string>
     <string name="keep_screen_awake_while_playing">재생 중 화면 켜 두기</string>
-    <string name="prevents_display_sleep_only_while">Sable Media가 재생 중일 때만 화면이 꺼지지 않게 합니다.</string>
-    <string name="these_preferences_are_stored_locally">이 설정은 로컬에 저장됩니다. Sable Media는 클라우드 프로필을 만들거나 재생 설정을 추천 서비스로 보내지 않습니다.</string>
+    <string name="prevents_display_sleep_only_while">TenSeven Media가 재생 중일 때만 화면이 꺼지지 않게 합니다.</string>
+    <string name="these_preferences_are_stored_locally">이 설정은 로컬에 저장됩니다. TenSeven Media는 클라우드 프로필을 만들거나 재생 설정을 추천 서비스로 보내지 않습니다.</string>
     <string name="now_playing">지금 재생 중</string>
     <string name="close">닫기</string>
     <string name="remove_from_collection">컬렉션에서 제거할까요?</string>
-    <string name="leaves_the_sable_media_collection">\"%1$s\"이(가) Sable Media 컬렉션, 재생목록, 즐겨찾기에서 제거됩니다. 파일은 기기에 남습니다.</string>
+    <string name="leaves_the_sable_media_collection">\"%1$s\"이(가) TenSeven Media 컬렉션, 재생목록, 즐겨찾기에서 제거됩니다. 파일은 기기에 남습니다.</string>
     <string name="remove">제거</string>
     <string name="keep">유지</string>
     <string name="live">라이브 · %1$s</string>
@@ -69,7 +69,7 @@
     <string name="podcast_feed_must_use_https">팟캐스트 피드는 HTTPS를 사용해야 합니다.</string>
     <string name="podcast_feed_returned_http">팟캐스트 피드가 HTTP %1$s을(를) 반환했습니다.</string>
     <string name="podcast_feed_redirected_to_a">팟캐스트 피드가 HTTPS가 아닌 URL로 리디렉션되었습니다.</string>
-    <string name="podcast_feed_is_larger_than">팟캐스트 피드가 Sable Media 안전 한도보다 큽니다.</string>
+    <string name="podcast_feed_is_larger_than">팟캐스트 피드가 TenSeven Media 안전 한도보다 큽니다.</string>
     <string name="station_url_must_use_http">방송국 URL은 HTTP 또는 HTTPS를 사용해야 합니다.</string>
     <string name="connecting_to_the_fm_tuner">FM 튜너에 연결하는 중…</string>
     <string name="scanning_the_band">대역 스캔 중…</string>
@@ -89,7 +89,7 @@
     <string name="space_on_off_j_k">Space 켜기/끄기 · J/K 탐색 · Shift+J/K ±0.1 · Alt+1-9 프리셋 · F 별표 · O 출력 · M 음소거 · R 스캔</string>
     <string name="fm_radio">fm 라디오</string>
     <string name="not_available">사용할 수 없음</string>
-    <string name="this_device_has_no_fm">이 기기에는 Sable Media가 사용할 수 있는 FM 튜너 서비스가 없습니다.</string>
+    <string name="this_device_has_no_fm">이 기기에는 TenSeven Media가 사용할 수 있는 FM 튜너 서비스가 없습니다.</string>
     <string name="fm_uses_wired_headphones_as">FM은 유선 헤드폰을 안테나로 사용합니다. 들으려면 헤드폰을 연결하세요. 이후 스피커를 선택하면 헤드폰을 꽂은 채로 스피커로 재생합니다.</string>
     <string name="seek">◀ 탐색</string>
     <string name="turn_off">끄기</string>
@@ -110,7 +110,7 @@
     <string name="local_music_or_radio">로컬 음악 또는 라디오</string>
     <string name="untitled_audio">제목 없는 오디오</string>
     <string name="local_audio">로컬 오디오</string>
-    <string name="sable_media">Sable Media</string>
+    <string name="sable_media">TenSeven Media</string>
     <string name="music_podcasts_and_radio_in">음악, 팟캐스트, 라디오를 하나의 비공개 재생 흐름으로.</string>
     <string name="search">"검색  /"</string>
     <string name="up_next_q">"다음 재생 · %1$s  Q"</string>
@@ -130,7 +130,7 @@
     <string name="create_playlist">재생목록 만들기</string>
     <string name="no_playlists_yet">아직 재생목록이 없습니다</string>
     <string name="no_matching_playlists">일치하는 재생목록 없음</string>
-    <string name="create_a_local_playlist_from">Sable Media에 이미 추가된 오디오로 로컬 재생목록을 만드세요.</string>
+    <string name="create_a_local_playlist_from">TenSeven Media에 이미 추가된 오디오로 로컬 재생목록을 만드세요.</string>
     <string name="n1_track">트랙 1개</string>
     <string name="tracks">트랙 %1$s개</string>
     <string name="remove_from_favorites">즐겨찾기에서 제거 ★</string>
@@ -173,7 +173,7 @@
     <string name="n1_audio_file_imported_from">폴더에서 오디오 파일 1개를 가져왔습니다.</string>
     <string name="audio_files_imported_from_folder">폴더에서 오디오 파일 %1$s개를 가져왔습니다.</string>
     <string name="folder_import_failed_existing_collection">폴더 가져오기에 실패했습니다. 기존 컬렉션은 변경되지 않았습니다.</string>
-    <string name="removed_from_the_sable_media">Sable Media 컬렉션에서 제거했습니다.</string>
+    <string name="removed_from_the_sable_media">TenSeven Media 컬렉션에서 제거했습니다.</string>
     <string name="local_collection_is_still_loading">로컬 컬렉션을 아직 불러오는 중입니다.</string>
     <string name="playlist_removed">재생목록을 제거했습니다.</string>
     <string name="this_playlist_has_no_available">이 재생목록에는 사용 가능한 트랙이 없습니다.</string>

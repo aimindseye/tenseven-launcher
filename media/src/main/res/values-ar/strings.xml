@@ -2,7 +2,7 @@
 <!-- Arabic. Draft from the project owner (2026-10-29), checked against the English, not yet reviewed by a fluent speaker. Keys and placeholders must match values/strings.xml (MediaTextTest checks). -->
 <resources>
     <string name="no_episodes_yet">لا توجد حلقات بعد</string>
-    <string name="add_an_rss_or_atom">أضف تغذية RSS أو Atom. يتصل Sable Media فقط بالتغذيات التي تشترك فيها صراحةً.</string>
+    <string name="add_an_rss_or_atom">أضف تغذية RSS أو Atom. يتصل TenSeven Media فقط بالتغذيات التي تشترك فيها صراحةً.</string>
     <string name="no_subscriptions">لا توجد اشتراكات</string>
     <string name="paste_a_direct_podcast_feed">الصق أدناه عنوان URL مباشرًا لتغذية بودكاست. لا يوجد حساب ولا ملف توصيات ولا بحث تلقائي في الأدلة.</string>
     <string name="nothing_saved">لا شيء محفوظ</string>
@@ -22,7 +22,7 @@
     <string name="subscribe">اشتراك</string>
     <string name="working">جارٍ العمل…</string>
     <string name="network_model">نموذج الشبكة</string>
-    <string name="sable_media_refreshes_only_feeds">يحدّث Sable Media فقط التغذيات التي تضيفها ويبث فقط الحلقات التي تختارها. لا يوجد في هذا المسار حساب بودكاست ولا حزمة SDK للتحليلات ولا ملف توصيات ولا استعلام تلقائي عن الأدلة.</string>
+    <string name="sable_media_refreshes_only_feeds">يحدّث TenSeven Media فقط التغذيات التي تضيفها ويبث فقط الحلقات التي تختارها. لا يوجد في هذا المسار حساب بودكاست ولا حزمة SDK للتحليلات ولا ملف توصيات ولا استعلام تلقائي عن الأدلة.</string>
     <string name="n1_min">&lt; دقيقة</string>
     <string name="n1_min_2">دقيقة</string>
     <string name="min">%1$s د</string>
@@ -32,7 +32,7 @@
     <string name="move_up">نقل لأعلى</string>
     <string name="move_down">نقل لأسفل</string>
     <string name="remove_from_up_next">إزالة من التالي</string>
-    <string name="queue_changes_are_applied_directly">تُطبَّق تغييرات القائمة مباشرةً على جلسة Media3 النشطة. لا يحتفظ Sable بسجل الاستماع.</string>
+    <string name="queue_changes_are_applied_directly">تُطبَّق تغييرات القائمة مباشرةً على جلسة Media3 النشطة. لا يحتفظ TenSeven بسجل الاستماع.</string>
     <string name="prev">السابق</string>
     <string name="pause">إيقاف مؤقت</string>
     <string name="next">التالي</string>
@@ -44,7 +44,7 @@
     <string name="add_local_audio_to_the">أضف صوتًا محليًا إلى المجموعة قبل إنشاء قائمة تشغيل.</string>
     <string name="cancel">إلغاء</string>
     <string name="save_playlist">حفظ قائمة التشغيل</string>
-    <string name="playlists_contain_references_to_audio">تحتوي قوائم التشغيل على إشارات إلى ملفات صوتية أضفتها صراحةً إلى Sable Media. وتبقى محلية على هذا الجهاز.</string>
+    <string name="playlists_contain_references_to_audio">تحتوي قوائم التشغيل على إشارات إلى ملفات صوتية أضفتها صراحةً إلى TenSeven Media. وتبقى محلية على هذا الجهاز.</string>
     <string name="media_settings">إعدادات الوسائط</string>
     <string name="start_screen">شاشة البدء</string>
     <string name="collection">المجموعة</string>
@@ -54,12 +54,12 @@
     <string name="show_mini_player">إظهار المشغّل المصغّر</string>
     <string name="show_the_active_item_below">إظهار العنصر النشط أسفل المجموعة والراديو.</string>
     <string name="keep_screen_awake_while_playing">إبقاء الشاشة مضاءة أثناء التشغيل</string>
-    <string name="prevents_display_sleep_only_while">يمنع إطفاء الشاشة فقط أثناء تشغيل Sable Media فعليًا.</string>
-    <string name="these_preferences_are_stored_locally">تُخزَّن هذه التفضيلات محليًا. لا ينشئ Sable Media ملفًا سحابيًا ولا يرسل تفضيلات التشغيل إلى خدمة توصيات.</string>
+    <string name="prevents_display_sleep_only_while">يمنع إطفاء الشاشة فقط أثناء تشغيل TenSeven Media فعليًا.</string>
+    <string name="these_preferences_are_stored_locally">تُخزَّن هذه التفضيلات محليًا. لا ينشئ TenSeven Media ملفًا سحابيًا ولا يرسل تفضيلات التشغيل إلى خدمة توصيات.</string>
     <string name="now_playing">قيد التشغيل</string>
     <string name="close">إغلاق</string>
     <string name="remove_from_collection">هل تريد الإزالة من المجموعة؟</string>
-    <string name="leaves_the_sable_media_collection">سيُزال «%1$s» من مجموعة Sable Media وقوائم تشغيلها ومفضلتها. يبقى الملف على الجهاز.</string>
+    <string name="leaves_the_sable_media_collection">سيُزال «%1$s» من مجموعة TenSeven Media وقوائم تشغيلها ومفضلتها. يبقى الملف على الجهاز.</string>
     <string name="remove">إزالة</string>
     <string name="keep">إبقاء</string>
     <string name="live">مباشر · %1$s</string>
@@ -69,7 +69,7 @@
     <string name="podcast_feed_must_use_https">يجب أن تستخدم تغذية البودكاست HTTPS.</string>
     <string name="podcast_feed_returned_http">أعادت تغذية البودكاست HTTP %1$s.</string>
     <string name="podcast_feed_redirected_to_a">أُعيد توجيه تغذية البودكاست إلى عنوان URL بدون HTTPS.</string>
-    <string name="podcast_feed_is_larger_than">تغذية البودكاست أكبر من حد الأمان في Sable Media.</string>
+    <string name="podcast_feed_is_larger_than">تغذية البودكاست أكبر من حد الأمان في TenSeven Media.</string>
     <string name="station_url_must_use_http">يجب أن يستخدم عنوان URL للمحطة HTTP أو HTTPS.</string>
     <string name="connecting_to_the_fm_tuner">جارٍ الاتصال بمستقبل FM…</string>
     <string name="scanning_the_band">جارٍ مسح النطاق…</string>
@@ -89,7 +89,7 @@
     <string name="space_on_off_j_k">Space تشغيل/إيقاف · J/K بحث · Shift+J/K ‎±0.1 · Alt+1-9 إعدادات مسبقة · F نجمة · O المخرج · M كتم · R مسح</string>
     <string name="fm_radio">راديو fm</string>
     <string name="not_available">غير متاح</string>
-    <string name="this_device_has_no_fm">لا تتوفر في هذا الجهاز خدمة مستقبل FM يمكن لـ Sable Media استخدامها.</string>
+    <string name="this_device_has_no_fm">لا تتوفر في هذا الجهاز خدمة مستقبل FM يمكن لـ TenSeven Media استخدامها.</string>
     <string name="fm_uses_wired_headphones_as">يستخدم FM سماعات الرأس السلكية كهوائي. وصّلها للاستماع؛ ثم يعمل «مكبّر الصوت» عبر المكبّر مع بقاء السماعات موصولة.</string>
     <string name="seek">بحث ◀</string>
     <string name="turn_off">إيقاف</string>
@@ -110,7 +110,7 @@
     <string name="local_music_or_radio">موسيقى محلية أو راديو</string>
     <string name="untitled_audio">صوت بلا عنوان</string>
     <string name="local_audio">صوت محلي</string>
-    <string name="sable_media">Sable Media</string>
+    <string name="sable_media">TenSeven Media</string>
     <string name="music_podcasts_and_radio_in">الموسيقى والبودكاست والراديو في مسار تشغيل خاص واحد.</string>
     <string name="search">"بحث  /"</string>
     <string name="up_next_q">"التالي · %1$s  Q"</string>
@@ -120,7 +120,7 @@
     <string name="loading_local_collection">جارٍ تحميل المجموعة المحلية</string>
     <string name="indexing_saved_songs_artists_and">جارٍ فهرسة الأغاني والفنانين والألبومات المحفوظة خارج مسار الواجهة.</string>
     <string name="no_local_audio_yet">لا يوجد صوت محلي بعد</string>
-    <string name="choose_audio_with_android_s">اختر الصوت عبر منتقي المستندات في Android. يحتفظ Sable بالوصول فقط إلى الملفات التي تختارها صراحةً.</string>
+    <string name="choose_audio_with_android_s">اختر الصوت عبر منتقي المستندات في Android. يحتفظ TenSeven بالوصول فقط إلى الملفات التي تختارها صراحةً.</string>
     <string name="indexing_collection">جارٍ فهرسة المجموعة</string>
     <string name="preparing_songs_artists_albums_favorites">جارٍ تجهيز الأغاني والفنانين والألبومات والمفضلة والتنقل أ–ي.</string>
     <string name="no_matches_for">لا نتائج لـ «%1$s»</string>
@@ -130,7 +130,7 @@
     <string name="create_playlist">إنشاء قائمة تشغيل</string>
     <string name="no_playlists_yet">لا توجد قوائم تشغيل بعد</string>
     <string name="no_matching_playlists">لا توجد قوائم تشغيل مطابقة</string>
-    <string name="create_a_local_playlist_from">أنشئ قائمة تشغيل محلية من صوت أُضيف بالفعل إلى Sable Media.</string>
+    <string name="create_a_local_playlist_from">أنشئ قائمة تشغيل محلية من صوت أُضيف بالفعل إلى TenSeven Media.</string>
     <string name="n1_track">مقطع واحد</string>
     <string name="tracks">%1$s مقاطع</string>
     <string name="remove_from_favorites">إزالة من المفضلة ★</string>
@@ -173,7 +173,7 @@
     <string name="n1_audio_file_imported_from">استُورد ملف صوتي واحد من المجلد.</string>
     <string name="audio_files_imported_from_folder">استُوردت %1$s ملفات صوتية من المجلد.</string>
     <string name="folder_import_failed_existing_collection">فشل استيراد المجلد. لم تتغير المجموعة الحالية.</string>
-    <string name="removed_from_the_sable_media">أُزيل من مجموعة Sable Media.</string>
+    <string name="removed_from_the_sable_media">أُزيل من مجموعة TenSeven Media.</string>
     <string name="local_collection_is_still_loading">المجموعة المحلية لا تزال قيد التحميل.</string>
     <string name="playlist_removed">أُزيلت قائمة التشغيل.</string>
     <string name="this_playlist_has_no_available">لا تحتوي قائمة التشغيل هذه على مقاطع متاحة.</string>

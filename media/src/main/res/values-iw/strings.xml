@@ -2,7 +2,7 @@
 <!-- Hebrew. Draft from the project owner (2026-10-29), checked against the English, not yet reviewed by a fluent speaker. Keys and placeholders must match values/strings.xml (MediaTextTest checks). -->
 <resources>
     <string name="no_episodes_yet">עדיין אין פרקים</string>
-    <string name="add_an_rss_or_atom">הוסיפו עדכון RSS או Atom. ‏Sable Media פונה רק לעדכונים שנרשמתם אליהם במפורש.</string>
+    <string name="add_an_rss_or_atom">הוסיפו עדכון RSS או Atom. ‏TenSeven Media פונה רק לעדכונים שנרשמתם אליהם במפורש.</string>
     <string name="no_subscriptions">אין הרשמות</string>
     <string name="paste_a_direct_podcast_feed">הדביקו למטה כתובת URL ישירה של עדכון פודקאסט. אין חשבון, אין פרופיל המלצות ואין חיפוש אוטומטי במדריכים.</string>
     <string name="nothing_saved">אין פריטים שמורים</string>
@@ -22,7 +22,7 @@
     <string name="subscribe">הרשמה</string>
     <string name="working">פועל…</string>
     <string name="network_model">מודל רשת</string>
-    <string name="sable_media_refreshes_only_feeds">Sable Media מרענן רק עדכונים שהוספתם ומזרים רק פרקים שבחרתם. אין בתהליך זה חשבון פודקאסטים, SDK של ניתוח נתונים, פרופיל המלצות או שאילתת מדריך אוטומטית.</string>
+    <string name="sable_media_refreshes_only_feeds">TenSeven Media מרענן רק עדכונים שהוספתם ומזרים רק פרקים שבחרתם. אין בתהליך זה חשבון פודקאסטים, SDK של ניתוח נתונים, פרופיל המלצות או שאילתת מדריך אוטומטית.</string>
     <string name="n1_min">&lt; דקה</string>
     <string name="n1_min_2">דקה</string>
     <string name="min">%1$s דק׳</string>
@@ -32,7 +32,7 @@
     <string name="move_up">הזזה למעלה</string>
     <string name="move_down">הזזה למטה</string>
     <string name="remove_from_up_next">הסרה מ\'הבא בתור\'</string>
-    <string name="queue_changes_are_applied_directly">שינויים בתור מוחלים ישירות על סשן Media3 הפעיל. Sable אינו שומר היסטוריית האזנה.</string>
+    <string name="queue_changes_are_applied_directly">שינויים בתור מוחלים ישירות על סשן Media3 הפעיל. TenSeven אינו שומר היסטוריית האזנה.</string>
     <string name="prev">הקודם</string>
     <string name="pause">השהיה</string>
     <string name="next">הבא</string>
@@ -44,7 +44,7 @@
     <string name="add_local_audio_to_the">הוסיפו שמע מקומי לאוסף לפני יצירת פלייליסט.</string>
     <string name="cancel">ביטול</string>
     <string name="save_playlist">שמירת פלייליסט</string>
-    <string name="playlists_contain_references_to_audio">פלייליסטים מכילים הפניות לקובצי שמע שהוספתם במפורש ל-Sable Media. הם נשארים מקומיים במכשיר זה.</string>
+    <string name="playlists_contain_references_to_audio">פלייליסטים מכילים הפניות לקובצי שמע שהוספתם במפורש ל-TenSeven Media. הם נשארים מקומיים במכשיר זה.</string>
     <string name="media_settings">הגדרות מדיה</string>
     <string name="start_screen">מסך התחלה</string>
     <string name="collection">אוסף</string>
@@ -54,12 +54,12 @@
     <string name="show_mini_player">הצגת נגן מיני</string>
     <string name="show_the_active_item_below">הצגת הפריט הפעיל מתחת ל\'אוסף\' ו\'רדיו\'.</string>
     <string name="keep_screen_awake_while_playing">השארת המסך דלוק בזמן ניגון</string>
-    <string name="prevents_display_sleep_only_while">מונע כיבוי תצוגה רק בזמן ש-Sable Media מנגן באופן פעיל.</string>
-    <string name="these_preferences_are_stored_locally">העדפות אלה נשמרות מקומית. Sable Media אינו יוצר פרופיל בענן ואינו שולח העדפות ניגון לשירות המלצות.</string>
+    <string name="prevents_display_sleep_only_while">מונע כיבוי תצוגה רק בזמן ש-TenSeven Media מנגן באופן פעיל.</string>
+    <string name="these_preferences_are_stored_locally">העדפות אלה נשמרות מקומית. TenSeven Media אינו יוצר פרופיל בענן ואינו שולח העדפות ניגון לשירות המלצות.</string>
     <string name="now_playing">מנגן עכשיו</string>
     <string name="close">סגירה</string>
     <string name="remove_from_collection">להסיר מהאוסף?</string>
-    <string name="leaves_the_sable_media_collection">\"%1$s\" יוסר מאוסף Sable Media, מהפלייליסטים ומהמועדפים שלו. הקובץ נשאר במכשיר.</string>
+    <string name="leaves_the_sable_media_collection">\"%1$s\" יוסר מאוסף TenSeven Media, מהפלייליסטים ומהמועדפים שלו. הקובץ נשאר במכשיר.</string>
     <string name="remove">הסרה</string>
     <string name="keep">להשאיר</string>
     <string name="live">שידור חי · %1$s</string>
@@ -69,7 +69,7 @@
     <string name="podcast_feed_must_use_https">עדכון הפודקאסט חייב להשתמש ב-HTTPS.</string>
     <string name="podcast_feed_returned_http">עדכון הפודקאסט החזיר HTTP ‏%1$s.</string>
     <string name="podcast_feed_redirected_to_a">עדכון הפודקאסט הופנה לכתובת URL שאינה HTTPS.</string>
-    <string name="podcast_feed_is_larger_than">עדכון הפודקאסט גדול ממגבלת האבטחה של Sable Media.</string>
+    <string name="podcast_feed_is_larger_than">עדכון הפודקאסט גדול ממגבלת האבטחה של TenSeven Media.</string>
     <string name="station_url_must_use_http">כתובת ה-URL של התחנה חייבת להשתמש ב-HTTP או HTTPS.</string>
     <string name="connecting_to_the_fm_tuner">מתחבר למקלט ה-FM…</string>
     <string name="scanning_the_band">סורק את הטווח…</string>
@@ -89,7 +89,7 @@
     <string name="space_on_off_j_k">רווח הפעלה/כיבוי · J/K חיפוש · Shift+J/K ‎±0.1 · Alt+1-9 הגדרות קבועות · F כוכב · O פלט · M השתקה · R סריקה</string>
     <string name="fm_radio">רדיו fm</string>
     <string name="not_available">לא זמין</string>
-    <string name="this_device_has_no_fm">במכשיר זה אין שירות מקלט FM ש-Sable Media יכול להשתמש בו.</string>
+    <string name="this_device_has_no_fm">במכשיר זה אין שירות מקלט FM ש-TenSeven Media יכול להשתמש בו.</string>
     <string name="fm_uses_wired_headphones_as">FM משתמש באוזניות חוטיות כאנטנה. חברו אותן כדי להאזין; \'רמקול\' מנגן אז דרך הרמקול כשהאוזניות מחוברות.</string>
     <string name="seek">חיפוש ◀</string>
     <string name="turn_off">כיבוי</string>
@@ -110,7 +110,7 @@
     <string name="local_music_or_radio">מוזיקה מקומית או רדיו</string>
     <string name="untitled_audio">שמע ללא כותרת</string>
     <string name="local_audio">שמע מקומי</string>
-    <string name="sable_media">Sable Media</string>
+    <string name="sable_media">TenSeven Media</string>
     <string name="music_podcasts_and_radio_in">מוזיקה, פודקאסטים ורדיו בזרימת ניגון פרטית אחת.</string>
     <string name="search">"חיפוש  /"</string>
     <string name="up_next_q">"הבא בתור · %1$s  Q"</string>
@@ -120,7 +120,7 @@
     <string name="loading_local_collection">טוען אוסף מקומי</string>
     <string name="indexing_saved_songs_artists_and">מאנדקס שירים, אמנים ואלבומים שמורים מחוץ לשרשור הממשק.</string>
     <string name="no_local_audio_yet">עדיין אין שמע מקומי</string>
-    <string name="choose_audio_with_android_s">בחרו שמע באמצעות בורר המסמכים של Android. Sable שומר גישה רק לקבצים שבחרתם במפורש.</string>
+    <string name="choose_audio_with_android_s">בחרו שמע באמצעות בורר המסמכים של Android. TenSeven שומר גישה רק לקבצים שבחרתם במפורש.</string>
     <string name="indexing_collection">מאנדקס אוסף</string>
     <string name="preparing_songs_artists_albums_favorites">מכין שירים, אמנים, אלבומים, מועדפים וניווט א׳–ת׳.</string>
     <string name="no_matches_for">אין התאמות ל-\"%1$s\"</string>
@@ -130,7 +130,7 @@
     <string name="create_playlist">יצירת פלייליסט</string>
     <string name="no_playlists_yet">עדיין אין פלייליסטים</string>
     <string name="no_matching_playlists">אין פלייליסטים תואמים</string>
-    <string name="create_a_local_playlist_from">צרו פלייליסט מקומי משמע שכבר נוסף ל-Sable Media.</string>
+    <string name="create_a_local_playlist_from">צרו פלייליסט מקומי משמע שכבר נוסף ל-TenSeven Media.</string>
     <string name="n1_track">רצועה אחת</string>
     <string name="tracks">%1$s רצועות</string>
     <string name="remove_from_favorites">הסרה מהמועדפים ★</string>
@@ -173,7 +173,7 @@
     <string name="n1_audio_file_imported_from">יובא קובץ שמע אחד מהתיקייה.</string>
     <string name="audio_files_imported_from_folder">יובאו %1$s קובצי שמע מהתיקייה.</string>
     <string name="folder_import_failed_existing_collection">ייבוא התיקייה נכשל. האוסף הקיים לא שונה.</string>
-    <string name="removed_from_the_sable_media">הוסר מאוסף Sable Media.</string>
+    <string name="removed_from_the_sable_media">הוסר מאוסף TenSeven Media.</string>
     <string name="local_collection_is_still_loading">האוסף המקומי עדיין נטען.</string>
     <string name="playlist_removed">הפלייליסט הוסר.</string>
     <string name="this_playlist_has_no_available">בפלייליסט זה אין רצועות זמינות.</string>

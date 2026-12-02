@@ -2,7 +2,7 @@
 <!-- German. Draft from the project owner (2026-10-29), checked against the English, not yet reviewed by a fluent speaker. Keys and placeholders must match values/strings.xml (MediaTextTest checks). -->
 <resources>
     <string name="no_episodes_yet">Noch keine Folgen</string>
-    <string name="add_an_rss_or_atom">Füge einen RSS- oder Atom-Feed hinzu. Sable Media kontaktiert nur Feeds, die du ausdrücklich abonnierst.</string>
+    <string name="add_an_rss_or_atom">Füge einen RSS- oder Atom-Feed hinzu. TenSeven Media kontaktiert nur Feeds, die du ausdrücklich abonnierst.</string>
     <string name="no_subscriptions">Keine Abos</string>
     <string name="paste_a_direct_podcast_feed">Füge unten die direkte URL eines Podcast-Feeds ein. Es gibt kein Konto, kein Empfehlungsprofil und keine automatische Verzeichnissuche.</string>
     <string name="nothing_saved">Nichts gespeichert</string>
@@ -22,7 +22,7 @@
     <string name="subscribe">Abonnieren</string>
     <string name="working">Wird bearbeitet…</string>
     <string name="network_model">Netzwerkmodell</string>
-    <string name="sable_media_refreshes_only_feeds">Sable Media aktualisiert nur Feeds, die du hinzufügst, und streamt nur Folgen, die du auswählst. In diesen Ablauf sind kein Podcast-Konto, kein Analyse-SDK, kein Empfehlungsprofil und keine automatische Verzeichnisabfrage eingebaut.</string>
+    <string name="sable_media_refreshes_only_feeds">TenSeven Media aktualisiert nur Feeds, die du hinzufügst, und streamt nur Folgen, die du auswählst. In diesen Ablauf sind kein Podcast-Konto, kein Analyse-SDK, kein Empfehlungsprofil und keine automatische Verzeichnisabfrage eingebaut.</string>
     <string name="n1_min">&lt; 1 Min.</string>
     <string name="n1_min_2">1 Min.</string>
     <string name="min">%1$s Min.</string>
@@ -32,7 +32,7 @@
     <string name="move_up">Nach oben</string>
     <string name="move_down">Nach unten</string>
     <string name="remove_from_up_next">Aus „Als Nächstes“ entfernen</string>
-    <string name="queue_changes_are_applied_directly">Änderungen an der Warteschlange gelten direkt für die aktive Media3-Sitzung. Sable speichert keinen Wiedergabeverlauf.</string>
+    <string name="queue_changes_are_applied_directly">Änderungen an der Warteschlange gelten direkt für die aktive Media3-Sitzung. TenSeven speichert keinen Wiedergabeverlauf.</string>
     <string name="prev">Zurück</string>
     <string name="pause">Pause</string>
     <string name="next">Weiter</string>
@@ -44,7 +44,7 @@
     <string name="add_local_audio_to_the">Füge der Sammlung lokales Audio hinzu, bevor du eine Playlist erstellst.</string>
     <string name="cancel">Abbrechen</string>
     <string name="save_playlist">Playlist speichern</string>
-    <string name="playlists_contain_references_to_audio">Playlists enthalten Verweise auf Audiodateien, die du ausdrücklich zu Sable Media hinzugefügt hast. Sie bleiben lokal auf diesem Gerät.</string>
+    <string name="playlists_contain_references_to_audio">Playlists enthalten Verweise auf Audiodateien, die du ausdrücklich zu TenSeven Media hinzugefügt hast. Sie bleiben lokal auf diesem Gerät.</string>
     <string name="media_settings">Medieneinstellungen</string>
     <string name="start_screen">Startbildschirm</string>
     <string name="collection">Sammlung</string>
@@ -54,8 +54,8 @@
     <string name="show_mini_player">Mini-Player anzeigen</string>
     <string name="show_the_active_item_below">Zeigt das aktive Element unter Sammlung und Radio an.</string>
     <string name="keep_screen_awake_while_playing">Bildschirm bei Wiedergabe wach halten</string>
-    <string name="prevents_display_sleep_only_while">Verhindert den Display-Ruhezustand nur, solange Sable Media aktiv abspielt.</string>
-    <string name="these_preferences_are_stored_locally">Diese Einstellungen werden lokal gespeichert. Sable Media legt kein Cloud-Profil an und sendet keine Wiedergabeeinstellungen an einen Empfehlungsdienst.</string>
+    <string name="prevents_display_sleep_only_while">Verhindert den Display-Ruhezustand nur, solange TenSeven Media aktiv abspielt.</string>
+    <string name="these_preferences_are_stored_locally">Diese Einstellungen werden lokal gespeichert. TenSeven Media legt kein Cloud-Profil an und sendet keine Wiedergabeeinstellungen an einen Empfehlungsdienst.</string>
     <string name="now_playing">läuft gerade</string>
     <string name="close">Schließen</string>
     <string name="remove_from_collection">Aus der Sammlung entfernen?</string>
@@ -69,7 +69,7 @@
     <string name="podcast_feed_must_use_https">Der Podcast-Feed muss HTTPS verwenden.</string>
     <string name="podcast_feed_returned_http">Der Podcast-Feed lieferte HTTP %1$s.</string>
     <string name="podcast_feed_redirected_to_a">Der Podcast-Feed wurde auf eine Nicht-HTTPS-URL umgeleitet.</string>
-    <string name="podcast_feed_is_larger_than">Der Podcast-Feed ist größer als das Sicherheitslimit von Sable Media.</string>
+    <string name="podcast_feed_is_larger_than">Der Podcast-Feed ist größer als das Sicherheitslimit von TenSeven Media.</string>
     <string name="station_url_must_use_http">Die Sender-URL muss HTTP oder HTTPS verwenden.</string>
     <string name="connecting_to_the_fm_tuner">Verbindung zum UKW-Tuner…</string>
     <string name="scanning_the_band">Band wird durchsucht…</string>
@@ -89,7 +89,7 @@
     <string name="space_on_off_j_k">Leertaste an/aus · J/K Suchlauf · Shift+J/K ±0,1 · Alt+1-9 Favoriten · F Stern · O Ausgabe · M stumm · R Scan</string>
     <string name="fm_radio">UKW-Radio</string>
     <string name="not_available">Nicht verfügbar</string>
-    <string name="this_device_has_no_fm">Dieses Gerät hat keinen UKW-Tuner-Dienst, den Sable Media nutzen kann.</string>
+    <string name="this_device_has_no_fm">Dieses Gerät hat keinen UKW-Tuner-Dienst, den TenSeven Media nutzen kann.</string>
     <string name="fm_uses_wired_headphones_as">UKW nutzt kabelgebundene Kopfhörer als Antenne. Schließe sie zum Hören an; „Lautsprecher“ spielt dann über den Lautsprecher, während die Kopfhörer weiter stecken.</string>
     <string name="seek">◀ Suchen</string>
     <string name="turn_off">Ausschalten</string>
@@ -110,7 +110,7 @@
     <string name="local_music_or_radio">Lokale Musik oder Radio</string>
     <string name="untitled_audio">Audio ohne Titel</string>
     <string name="local_audio">Lokales Audio</string>
-    <string name="sable_media">Sable Media</string>
+    <string name="sable_media">TenSeven Media</string>
     <string name="music_podcasts_and_radio_in">Musik, Podcasts und Radio in einem privaten Wiedergabefluss.</string>
     <string name="search">"Suche  /"</string>
     <string name="up_next_q">"als Nächstes · %1$s  Q"</string>
@@ -120,7 +120,7 @@
     <string name="loading_local_collection">Lokale Sammlung wird geladen</string>
     <string name="indexing_saved_songs_artists_and">Gespeicherte Titel, Interpreten und Alben werden außerhalb des UI-Threads indexiert.</string>
     <string name="no_local_audio_yet">Noch kein lokales Audio</string>
-    <string name="choose_audio_with_android_s">Wähle Audio mit der Dokumentenauswahl von Android. Sable behält nur Zugriff auf Dateien, die du ausdrücklich auswählst.</string>
+    <string name="choose_audio_with_android_s">Wähle Audio mit der Dokumentenauswahl von Android. TenSeven behält nur Zugriff auf Dateien, die du ausdrücklich auswählst.</string>
     <string name="indexing_collection">Sammlung wird indexiert</string>
     <string name="preparing_songs_artists_albums_favorites">Titel, Interpreten, Alben, Favoriten und A–Z-Navigation werden vorbereitet.</string>
     <string name="no_matches_for">Keine Treffer für „%1$s“</string>
@@ -130,7 +130,7 @@
     <string name="create_playlist">Playlist erstellen</string>
     <string name="no_playlists_yet">Noch keine Playlists</string>
     <string name="no_matching_playlists">Keine passenden Playlists</string>
-    <string name="create_a_local_playlist_from">Erstelle eine lokale Playlist aus Audio, das schon in Sable Media ist.</string>
+    <string name="create_a_local_playlist_from">Erstelle eine lokale Playlist aus Audio, das schon in TenSeven Media ist.</string>
     <string name="n1_track">1 Titel</string>
     <string name="tracks">%1$s Titel</string>
     <string name="remove_from_favorites">Aus Favoriten entfernen ★</string>

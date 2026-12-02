@@ -4,7 +4,7 @@
 <resources>
     <string name="app_name" translatable="false">TenSeven Media</string>
     <string name="no_episodes_yet">No episodes yet</string>
-    <string name="add_an_rss_or_atom">Add an RSS or Atom feed. Sable Media contacts only feeds you explicitly subscribe to.</string>
+    <string name="add_an_rss_or_atom">Add an RSS or Atom feed. TenSeven Media contacts only feeds you explicitly subscribe to.</string>
     <string name="no_subscriptions">No subscriptions</string>
     <string name="paste_a_direct_podcast_feed">Paste a direct podcast feed URL below. There is no account, recommendation profile, or ambient directory lookup.</string>
     <string name="nothing_saved">Nothing saved</string>
@@ -24,7 +24,7 @@
     <string name="subscribe">Subscribe</string>
     <string name="working">Working…</string>
     <string name="network_model">network model</string>
-    <string name="sable_media_refreshes_only_feeds">Sable Media refreshes only feeds you add and streams only episodes you choose. No podcast account, analytics SDK, recommendation profile, or automatic directory query is built into this flow.</string>
+    <string name="sable_media_refreshes_only_feeds">TenSeven Media refreshes only feeds you add and streams only episodes you choose. No podcast account, analytics SDK, recommendation profile, or automatic directory query is built into this flow.</string>
     <string name="n1_min">&lt; 1 min</string>
     <string name="n1_min_2">1 min</string>
     <string name="min">%1$s min</string>
@@ -34,7 +34,7 @@
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
     <string name="remove_from_up_next">Remove from up next</string>
-    <string name="queue_changes_are_applied_directly">Queue changes are applied directly to the active Media3 session. Sable does not persist listening history.</string>
+    <string name="queue_changes_are_applied_directly">Queue changes are applied directly to the active Media3 session. TenSeven does not persist listening history.</string>
     <string name="prev">Prev</string>
     <string name="pause">Pause</string>
     <string name="next">Next</string>
@@ -46,7 +46,7 @@
     <string name="add_local_audio_to_the">Add local audio to the Collection before creating a playlist.</string>
     <string name="cancel">Cancel</string>
     <string name="save_playlist">Save playlist</string>
-    <string name="playlists_contain_references_to_audio">Playlists contain references to audio files you explicitly added to Sable Media. They stay local on this device.</string>
+    <string name="playlists_contain_references_to_audio">Playlists contain references to audio files you explicitly added to TenSeven Media. They stay local on this device.</string>
     <string name="media_settings">media settings</string>
     <string name="start_screen">start screen</string>
     <string name="collection">Collection</string>
@@ -56,12 +56,12 @@
     <string name="show_mini_player">Show mini player</string>
     <string name="show_the_active_item_below">Show the active item below Collection and Radio.</string>
     <string name="keep_screen_awake_while_playing">Keep screen awake while playing</string>
-    <string name="prevents_display_sleep_only_while">Prevents display sleep only while Sable Media is actively playing.</string>
-    <string name="these_preferences_are_stored_locally">These preferences are stored locally. Sable Media does not create a cloud profile or send playback preferences to a recommendation service.</string>
+    <string name="prevents_display_sleep_only_while">Prevents display sleep only while TenSeven Media is actively playing.</string>
+    <string name="these_preferences_are_stored_locally">These preferences are stored locally. TenSeven Media does not create a cloud profile or send playback preferences to a recommendation service.</string>
     <string name="now_playing">now playing</string>
     <string name="close">Close</string>
     <string name="remove_from_collection">Remove from collection?</string>
-    <string name="leaves_the_sable_media_collection">\"%1$s\" leaves the Sable Media collection, its playlists and favorites. The file stays on the device.</string>
+    <string name="leaves_the_sable_media_collection">\"%1$s\" leaves the TenSeven Media collection, its playlists and favorites. The file stays on the device.</string>
     <string name="remove">Remove</string>
     <string name="keep">Keep</string>
     <string name="live">live · %1$s</string>
@@ -71,7 +71,7 @@
     <string name="podcast_feed_must_use_https">Podcast feed must use HTTPS.</string>
     <string name="podcast_feed_returned_http">Podcast feed returned HTTP %1$s.</string>
     <string name="podcast_feed_redirected_to_a">Podcast feed redirected to a non-HTTPS URL.</string>
-    <string name="podcast_feed_is_larger_than">Podcast feed is larger than the Sable Media safety limit.</string>
+    <string name="podcast_feed_is_larger_than">Podcast feed is larger than the TenSeven Media safety limit.</string>
     <string name="station_url_must_use_http">Station URL must use HTTP or HTTPS.</string>
     <string name="connecting_to_the_fm_tuner">Connecting to the FM tuner…</string>
     <string name="scanning_the_band">Scanning the band…</string>
@@ -91,7 +91,7 @@
     <string name="space_on_off_j_k">Space on/off · J/K seek · Shift+J/K ±0.1 · Alt+1-9 presets · F star · O output · M mute · R scan</string>
     <string name="fm_radio">fm radio</string>
     <string name="not_available">Not available</string>
-    <string name="this_device_has_no_fm">This device has no FM tuner service Sable Media can use.</string>
+    <string name="this_device_has_no_fm">This device has no FM tuner service TenSeven Media can use.</string>
     <string name="fm_uses_wired_headphones_as">FM uses wired headphones as its antenna. Plug them in to listen; Speaker then plays through the speaker with the headphones still in.</string>
     <string name="seek">◀ Seek</string>
     <string name="turn_off">Turn off</string>
@@ -112,7 +112,7 @@
     <string name="local_music_or_radio">Local music or radio</string>
     <string name="untitled_audio">Untitled audio</string>
     <string name="local_audio">Local audio</string>
-    <string name="sable_media">Sable Media</string>
+    <string name="sable_media">TenSeven Media</string>
     <string name="music_podcasts_and_radio_in">Music, podcasts, and radio in one private playback flow.</string>
     <string name="search">"search  /"</string>
     <string name="up_next_q">"up next · %1$s  Q"</string>
@@ -122,7 +122,7 @@
     <string name="loading_local_collection">Loading local collection</string>
     <string name="indexing_saved_songs_artists_and">Indexing saved songs, artists, and albums off the UI thread.</string>
     <string name="no_local_audio_yet">No local audio yet</string>
-    <string name="choose_audio_with_android_s">Choose audio with Android\'s document picker. Sable keeps access only to files you explicitly select.</string>
+    <string name="choose_audio_with_android_s">Choose audio with Android\'s document picker. TenSeven keeps access only to files you explicitly select.</string>
     <string name="indexing_collection">Indexing collection</string>
     <string name="preparing_songs_artists_albums_favorites">Preparing songs, artists, albums, favorites, and A–Z navigation.</string>
     <string name="no_matches_for">No matches for \"%1$s\"</string>
@@ -132,7 +132,7 @@
     <string name="create_playlist">Create playlist</string>
     <string name="no_playlists_yet">No playlists yet</string>
     <string name="no_matching_playlists">No matching playlists</string>
-    <string name="create_a_local_playlist_from">Create a local playlist from audio already added to Sable Media.</string>
+    <string name="create_a_local_playlist_from">Create a local playlist from audio already added to TenSeven Media.</string>
     <string name="n1_track">1 track</string>
     <string name="tracks">%1$s tracks</string>
     <string name="remove_from_favorites">Remove from favorites ★</string>
@@ -175,7 +175,7 @@
     <string name="n1_audio_file_imported_from">1 audio file imported from folder.</string>
     <string name="audio_files_imported_from_folder">%1$s audio files imported from folder.</string>
     <string name="folder_import_failed_existing_collection">Folder import failed. Existing collection was not changed.</string>
-    <string name="removed_from_the_sable_media">Removed from the Sable Media collection.</string>
+    <string name="removed_from_the_sable_media">Removed from the TenSeven Media collection.</string>
     <string name="local_collection_is_still_loading">Local collection is still loading.</string>
     <string name="playlist_removed">Playlist removed.</string>
     <string name="this_playlist_has_no_available">This playlist has no available tracks.</string>

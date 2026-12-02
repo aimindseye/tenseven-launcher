@@ -2,7 +2,7 @@
 <!-- Dutch. Draft from the project owner (2026-10-29), checked against the English, not yet reviewed by a fluent speaker. Keys and placeholders must match values/strings.xml (MediaTextTest checks). -->
 <resources>
     <string name="no_episodes_yet">Nog geen afleveringen</string>
-    <string name="add_an_rss_or_atom">Voeg een RSS- of Atom-feed toe. Sable Media neemt alleen contact op met feeds waarop je je expliciet abonneert.</string>
+    <string name="add_an_rss_or_atom">Voeg een RSS- of Atom-feed toe. TenSeven Media neemt alleen contact op met feeds waarop je je expliciet abonneert.</string>
     <string name="no_subscriptions">Geen abonnementen</string>
     <string name="paste_a_direct_podcast_feed">Plak hieronder de directe URL van een podcastfeed. Er is geen account, aanbevelingsprofiel of automatische mapzoekopdracht.</string>
     <string name="nothing_saved">Niets opgeslagen</string>
@@ -22,7 +22,7 @@
     <string name="subscribe">Abonneren</string>
     <string name="working">Bezig…</string>
     <string name="network_model">netwerkmodel</string>
-    <string name="sable_media_refreshes_only_feeds">Sable Media vernieuwt alleen feeds die je toevoegt en streamt alleen afleveringen die je kiest. In deze flow zijn geen podcastaccount, analyse-SDK, aanbevelingsprofiel of automatische mapquery ingebouwd.</string>
+    <string name="sable_media_refreshes_only_feeds">TenSeven Media vernieuwt alleen feeds die je toevoegt en streamt alleen afleveringen die je kiest. In deze flow zijn geen podcastaccount, analyse-SDK, aanbevelingsprofiel of automatische mapquery ingebouwd.</string>
     <string name="n1_min">&lt; 1 min</string>
     <string name="n1_min_2">1 min</string>
     <string name="min">%1$s min</string>
@@ -32,7 +32,7 @@
     <string name="move_up">Omhoog</string>
     <string name="move_down">Omlaag</string>
     <string name="remove_from_up_next">Verwijderen uit hierna</string>
-    <string name="queue_changes_are_applied_directly">Wijzigingen in de wachtrij worden direct op de actieve Media3-sessie toegepast. Sable bewaart geen luistergeschiedenis.</string>
+    <string name="queue_changes_are_applied_directly">Wijzigingen in de wachtrij worden direct op de actieve Media3-sessie toegepast. TenSeven bewaart geen luistergeschiedenis.</string>
     <string name="prev">Vorige</string>
     <string name="pause">Pauze</string>
     <string name="next">Volgende</string>
@@ -44,7 +44,7 @@
     <string name="add_local_audio_to_the">Voeg lokale audio toe aan de Collectie voordat je een afspeellijst maakt.</string>
     <string name="cancel">Annuleren</string>
     <string name="save_playlist">Afspeellijst opslaan</string>
-    <string name="playlists_contain_references_to_audio">Afspeellijsten bevatten verwijzingen naar audiobestanden die je expliciet aan Sable Media hebt toegevoegd. Ze blijven lokaal op dit apparaat.</string>
+    <string name="playlists_contain_references_to_audio">Afspeellijsten bevatten verwijzingen naar audiobestanden die je expliciet aan TenSeven Media hebt toegevoegd. Ze blijven lokaal op dit apparaat.</string>
     <string name="media_settings">media-instellingen</string>
     <string name="start_screen">startscherm</string>
     <string name="collection">Collectie</string>
@@ -54,12 +54,12 @@
     <string name="show_mini_player">Miniplayer tonen</string>
     <string name="show_the_active_item_below">Toont het actieve item onder Collectie en Radio.</string>
     <string name="keep_screen_awake_while_playing">Scherm aan houden tijdens afspelen</string>
-    <string name="prevents_display_sleep_only_while">Voorkomt alleen dat het scherm in slaap valt zolang Sable Media actief afspeelt.</string>
-    <string name="these_preferences_are_stored_locally">Deze voorkeuren worden lokaal opgeslagen. Sable Media maakt geen cloudprofiel aan en stuurt geen afspeelvoorkeuren naar een aanbevelingsservice.</string>
+    <string name="prevents_display_sleep_only_while">Voorkomt alleen dat het scherm in slaap valt zolang TenSeven Media actief afspeelt.</string>
+    <string name="these_preferences_are_stored_locally">Deze voorkeuren worden lokaal opgeslagen. TenSeven Media maakt geen cloudprofiel aan en stuurt geen afspeelvoorkeuren naar een aanbevelingsservice.</string>
     <string name="now_playing">nu aan het afspelen</string>
     <string name="close">Sluiten</string>
     <string name="remove_from_collection">Uit collectie verwijderen?</string>
-    <string name="leaves_the_sable_media_collection">“%1$s” verdwijnt uit de Sable Media-collectie, de afspeellijsten en favorieten. Het bestand blijft op het apparaat.</string>
+    <string name="leaves_the_sable_media_collection">“%1$s” verdwijnt uit de TenSeven Media-collectie, de afspeellijsten en favorieten. Het bestand blijft op het apparaat.</string>
     <string name="remove">Verwijderen</string>
     <string name="keep">Behouden</string>
     <string name="live">live · %1$s</string>
@@ -69,7 +69,7 @@
     <string name="podcast_feed_must_use_https">De podcastfeed moet HTTPS gebruiken.</string>
     <string name="podcast_feed_returned_http">De podcastfeed gaf HTTP %1$s terug.</string>
     <string name="podcast_feed_redirected_to_a">De podcastfeed verwees door naar een niet-HTTPS-URL.</string>
-    <string name="podcast_feed_is_larger_than">De podcastfeed is groter dan de veiligheidslimiet van Sable Media.</string>
+    <string name="podcast_feed_is_larger_than">De podcastfeed is groter dan de veiligheidslimiet van TenSeven Media.</string>
     <string name="station_url_must_use_http">De zender-URL moet HTTP of HTTPS gebruiken.</string>
     <string name="connecting_to_the_fm_tuner">Verbinden met de FM-tuner…</string>
     <string name="scanning_the_band">De band scannen…</string>
@@ -89,7 +89,7 @@
     <string name="space_on_off_j_k">Spatie aan/uit · J/K zoeken · Shift+J/K ±0,1 · Alt+1-9 voorkeuzes · F ster · O uitvoer · M dempen · R scannen</string>
     <string name="fm_radio">fm-radio</string>
     <string name="not_available">Niet beschikbaar</string>
-    <string name="this_device_has_no_fm">Dit apparaat heeft geen FM-tunerservice die Sable Media kan gebruiken.</string>
+    <string name="this_device_has_no_fm">Dit apparaat heeft geen FM-tunerservice die TenSeven Media kan gebruiken.</string>
     <string name="fm_uses_wired_headphones_as">FM gebruikt een bedrade koptelefoon als antenne. Sluit die aan om te luisteren; Luidspreker speelt dan via de luidspreker terwijl de koptelefoon aangesloten blijft.</string>
     <string name="seek">◀ Zoeken</string>
     <string name="turn_off">Uitzetten</string>
@@ -110,7 +110,7 @@
     <string name="local_music_or_radio">Lokale muziek of radio</string>
     <string name="untitled_audio">Audio zonder titel</string>
     <string name="local_audio">Lokale audio</string>
-    <string name="sable_media">Sable Media</string>
+    <string name="sable_media">TenSeven Media</string>
     <string name="music_podcasts_and_radio_in">Muziek, podcasts en radio in één privé afspeelflow.</string>
     <string name="search">"zoeken  /"</string>
     <string name="up_next_q">"hierna · %1$s  Q"</string>
@@ -120,7 +120,7 @@
     <string name="loading_local_collection">Lokale collectie laden</string>
     <string name="indexing_saved_songs_artists_and">Opgeslagen nummers, artiesten en albums worden buiten de UI-thread geïndexeerd.</string>
     <string name="no_local_audio_yet">Nog geen lokale audio</string>
-    <string name="choose_audio_with_android_s">Kies audio met de documentkiezer van Android. Sable houdt alleen toegang tot bestanden die je expliciet selecteert.</string>
+    <string name="choose_audio_with_android_s">Kies audio met de documentkiezer van Android. TenSeven houdt alleen toegang tot bestanden die je expliciet selecteert.</string>
     <string name="indexing_collection">Collectie indexeren</string>
     <string name="preparing_songs_artists_albums_favorites">Nummers, artiesten, albums, favorieten en A–Z-navigatie voorbereiden.</string>
     <string name="no_matches_for">Geen resultaten voor “%1$s”</string>
@@ -130,7 +130,7 @@
     <string name="create_playlist">Afspeellijst maken</string>
     <string name="no_playlists_yet">Nog geen afspeellijsten</string>
     <string name="no_matching_playlists">Geen passende afspeellijsten</string>
-    <string name="create_a_local_playlist_from">Maak een lokale afspeellijst van audio die al in Sable Media staat.</string>
+    <string name="create_a_local_playlist_from">Maak een lokale afspeellijst van audio die al in TenSeven Media staat.</string>
     <string name="n1_track">1 nummer</string>
     <string name="tracks">%1$s nummers</string>
     <string name="remove_from_favorites">Verwijderen uit favorieten ★</string>
@@ -173,7 +173,7 @@
     <string name="n1_audio_file_imported_from">1 audiobestand uit de map geïmporteerd.</string>
     <string name="audio_files_imported_from_folder">%1$s audiobestanden uit de map geïmporteerd.</string>
     <string name="folder_import_failed_existing_collection">Map-import mislukt. De bestaande collectie is niet gewijzigd.</string>
-    <string name="removed_from_the_sable_media">Verwijderd uit de Sable Media-collectie.</string>
+    <string name="removed_from_the_sable_media">Verwijderd uit de TenSeven Media-collectie.</string>
     <string name="local_collection_is_still_loading">De lokale collectie wordt nog geladen.</string>
     <string name="playlist_removed">Afspeellijst verwijderd.</string>
     <string name="this_playlist_has_no_available">Deze afspeellijst heeft geen beschikbare nummers.</string>

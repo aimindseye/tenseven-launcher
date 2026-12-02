@@ -2,7 +2,7 @@
 <!-- Turkish. Draft from the project owner (2026-10-29), checked against the English, not yet reviewed by a fluent speaker. Keys and placeholders must match values/strings.xml (MediaTextTest checks). -->
 <resources>
     <string name="no_episodes_yet">Henüz bölüm yok</string>
-    <string name="add_an_rss_or_atom">Bir RSS veya Atom beslemesi ekleyin. Sable Media yalnızca açıkça abone olduğunuz beslemelere bağlanır.</string>
+    <string name="add_an_rss_or_atom">Bir RSS veya Atom beslemesi ekleyin. TenSeven Media yalnızca açıkça abone olduğunuz beslemelere bağlanır.</string>
     <string name="no_subscriptions">Abonelik yok</string>
     <string name="paste_a_direct_podcast_feed">Aşağıya doğrudan bir podcast beslemesi URL\'si yapıştırın. Hesap, öneri profili veya otomatik dizin sorgusu yoktur.</string>
     <string name="nothing_saved">Kaydedilen yok</string>
@@ -22,7 +22,7 @@
     <string name="subscribe">Abone ol</string>
     <string name="working">Çalışıyor…</string>
     <string name="network_model">ağ modeli</string>
-    <string name="sable_media_refreshes_only_feeds">Sable Media yalnızca sizin eklediğiniz beslemeleri yeniler ve yalnızca sizin seçtiğiniz bölümleri yayınlar. Bu akışta podcast hesabı, analiz SDK\'sı, öneri profili veya otomatik dizin sorgusu yoktur.</string>
+    <string name="sable_media_refreshes_only_feeds">TenSeven Media yalnızca sizin eklediğiniz beslemeleri yeniler ve yalnızca sizin seçtiğiniz bölümleri yayınlar. Bu akışta podcast hesabı, analiz SDK\'sı, öneri profili veya otomatik dizin sorgusu yoktur.</string>
     <string name="n1_min">&lt; 1 dk</string>
     <string name="n1_min_2">1 dk</string>
     <string name="min">%1$s dk</string>
@@ -32,7 +32,7 @@
     <string name="move_up">Yukarı taşı</string>
     <string name="move_down">Aşağı taşı</string>
     <string name="remove_from_up_next">Sıradakilerden kaldır</string>
-    <string name="queue_changes_are_applied_directly">Sıra değişiklikleri doğrudan etkin Media3 oturumuna uygulanır. Sable dinleme geçmişini saklamaz.</string>
+    <string name="queue_changes_are_applied_directly">Sıra değişiklikleri doğrudan etkin Media3 oturumuna uygulanır. TenSeven dinleme geçmişini saklamaz.</string>
     <string name="prev">Önceki</string>
     <string name="pause">Duraklat</string>
     <string name="next">Sonraki</string>
@@ -44,7 +44,7 @@
     <string name="add_local_audio_to_the">Çalma listesi oluşturmadan önce Koleksiyon\'a yerel ses ekleyin.</string>
     <string name="cancel">İptal</string>
     <string name="save_playlist">Çalma listesini kaydet</string>
-    <string name="playlists_contain_references_to_audio">Çalma listeleri, Sable Media\'ya açıkça eklediğiniz ses dosyalarına başvurular içerir. Bu cihazda yerel kalırlar.</string>
+    <string name="playlists_contain_references_to_audio">Çalma listeleri, TenSeven Media\'ya açıkça eklediğiniz ses dosyalarına başvurular içerir. Bu cihazda yerel kalırlar.</string>
     <string name="media_settings">medya ayarları</string>
     <string name="start_screen">başlangıç ekranı</string>
     <string name="collection">Koleksiyon</string>
@@ -54,12 +54,12 @@
     <string name="show_mini_player">Mini oynatıcıyı göster</string>
     <string name="show_the_active_item_below">Etkin öğeyi Koleksiyon ve Radyo\'nun altında göster.</string>
     <string name="keep_screen_awake_while_playing">Oynatırken ekranı açık tut</string>
-    <string name="prevents_display_sleep_only_while">Ekran uykusunu yalnızca Sable Media etkin olarak çalarken engeller.</string>
-    <string name="these_preferences_are_stored_locally">Bu tercihler yerel olarak saklanır. Sable Media bulut profili oluşturmaz veya oynatma tercihlerini bir öneri hizmetine göndermez.</string>
+    <string name="prevents_display_sleep_only_while">Ekran uykusunu yalnızca TenSeven Media etkin olarak çalarken engeller.</string>
+    <string name="these_preferences_are_stored_locally">Bu tercihler yerel olarak saklanır. TenSeven Media bulut profili oluşturmaz veya oynatma tercihlerini bir öneri hizmetine göndermez.</string>
     <string name="now_playing">şimdi çalıyor</string>
     <string name="close">Kapat</string>
     <string name="remove_from_collection">Koleksiyondan kaldırılsın mı?</string>
-    <string name="leaves_the_sable_media_collection">\"%1$s\", Sable Media koleksiyonundan, çalma listelerinden ve favorilerden çıkarılır. Dosya cihazda kalır.</string>
+    <string name="leaves_the_sable_media_collection">\"%1$s\", TenSeven Media koleksiyonundan, çalma listelerinden ve favorilerden çıkarılır. Dosya cihazda kalır.</string>
     <string name="remove">Kaldır</string>
     <string name="keep">Tut</string>
     <string name="live">canlı · %1$s</string>
@@ -69,7 +69,7 @@
     <string name="podcast_feed_must_use_https">Podcast beslemesi HTTPS kullanmalıdır.</string>
     <string name="podcast_feed_returned_http">Podcast beslemesi HTTP %1$s döndürdü.</string>
     <string name="podcast_feed_redirected_to_a">Podcast beslemesi HTTPS olmayan bir URL\'ye yönlendirildi.</string>
-    <string name="podcast_feed_is_larger_than">Podcast beslemesi Sable Media güvenlik sınırından büyük.</string>
+    <string name="podcast_feed_is_larger_than">Podcast beslemesi TenSeven Media güvenlik sınırından büyük.</string>
     <string name="station_url_must_use_http">İstasyon URL\'si HTTP veya HTTPS kullanmalıdır.</string>
     <string name="connecting_to_the_fm_tuner">FM alıcısına bağlanılıyor…</string>
     <string name="scanning_the_band">Bant taranıyor…</string>
@@ -89,7 +89,7 @@
     <string name="space_on_off_j_k">Boşluk aç/kapat · J/K arama · Shift+J/K ±0,1 · Alt+1-9 ön ayarlar · F yıldız · O çıkış · M sessiz · R tara</string>
     <string name="fm_radio">fm radyo</string>
     <string name="not_available">Kullanılamıyor</string>
-    <string name="this_device_has_no_fm">Bu cihazda Sable Media\'nın kullanabileceği bir FM alıcı hizmeti yok.</string>
+    <string name="this_device_has_no_fm">Bu cihazda TenSeven Media\'nın kullanabileceği bir FM alıcı hizmeti yok.</string>
     <string name="fm_uses_wired_headphones_as">FM, kablolu kulaklığı anten olarak kullanır. Dinlemek için takın; Hoparlör seçilirse kulaklık takılıyken ses hoparlörden çalar.</string>
     <string name="seek">◀ Ara</string>
     <string name="turn_off">Kapat</string>
@@ -110,7 +110,7 @@
     <string name="local_music_or_radio">Yerel müzik veya radyo</string>
     <string name="untitled_audio">Başlıksız ses</string>
     <string name="local_audio">Yerel ses</string>
-    <string name="sable_media">Sable Media</string>
+    <string name="sable_media">TenSeven Media</string>
     <string name="music_podcasts_and_radio_in">Müzik, podcast\'ler ve radyo tek bir gizli oynatma akışında.</string>
     <string name="search">"ara  /"</string>
     <string name="up_next_q">"sıradaki · %1$s  Q"</string>
@@ -120,7 +120,7 @@
     <string name="loading_local_collection">Yerel koleksiyon yükleniyor</string>
     <string name="indexing_saved_songs_artists_and">Kaydedilen şarkılar, sanatçılar ve albümler arayüz iş parçacığı dışında dizinleniyor.</string>
     <string name="no_local_audio_yet">Henüz yerel ses yok</string>
-    <string name="choose_audio_with_android_s">Android\'in belge seçicisiyle ses seçin. Sable yalnızca açıkça seçtiğiniz dosyalara erişimi korur.</string>
+    <string name="choose_audio_with_android_s">Android\'in belge seçicisiyle ses seçin. TenSeven yalnızca açıkça seçtiğiniz dosyalara erişimi korur.</string>
     <string name="indexing_collection">Koleksiyon dizinleniyor</string>
     <string name="preparing_songs_artists_albums_favorites">Şarkılar, sanatçılar, albümler, favoriler ve A–Z gezinmesi hazırlanıyor.</string>
     <string name="no_matches_for">\"%1$s\" için eşleşme yok</string>
@@ -130,7 +130,7 @@
     <string name="create_playlist">Çalma listesi oluştur</string>
     <string name="no_playlists_yet">Henüz çalma listesi yok</string>
     <string name="no_matching_playlists">Eşleşen çalma listesi yok</string>
-    <string name="create_a_local_playlist_from">Sable Media\'ya eklenmiş seslerden yerel bir çalma listesi oluşturun.</string>
+    <string name="create_a_local_playlist_from">TenSeven Media\'ya eklenmiş seslerden yerel bir çalma listesi oluşturun.</string>
     <string name="n1_track">1 parça</string>
     <string name="tracks">%1$s parça</string>
     <string name="remove_from_favorites">Favorilerden kaldır ★</string>
@@ -173,7 +173,7 @@
     <string name="n1_audio_file_imported_from">Klasörden 1 ses dosyası içe aktarıldı.</string>
     <string name="audio_files_imported_from_folder">Klasörden %1$s ses dosyası içe aktarıldı.</string>
     <string name="folder_import_failed_existing_collection">Klasör içe aktarma başarısız oldu. Mevcut koleksiyon değiştirilmedi.</string>
-    <string name="removed_from_the_sable_media">Sable Media koleksiyonundan kaldırıldı.</string>
+    <string name="removed_from_the_sable_media">TenSeven Media koleksiyonundan kaldırıldı.</string>
     <string name="local_collection_is_still_loading">Yerel koleksiyon hâlâ yükleniyor.</string>
     <string name="playlist_removed">Çalma listesi kaldırıldı.</string>
     <string name="this_playlist_has_no_available">Bu çalma listesinde kullanılabilir parça yok.</string>

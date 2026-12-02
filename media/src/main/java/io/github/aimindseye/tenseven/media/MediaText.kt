@@ -51,7 +51,7 @@ object MediaText {
             "fm_stop_recording" to "■ Stop recording",
             "no_episodes_yet" to "No episodes yet",
             "add_an_rss_or_atom" to
-                "Add an RSS or Atom feed. Sable Media contacts only feeds you explicitly " +
+                "Add an RSS or Atom feed. TenSeven Media contacts only feeds you explicitly " +
                 "subscribe to.",
             "no_subscriptions" to "No subscriptions",
             "paste_a_direct_podcast_feed" to
@@ -77,7 +77,7 @@ object MediaText {
             "working" to "Working…",
             "network_model" to "network model",
             "sable_media_refreshes_only_feeds" to
-                "Sable Media refreshes only feeds you add and streams only episodes you choose. " +
+                "TenSeven Media refreshes only feeds you add and streams only episodes you choose. " +
                 "No podcast account, analytics SDK, recommendation profile, or automatic " +
                 "directory query is built into this flow.",
             "n1_min" to "< 1 min",
@@ -91,7 +91,7 @@ object MediaText {
             "move_down" to "Move down",
             "remove_from_up_next" to "Remove from up next",
             "queue_changes_are_applied_directly" to
-                "Queue changes are applied directly to the active Media3 session. Sable does not " +
+                "Queue changes are applied directly to the active Media3 session. TenSeven does not " +
                 "persist listening history.",
             "prev" to "Prev",
             "pause" to "Pause",
@@ -106,7 +106,7 @@ object MediaText {
             "cancel" to "Cancel",
             "save_playlist" to "Save playlist",
             "playlists_contain_references_to_audio" to
-                "Playlists contain references to audio files you explicitly added to Sable " +
+                "Playlists contain references to audio files you explicitly added to TenSeven " +
                 "Media. They stay local on this device.",
             "media_settings" to "media settings",
             "start_screen" to "start screen",
@@ -118,15 +118,15 @@ object MediaText {
             "show_the_active_item_below" to "Show the active item below Collection and Radio.",
             "keep_screen_awake_while_playing" to "Keep screen awake while playing",
             "prevents_display_sleep_only_while" to
-                "Prevents display sleep only while Sable Media is actively playing.",
+                "Prevents display sleep only while TenSeven Media is actively playing.",
             "these_preferences_are_stored_locally" to
-                "These preferences are stored locally. Sable Media does not create a cloud " +
+                "These preferences are stored locally. TenSeven Media does not create a cloud " +
                 "profile or send playback preferences to a recommendation service.",
             "now_playing" to "now playing",
             "close" to "Close",
             "remove_from_collection" to "Remove from collection?",
             "leaves_the_sable_media_collection" to
-                "\"%1\$s\" leaves the Sable Media collection, its playlists and favorites. The " +
+                "\"%1\$s\" leaves the TenSeven Media collection, its playlists and favorites. The " +
                 "file stays on the device.",
             "remove" to "Remove",
             "keep" to "Keep",
@@ -138,7 +138,7 @@ object MediaText {
             "podcast_feed_returned_http" to "Podcast feed returned HTTP %1\$s.",
             "podcast_feed_redirected_to_a" to "Podcast feed redirected to a non-HTTPS URL.",
             "podcast_feed_is_larger_than" to
-                "Podcast feed is larger than the Sable Media safety limit.",
+                "Podcast feed is larger than the TenSeven Media safety limit.",
             "station_url_must_use_http" to "Station URL must use HTTP or HTTPS.",
             "connecting_to_the_fm_tuner" to "Connecting to the FM tuner…",
             "scanning_the_band" to "Scanning the band…",
@@ -160,7 +160,7 @@ object MediaText {
                 "· M mute · R scan",
             "fm_radio" to "fm radio",
             "not_available" to "Not available",
-            "this_device_has_no_fm" to "This device has no FM tuner service Sable Media can use.",
+            "this_device_has_no_fm" to "This device has no FM tuner service TenSeven Media can use.",
             "fm_uses_wired_headphones_as" to
                 "FM uses wired headphones as its antenna. Plug them in to listen; Speaker then " +
                 "plays through the speaker with the headphones still in.",
@@ -184,7 +184,7 @@ object MediaText {
             "local_music_or_radio" to "Local music or radio",
             "untitled_audio" to "Untitled audio",
             "local_audio" to "Local audio",
-            "sable_media" to "Sable Media",
+            "sable_media" to "TenSeven Media",
             "music_podcasts_and_radio_in" to
                 "Music, podcasts, and radio in one private playback flow.",
             "search" to "search  /",
@@ -198,7 +198,7 @@ object MediaText {
                 "Indexing saved songs, artists, and albums off the UI thread.",
             "no_local_audio_yet" to "No local audio yet",
             "choose_audio_with_android_s" to
-                "Choose audio with Android's document picker. Sable keeps access only to files " +
+                "Choose audio with Android's document picker. TenSeven keeps access only to files " +
                 "you explicitly select.",
             "indexing_collection" to "Indexing collection",
             "preparing_songs_artists_albums_favorites" to
@@ -213,7 +213,7 @@ object MediaText {
             "no_playlists_yet" to "No playlists yet",
             "no_matching_playlists" to "No matching playlists",
             "create_a_local_playlist_from" to
-                "Create a local playlist from audio already added to Sable Media.",
+                "Create a local playlist from audio already added to TenSeven Media.",
             "n1_track" to "1 track",
             "tracks" to "%1\$s tracks",
             "remove_from_favorites" to "Remove from favorites ★",
@@ -263,7 +263,7 @@ object MediaText {
             "audio_files_imported_from_folder" to "%1\$s audio files imported from folder.",
             "folder_import_failed_existing_collection" to
                 "Folder import failed. Existing collection was not changed.",
-            "removed_from_the_sable_media" to "Removed from the Sable Media collection.",
+            "removed_from_the_sable_media" to "Removed from the TenSeven Media collection.",
             "local_collection_is_still_loading" to "Local collection is still loading.",
             "playlist_removed" to "Playlist removed.",
             "this_playlist_has_no_available" to "This playlist has no available tracks.",

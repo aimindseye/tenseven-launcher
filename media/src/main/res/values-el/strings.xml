@@ -2,7 +2,7 @@
 <!-- Greek. Draft from the project owner (2026-10-29), checked against the English, not yet reviewed by a fluent speaker. Keys and placeholders must match values/strings.xml (MediaTextTest checks). -->
 <resources>
     <string name="no_episodes_yet">Δεν υπάρχουν ακόμη επεισόδια</string>
-    <string name="add_an_rss_or_atom">Προσθέστε μια ροή RSS ή Atom. Το Sable Media επικοινωνεί μόνο με ροές στις οποίες έχετε εγγραφεί ρητά.</string>
+    <string name="add_an_rss_or_atom">Προσθέστε μια ροή RSS ή Atom. Το TenSeven Media επικοινωνεί μόνο με ροές στις οποίες έχετε εγγραφεί ρητά.</string>
     <string name="no_subscriptions">Καμία συνδρομή</string>
     <string name="paste_a_direct_podcast_feed">Επικολλήστε παρακάτω ένα άμεσο URL ροής podcast. Δεν υπάρχει λογαριασμός, προφίλ προτάσεων ή αυτόματη αναζήτηση καταλόγου.</string>
     <string name="nothing_saved">Τίποτα αποθηκευμένο</string>
@@ -22,7 +22,7 @@
     <string name="subscribe">Εγγραφή</string>
     <string name="working">Σε εξέλιξη…</string>
     <string name="network_model">μοντέλο δικτύου</string>
-    <string name="sable_media_refreshes_only_feeds">Το Sable Media ανανεώνει μόνο ροές που προσθέτετε και κάνει ροή μόνο επεισοδίων που επιλέγετε. Δεν περιλαμβάνεται λογαριασμός podcast, SDK ανάλυσης, προφίλ προτάσεων ή αυτόματο ερώτημα καταλόγου σε αυτή τη ροή.</string>
+    <string name="sable_media_refreshes_only_feeds">Το TenSeven Media ανανεώνει μόνο ροές που προσθέτετε και κάνει ροή μόνο επεισοδίων που επιλέγετε. Δεν περιλαμβάνεται λογαριασμός podcast, SDK ανάλυσης, προφίλ προτάσεων ή αυτόματο ερώτημα καταλόγου σε αυτή τη ροή.</string>
     <string name="n1_min">&lt; 1 λεπτό</string>
     <string name="n1_min_2">1 λεπτό</string>
     <string name="min">%1$s λεπτά</string>
@@ -32,7 +32,7 @@
     <string name="move_up">Μετακίνηση πάνω</string>
     <string name="move_down">Μετακίνηση κάτω</string>
     <string name="remove_from_up_next">Αφαίρεση από τα επόμενα</string>
-    <string name="queue_changes_are_applied_directly">Οι αλλαγές στην ουρά εφαρμόζονται απευθείας στην ενεργή συνεδρία Media3. Το Sable δεν διατηρεί ιστορικό ακρόασης.</string>
+    <string name="queue_changes_are_applied_directly">Οι αλλαγές στην ουρά εφαρμόζονται απευθείας στην ενεργή συνεδρία Media3. Το TenSeven δεν διατηρεί ιστορικό ακρόασης.</string>
     <string name="prev">Προηγ.</string>
     <string name="pause">Παύση</string>
     <string name="next">Επόμενο</string>
@@ -44,7 +44,7 @@
     <string name="add_local_audio_to_the">Προσθέστε τοπικό ήχο στη Συλλογή πριν δημιουργήσετε λίστα αναπαραγωγής.</string>
     <string name="cancel">Ακύρωση</string>
     <string name="save_playlist">Αποθήκευση λίστας αναπαραγωγής</string>
-    <string name="playlists_contain_references_to_audio">Οι λίστες αναπαραγωγής περιέχουν αναφορές σε αρχεία ήχου που προσθέσατε ρητά στο Sable Media. Παραμένουν τοπικά σε αυτή τη συσκευή.</string>
+    <string name="playlists_contain_references_to_audio">Οι λίστες αναπαραγωγής περιέχουν αναφορές σε αρχεία ήχου που προσθέσατε ρητά στο TenSeven Media. Παραμένουν τοπικά σε αυτή τη συσκευή.</string>
     <string name="media_settings">ρυθμίσεις πολυμέσων</string>
     <string name="start_screen">αρχική οθόνη</string>
     <string name="collection">Συλλογή</string>
@@ -54,12 +54,12 @@
     <string name="show_mini_player">Εμφάνιση μίνι αναπαραγωγέα</string>
     <string name="show_the_active_item_below">Εμφάνιση του ενεργού στοιχείου κάτω από τη Συλλογή και το Ραδιόφωνο.</string>
     <string name="keep_screen_awake_while_playing">Διατήρηση οθόνης ενεργής κατά την αναπαραγωγή</string>
-    <string name="prevents_display_sleep_only_while">Αποτρέπει την αναστολή της οθόνης μόνο όσο το Sable Media παίζει ενεργά.</string>
-    <string name="these_preferences_are_stored_locally">Αυτές οι προτιμήσεις αποθηκεύονται τοπικά. Το Sable Media δεν δημιουργεί προφίλ στο cloud και δεν στέλνει προτιμήσεις αναπαραγωγής σε υπηρεσία προτάσεων.</string>
+    <string name="prevents_display_sleep_only_while">Αποτρέπει την αναστολή της οθόνης μόνο όσο το TenSeven Media παίζει ενεργά.</string>
+    <string name="these_preferences_are_stored_locally">Αυτές οι προτιμήσεις αποθηκεύονται τοπικά. Το TenSeven Media δεν δημιουργεί προφίλ στο cloud και δεν στέλνει προτιμήσεις αναπαραγωγής σε υπηρεσία προτάσεων.</string>
     <string name="now_playing">παίζει τώρα</string>
     <string name="close">Κλείσιμο</string>
     <string name="remove_from_collection">Αφαίρεση από τη συλλογή;</string>
-    <string name="leaves_the_sable_media_collection">Το «%1$s» αφαιρείται από τη συλλογή του Sable Media, τις λίστες αναπαραγωγής και τα αγαπημένα της. Το αρχείο παραμένει στη συσκευή.</string>
+    <string name="leaves_the_sable_media_collection">Το «%1$s» αφαιρείται από τη συλλογή του TenSeven Media, τις λίστες αναπαραγωγής και τα αγαπημένα της. Το αρχείο παραμένει στη συσκευή.</string>
     <string name="remove">Αφαίρεση</string>
     <string name="keep">Διατήρηση</string>
     <string name="live">ζωντανά · %1$s</string>
@@ -69,7 +69,7 @@
     <string name="podcast_feed_must_use_https">Η ροή podcast πρέπει να χρησιμοποιεί HTTPS.</string>
     <string name="podcast_feed_returned_http">Η ροή podcast επέστρεψε HTTP %1$s.</string>
     <string name="podcast_feed_redirected_to_a">Η ροή podcast ανακατευθύνθηκε σε URL χωρίς HTTPS.</string>
-    <string name="podcast_feed_is_larger_than">Η ροή podcast είναι μεγαλύτερη από το όριο ασφαλείας του Sable Media.</string>
+    <string name="podcast_feed_is_larger_than">Η ροή podcast είναι μεγαλύτερη από το όριο ασφαλείας του TenSeven Media.</string>
     <string name="station_url_must_use_http">Το URL σταθμού πρέπει να χρησιμοποιεί HTTP ή HTTPS.</string>
     <string name="connecting_to_the_fm_tuner">Σύνδεση με τον δέκτη FM…</string>
     <string name="scanning_the_band">Σάρωση της ζώνης…</string>
@@ -89,7 +89,7 @@
     <string name="space_on_off_j_k">Space ενεργ./απενεργ. · J/K αναζήτηση · Shift+J/K ±0,1 · Alt+1-9 προρυθμίσεις · F αστέρι · O έξοδος · M σίγαση · R σάρωση</string>
     <string name="fm_radio">ραδιόφωνο fm</string>
     <string name="not_available">Μη διαθέσιμο</string>
-    <string name="this_device_has_no_fm">Αυτή η συσκευή δεν διαθέτει υπηρεσία δέκτη FM που μπορεί να χρησιμοποιήσει το Sable Media.</string>
+    <string name="this_device_has_no_fm">Αυτή η συσκευή δεν διαθέτει υπηρεσία δέκτη FM που μπορεί να χρησιμοποιήσει το TenSeven Media.</string>
     <string name="fm_uses_wired_headphones_as">Το FM χρησιμοποιεί τα ενσύρματα ακουστικά ως κεραία. Συνδέστε τα για να ακούσετε· το Ηχείο παίζει τότε από το ηχείο με τα ακουστικά συνδεδεμένα.</string>
     <string name="seek">◀ Αναζήτηση</string>
     <string name="turn_off">Απενεργοποίηση</string>
@@ -110,7 +110,7 @@
     <string name="local_music_or_radio">Τοπική μουσική ή ραδιόφωνο</string>
     <string name="untitled_audio">Ήχος χωρίς τίτλο</string>
     <string name="local_audio">Τοπικός ήχος</string>
-    <string name="sable_media">Sable Media</string>
+    <string name="sable_media">TenSeven Media</string>
     <string name="music_podcasts_and_radio_in">Μουσική, podcast και ραδιόφωνο σε μία ιδιωτική ροή αναπαραγωγής.</string>
     <string name="search">"αναζήτηση  /"</string>
     <string name="up_next_q">"επόμενα · %1$s  Q"</string>
@@ -120,7 +120,7 @@
     <string name="loading_local_collection">Φόρτωση τοπικής συλλογής</string>
     <string name="indexing_saved_songs_artists_and">Ευρετηρίαση αποθηκευμένων τραγουδιών, καλλιτεχνών και άλμπουμ εκτός του νήματος διεπαφής.</string>
     <string name="no_local_audio_yet">Δεν υπάρχει ακόμη τοπικός ήχος</string>
-    <string name="choose_audio_with_android_s">Επιλέξτε ήχο με τον επιλογέα εγγράφων του Android. Το Sable κρατά πρόσβαση μόνο στα αρχεία που επιλέγετε ρητά.</string>
+    <string name="choose_audio_with_android_s">Επιλέξτε ήχο με τον επιλογέα εγγράφων του Android. Το TenSeven κρατά πρόσβαση μόνο στα αρχεία που επιλέγετε ρητά.</string>
     <string name="indexing_collection">Ευρετηρίαση συλλογής</string>
     <string name="preparing_songs_artists_albums_favorites">Προετοιμασία τραγουδιών, καλλιτεχνών, άλμπουμ, αγαπημένων και πλοήγησης Α–Ω.</string>
     <string name="no_matches_for">Δεν βρέθηκαν αποτελέσματα για «%1$s»</string>
@@ -130,7 +130,7 @@
     <string name="create_playlist">Δημιουργία λίστας αναπαραγωγής</string>
     <string name="no_playlists_yet">Δεν υπάρχουν ακόμη λίστες αναπαραγωγής</string>
     <string name="no_matching_playlists">Καμία αντίστοιχη λίστα αναπαραγωγής</string>
-    <string name="create_a_local_playlist_from">Δημιουργήστε μια τοπική λίστα αναπαραγωγής από ήχο που έχει ήδη προστεθεί στο Sable Media.</string>
+    <string name="create_a_local_playlist_from">Δημιουργήστε μια τοπική λίστα αναπαραγωγής από ήχο που έχει ήδη προστεθεί στο TenSeven Media.</string>
     <string name="n1_track">1 κομμάτι</string>
     <string name="tracks">%1$s κομμάτια</string>
     <string name="remove_from_favorites">Αφαίρεση από τα αγαπημένα ★</string>
@@ -173,7 +173,7 @@
     <string name="n1_audio_file_imported_from">Εισήχθη 1 αρχείο ήχου από τον φάκελο.</string>
     <string name="audio_files_imported_from_folder">Εισήχθησαν %1$s αρχεία ήχου από τον φάκελο.</string>
     <string name="folder_import_failed_existing_collection">Η εισαγωγή φακέλου απέτυχε. Η υπάρχουσα συλλογή δεν άλλαξε.</string>
-    <string name="removed_from_the_sable_media">Αφαιρέθηκε από τη συλλογή του Sable Media.</string>
+    <string name="removed_from_the_sable_media">Αφαιρέθηκε από τη συλλογή του TenSeven Media.</string>
     <string name="local_collection_is_still_loading">Η τοπική συλλογή φορτώνει ακόμη.</string>
     <string name="playlist_removed">Η λίστα αναπαραγωγής αφαιρέθηκε.</string>
     <string name="this_playlist_has_no_available">Αυτή η λίστα αναπαραγωγής δεν έχει διαθέσιμα κομμάτια.</string>
