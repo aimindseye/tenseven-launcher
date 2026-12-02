@@ -262,7 +262,7 @@ actions that came from the MinkLauncher Magic Box; the rest narrow the search an
 
 ## Themes, extras, lock and backup
 
-Launcher Settings provides themes, theme-file import/export, wallpapers, icon/grid choices,
+Launcher Settings provides themes, theme-file import/export, the Home background (wallpaper or black), icon/grid choices,
 extras and backup/restore. Notes, Tasks/Remind and Calc Plus keep their own local data; these
 are distinct from Command's send-to-another-app note/to-do actions described above.
 Optional games and Sound Profiles follow the launcher theme.
@@ -302,7 +302,7 @@ Android permission grants, widget IDs or a live screen-capture consent session.
 ## Theme files
 
 A theme file is a small text file (JSON, under 64 KB) named like `ocean.tenseventheme.json`. It is only read as data: it
-can set colours and a wallpaper, and nothing in it is ever run. Only `format`, `version`, `name`, `mode` and `accent`
+can set colours, and nothing in it is ever run. Only `format`, `version`, `name`, `mode` and `accent`
 are required; the rest take the defaults of the mode.
 
 ```json
@@ -314,12 +314,11 @@ are required; the rest take the defaults of the mode.
   "accent": "#00A8DF",
   "onAccent": "#FFFFFF",
   "palette": { "background": "#001018", "card": "#0B1A22", "tile": "#122632", "line": "#1E3A48",
-               "text": "#FFFFFF", "muted": "#9EB4C0", "dim": "#5B7280" },
-  "wallpaper": { "top": "#1F6FEB", "bottom": "#9CD3FF", "glow": "#FFF4C2", "ridge": "#0B3C8C", "seed": 11 }
+               "text": "#FFFFFF", "muted": "#9EB4C0", "dim": "#5B7280" }
 }
 ```
 
-- `mode` is `dark`, `light` or `follow-system`. Colours are `#RRGGBB`. `seed` (0 to 9999) shapes the wallpaper ridges.
+- `mode` is `dark`, `light` or `follow-system`. Colours are `#RRGGBB`. A `wallpaper` entry in an older file is ignored; the background is chosen in Launcher Settings (Wallpaper background on: your Android wallpaper behind Home and the lock screen; off: plain black).
 - Tenseven refuses a file whose text, muted or accent colour would be hard to see: text needs a contrast of 4.5 on the
   background, muted and accent 3, and `onAccent` 2.5 on the accent.
 - Up to 12 imported themes are kept. They are saved with a backup. Check the preview before applying a theme.

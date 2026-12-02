@@ -314,7 +314,7 @@ private val launcherPageBody: @Composable (
         when (destination) {
             "permissions" -> "Permissions"
             "appearance_home" -> "Appearance & Home"
-            "themes" -> "Other Themes, Wallpapers"
+            "themes" -> "Other themes"
             "lock" -> "Lock screen"
             "optional_apps" -> "Optional apps"
             else -> "Advanced"
@@ -334,8 +334,6 @@ private val launcherPageBody: @Composable (
             "themes" -> {
                 Section("Additional themes")
                 ThemeSection(state)
-                Section("Wallpapers")
-                WallpaperSection(state)
             }
 
             "lock" -> {
@@ -406,6 +404,7 @@ private val launcherAppearancePage: @Composable (
     StartStateRepository,
     (String) -> Unit,
 ) -> Unit = { state, select ->
+    val context = androidx.compose.ui.platform.LocalContext.current
     Section("Home readability")
     Settings2ReadabilityOptions(state)
     Section("Icons & layout")
@@ -414,11 +413,19 @@ private val launcherAppearancePage: @Composable (
     Text("Touch and hold empty space on Home, or press Menu, to add standard Android widgets.")
     Section("Keyboard & search")
     launcherKeyboardSection(state)
-    Section("Theme & wallpapers")
+    Section("Background & theme")
     var wallpaper by remember { mutableStateOf(state.loadHomeWallpaper()) }
-    SwitchRow("Show Android wallpaper", "Use the current Android Home wallpaper", wallpaper) {
+    SwitchRow("Wallpaper background", "Home and the lock screen show your Android wallpaper. Off: plain black.", wallpaper) {
         wallpaper = it
         state.saveHomeWallpaper(it)
+    }
+    Card("Change wallpaper", "Open Android's wallpaper picker", false) {
+        runCatching {
+            context.startActivity(
+                Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), "Change wallpaper")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
     }
     Settings2AppearanceChoices(state) { select("themes") }
 }
@@ -826,15 +833,15 @@ internal fun Settings2AppearanceChoices(
     }
     Card(
         "TenSeven default",
-        "Black background, white text and blue selection. Preserves saved wallpaper images.",
+        "Black background, white text and blue selection.",
         !customSelected,
     ) {
         state.saveAppearance(null, null)
         customSelected = false
     }
     Card(
-        "Other Themes, Wallpapers",
-        "Open optional themes, Android colors and saved wallpapers",
+        "Other themes",
+        "Open optional themes and Android colors",
         customSelected,
     ) {
         // The Home Settings caller supplies a subpage callback. Legacy single-step

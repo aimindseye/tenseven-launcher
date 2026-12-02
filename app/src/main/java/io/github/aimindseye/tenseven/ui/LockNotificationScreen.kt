@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -76,15 +77,16 @@ internal fun LockNotificationScreen(
     }
     BackHandler(content.source != null) { actions.select(null) }
     val unlockHint = stringResource(R.string.lock_hint)
+    val context = LocalContext.current
+    val background = remember(context) { if (StartStateRepository(context).loadHomeWallpaper()) HomeBackground.Wallpaper else HomeBackground.Solid }
     Column(
         Modifier
             .fillMaxSize()
-            .background(Bb10Background)
+            .background(Color.Black.overBackground(background))
             .lockUnlockSwipe(actions.unlock)
             .safeDrawingPadding()
             .padding(12.dp),
     ) {
-        val context = LocalContext.current
         val shown = remember(context) { StartStateRepository(context) }
         LockClock(shown.loadLockShow("clock"), shown.loadLockShow("date"), shown.loadLockShow("weather"))
         if (shown.loadLockShow("media")) LockMediaCard(Modifier.padding(bottom = 8.dp))
@@ -95,13 +97,14 @@ internal fun LockNotificationScreen(
                 .Spacer(Modifier.weight(1f))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            LockFooterAction(
-                if (content.source == null) "Unlock" else "Collapse",
-                if (content.source == null) unlockHint else "Collapse",
-            ) {
-                if (content.source == null) actions.unlock() else actions.select(null)
+            if (content.source != null) {
+                LockFooterAction("Collapse", "Collapse") { actions.select(null) }
+                LockFooterAction("Unlock", unlockHint, actions.unlock)
+            } else {
+                // Swipe up or Enter still unlocks; no visible link on the clean lock screen.
+                androidx.compose.foundation.layout
+                    .Spacer(Modifier)
             }
-            if (content.source != null) LockFooterAction("Unlock", unlockHint, actions.unlock)
             HomeBarControl(HomeBarControlSpec("Camera", "camera"), onClick = actions.camera)
         }
     }
@@ -319,10 +322,7 @@ private fun LockSourceDetails(
 ) {
     when {
         content.source == null -> {
-            // SableOS: no hint without icons to pick from (owner, 2026-11-13).
-            if (content.entries.isNotEmpty()) {
-                Text("Select a notification icon", color = Bb10Muted, style = MaterialTheme.typography.bodyMedium)
-            }
+            // Nothing to show until an icon is picked.
         }
 
         content.locked -> {

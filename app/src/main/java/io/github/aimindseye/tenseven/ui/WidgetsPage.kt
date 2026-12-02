@@ -287,8 +287,16 @@ internal class HomeWidgets(
     val ids: List<Int>,
 )
 
-/** How opaque the BlackBerry 10 home paints over the wallpaper (1 is solid). */
-internal val LocalHomeBackdrop = androidx.compose.runtime.compositionLocalOf { 1f }
+/**
+ * What sits behind Home and the lock screen: the Android wallpaper or plain black. Every surface that is drawn over it
+ * asks [overBackground], so with the wallpaper on nothing paints a strip over it.
+ */
+internal enum class HomeBackground { Solid, Wallpaper }
+
+internal val LocalHomeBackground = androidx.compose.runtime.compositionLocalOf { HomeBackground.Solid }
+
+internal fun Color.overBackground(background: HomeBackground): Color =
+    if (background == HomeBackground.Wallpaper) Color.Transparent else this
 
 internal val LocalHomeWidgets = androidx.compose.runtime.compositionLocalOf { HomeWidgets(null, emptyList()) }
 
@@ -298,13 +306,13 @@ internal fun SableThemeWithWidgets(
     appearance: io.github.aimindseye.tenseven.design.SableAppearance,
     controller: WidgetHostController?,
     ids: List<Int>,
-    backdrop: Float = 1f,
+    background: HomeBackground = HomeBackground.Solid,
     content: @Composable () -> Unit,
 ) {
     io.github.aimindseye.tenseven.design.SableTheme(appearance = appearance) {
         androidx.compose.runtime.CompositionLocalProvider(
             LocalHomeWidgets provides HomeWidgets(controller, ids),
-            LocalHomeBackdrop provides backdrop,
+            LocalHomeBackground provides background,
             content = content,
         )
     }

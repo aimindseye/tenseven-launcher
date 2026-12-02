@@ -2,15 +2,6 @@ package io.github.aimindseye.tenseven.model
 
 import kotlin.math.pow
 
-/** The optional wallpaper of a theme file: the same five values the built-in wallpapers are drawn from. */
-data class CustomWallpaper(
-    val top: Int,
-    val bottom: Int,
-    val glow: Int,
-    val ridge: Int,
-    val seed: Int,
-)
-
 /** Colours a theme file may set for the launcher's screens (opaque ARGB ints). Anything left out takes the default for the mode. */
 data class CustomPalette(
     val background: Int? = null,
@@ -30,7 +21,6 @@ data class CustomTheme(
     val accent: Int,
     val onAccent: Int,
     val palette: CustomPalette = CustomPalette(),
-    val wallpaper: CustomWallpaper? = null,
 )
 
 /** The result of reading a theme file: a theme, or the reason it was refused (shown to the person as it is). */
@@ -51,10 +41,10 @@ sealed interface ThemeParse {
  * { "format": "tenseven-theme", "version": 1, "name": "Ocean", "mode": "dark",
  *   "accent": "#00A8DF", "onAccent": "#FFFFFF",
  *   "palette": { "background": "#000000", "card": "#141414", "tile": "#1C1C1C", "line": "#2A2A2A",
- *                "text": "#FFFFFF", "muted": "#9E9E9E", "dim": "#5E5E5E" },
- *   "wallpaper": { "top": "#1F6FEB", "bottom": "#9CD3FF", "glow": "#FFF4C2", "ridge": "#0B3C8C", "seed": 11 } }
+ *                "text": "#FFFFFF", "muted": "#9E9E9E", "dim": "#5E5E5E" } }
  * ```
  *
+ * An old `wallpaper` entry in a file is ignored: themes no longer carry a wallpaper.
  * Only `format`, `version`, `name`, `mode` and `accent` are required. Colours are `#RRGGBB`.
  */
 object CustomThemes {
@@ -115,18 +105,9 @@ object CustomThemes {
                 color(root["onAccent"]) ?: return refused("onAccent must be a colour like #FFFFFF.")
             }
         val palette = readPalette(root["palette"]) ?: return refused("palette has a value that is not a colour like #141414.")
-        val wallpaper =
-            if (root["wallpaper"] ==
-                null
-            ) {
-                null
-            } else {
-                readWallpaper(root["wallpaper"])
-                    ?: return refused("wallpaper needs top, bottom, glow and ridge colours and a seed from 0 to 9999.")
-            }
         val problem = readability(mode, accent, onAccent, palette)
         if (problem != null) return refused(problem)
-        val theme = CustomTheme(uniqueId(name, takenIds), name, mode, accent or OPAQUE, onAccent or OPAQUE, palette, wallpaper)
+        val theme = CustomTheme(uniqueId(name, takenIds), name, mode, accent or OPAQUE, onAccent or OPAQUE, palette)
         return ThemeParse.Ok(theme)
     }
 
@@ -181,19 +162,6 @@ object CustomThemes {
         if (parts.any { !it.second.first }) return null
         val v = parts.associate { it.first to it.second.second?.or(OPAQUE) }
         return CustomPalette(v["background"], v["card"], v["tile"], v["line"], v["text"], v["muted"], v["dim"])
-    }
-
-    private fun readWallpaper(value: Any?): CustomWallpaper? {
-        val map = value as? Map<*, *> ?: return null
-        val seed = (map["seed"] as? Double)?.toInt() ?: return null
-        if (seed !in 0..MAX_SEED) return null
-        return CustomWallpaper(
-            top = color(map["top"])?.or(OPAQUE) ?: return null,
-            bottom = color(map["bottom"])?.or(OPAQUE) ?: return null,
-            glow = color(map["glow"])?.or(OPAQUE) ?: return null,
-            ridge = color(map["ridge"])?.or(OPAQUE) ?: return null,
-            seed = seed,
-        )
     }
 
     /** `#RRGGBB` as 0xRRGGBB, else null. */
@@ -270,10 +238,6 @@ object CustomThemes {
             append("  \"name\": ${MiniJson.quote(theme.name)},\n  \"mode\": \"${theme.mode}\",\n")
             append("  \"accent\": \"${hex(theme.accent)}\",\n  \"onAccent\": \"${hex(theme.onAccent)}\"")
             if (palette.isNotEmpty()) append(",\n  \"palette\": { ${palette.joinToString(", ")} }")
-            theme.wallpaper?.let {
-                append(",\n  \"wallpaper\": { \"top\": \"${hex(it.top)}\", \"bottom\": \"${hex(it.bottom)}\", ")
-                append("\"glow\": \"${hex(it.glow)}\", \"ridge\": \"${hex(it.ridge)}\", \"seed\": ${it.seed} }")
-            }
             append("\n}\n")
         }
     }

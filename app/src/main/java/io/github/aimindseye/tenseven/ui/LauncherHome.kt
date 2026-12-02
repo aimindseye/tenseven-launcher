@@ -192,7 +192,7 @@ internal fun LauncherHome(
     Column(
         Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background.copy(alpha = LocalHomeBackdrop.current.coerceAtLeast(0.87f)))
+            .background(MaterialTheme.colorScheme.background.overBackground(LocalHomeBackground.current))
             .testTag("launcher-home")
             .pointerInput(Unit) {
                 var distance = 0f
@@ -541,7 +541,7 @@ internal fun LauncherHomeDock(
         Modifier
             .fillMaxWidth()
             .testTag("launcher-dock")
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f).overBackground(LocalHomeBackground.current))
             .pointerInput(preview) {
                 if (preview) return@pointerInput
                 awaitEachGesture {

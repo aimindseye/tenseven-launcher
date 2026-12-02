@@ -3,12 +3,11 @@ package io.github.aimindseye.tenseven.model
 import io.github.aimindseye.tenseven.design.AccentPreset
 import io.github.aimindseye.tenseven.design.AppearanceMode
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ThemePresetsTest {
     @Test
-    fun idsAreUniqueAndEveryThemeHasItsWallpaper() {
+    fun idsAreUnique() {
         assertEquals(
             ThemePresets.ALL.size,
             ThemePresets.ALL
@@ -16,16 +15,6 @@ class ThemePresetsTest {
                 .toSet()
                 .size,
         )
-        assertEquals(
-            WallpaperSets.ALL.size,
-            WallpaperSets.ALL
-                .map { it.id }
-                .toSet()
-                .size,
-        )
-        ThemePresets.ALL.forEach { theme ->
-            assertEquals(theme.wallpaperId, WallpaperSets.byId(theme.wallpaperId).id)
-        }
     }
 
     @Test
@@ -57,28 +46,5 @@ class ThemePresetsTest {
         assertEquals("BlackBerry", default.title)
         assertEquals(AppearanceMode.Dark, default.mode)
         assertEquals(AccentPreset.Blue, default.accent)
-    }
-
-    @Test
-    fun missingWallpaperSelectionUsesActiveTheme() {
-        val themeWallpaper = ThemePresets.byId("forest").wallpaperId
-        assertEquals("forest", WallpaperSets.selectedId(null, themeWallpaper))
-    }
-
-    @Test
-    fun explicitWallpaperSelectionWinsAcrossThemeChanges() {
-        assertEquals("aurora", WallpaperSets.selectedId("aurora", "sky"))
-        assertEquals("aurora", WallpaperSets.selectedId("aurora", "midnight"))
-    }
-
-    @Test
-    fun invalidSavedWallpaperFallsBackToThemeAndUnknownThemeDefaultsToSky() {
-        assertEquals("forest", WallpaperSets.selectedId("unknown", "forest"))
-        assertEquals("sky", WallpaperSets.selectedId("unknown", "unknown"))
-    }
-
-    @Test
-    fun wallpaperCountIsAtLeastEight() {
-        assertTrue(WallpaperSets.ALL.size >= 8)
     }
 }

@@ -4,9 +4,7 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -29,14 +26,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -52,17 +47,10 @@ import io.github.aimindseye.tenseven.model.GridSettingsPolicy
 import io.github.aimindseye.tenseven.model.HomeStyle
 import io.github.aimindseye.tenseven.model.SettingsWidgets
 import io.github.aimindseye.tenseven.model.ThemePresets
-import io.github.aimindseye.tenseven.model.WallpaperSet
-import io.github.aimindseye.tenseven.model.WallpaperSets
 import io.github.aimindseye.tenseven.platform.Capabilities
 import io.github.aimindseye.tenseven.platform.CapabilityStatus
 import io.github.aimindseye.tenseven.platform.LockLayerLauncher
 import io.github.aimindseye.tenseven.platform.StartStateRepository
-import io.github.aimindseye.tenseven.platform.WallpaperArt
-import io.github.aimindseye.tenseven.platform.WallpaperTarget
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /*
  * The setting groups shared by Launcher Settings and the setup screens. Each one reads and saves its own choices
@@ -232,45 +220,6 @@ internal fun ThemeSection(state: StartStateRepository) {
             }
             if (pair.size == 1) Spacer(Modifier.weight(1f))
         }
-    }
-}
-
-/** Pick one of the eight wallpapers and set it for Home, Lock or both; plus the BlackBerry 10 see-through switch. */
-@Composable
-internal fun WallpaperSection(state: StartStateRepository) {
-    val context = LocalContext.current.applicationContext
-    val scope = rememberCoroutineScope()
-    var wallpaperId by remember { mutableStateOf(state.loadWallpaperSetId()) }
-    var status by remember { mutableStateOf<Int?>(null) }
-    Text(
-        stringResource(R.string.ls_wallpaper_detail, appName()),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        WallpaperSets.ALL.forEach { set ->
-            WallpaperThumb(set, active = set.id == wallpaperId) {
-                wallpaperId = set.id
-                state.saveWallpaperSetId(set.id)
-            }
-        }
-    }
-
-    fun apply(target: WallpaperTarget) {
-        status = R.string.ls_wallpaper_working
-        val set = WallpaperSets.byId(wallpaperId)
-        scope.launch {
-            val ok = withContext(Dispatchers.IO) { WallpaperArt.apply(context, set, target) }
-            status = if (ok) R.string.ls_wallpaper_done else R.string.ls_wallpaper_failed
-        }
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Card(stringResource(R.string.ls_wallpaper_home), "", false, Modifier.weight(1f)) { apply(WallpaperTarget.HOME) }
-        Card(stringResource(R.string.ls_wallpaper_lock), "", false, Modifier.weight(1f)) { apply(WallpaperTarget.LOCK) }
-        Card(stringResource(R.string.ls_wallpaper_both), "", false, Modifier.weight(1f)) { apply(WallpaperTarget.BOTH) }
-    }
-    status?.let {
-        Text(stringResource(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -475,32 +424,6 @@ internal fun IconGridPreview(
                     }
                 }
             }
-        }
-    }
-}
-
-/** One wallpaper set as a small picture with its name; the chosen one has a coloured border. */
-@Composable
-internal fun WallpaperThumb(
-    set: WallpaperSet,
-    active: Boolean,
-    onClick: () -> Unit,
-) {
-    val bitmap = remember(set.id) { WallpaperArt.render(set, 108, 192).asImageBitmap() }
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.sableFocusRing(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        border =
-            BorderStroke(
-                if (active) 3.dp else 1.dp,
-                if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-            ),
-    ) {
-        Column(modifier = Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(bitmap, contentDescription = set.title, modifier = Modifier.size(width = 72.dp, height = 128.dp))
-            Text(set.title, style = MaterialTheme.typography.labelMedium)
         }
     }
 }

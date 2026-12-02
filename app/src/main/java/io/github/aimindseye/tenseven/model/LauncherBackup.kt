@@ -48,7 +48,7 @@ object LauncherBackup {
             "icon_presentation" to Type.TEXT,
             "bb7_home_rows" to Type.NUMBER,
             "bb7_panels" to Type.TEXT,
-            "bb7_scrim" to Type.NUMBER,
+            "bb7_scrim" to Type.NUMBER, // retired: decode only
             "home_dials_bb7" to Type.ITEMS,
             "home_dials_bb10" to Type.ITEMS,
             "home_notification_strip_bb7" to Type.NUMBER,
@@ -64,7 +64,7 @@ object LauncherBackup {
             "grid_labels" to Type.NUMBER,
             "lock_layer" to Type.NUMBER,
             "home_wallpaper" to Type.NUMBER,
-            "wallpaper_set" to Type.TEXT,
+            "wallpaper_set" to Type.TEXT, // retired: decode only
             "hub_excluded_apps" to Type.ITEMS, // legacy backup decode only; never imply opt-in
             "hub_enabled_apps" to Type.ITEMS,
             "hub_peek_text" to Type.NUMBER,
@@ -75,6 +75,9 @@ object LauncherBackup {
             "custom_themes" to Type.TEXT,
         )
 
+    /** Settings that older backups may hold but that no longer do anything; they decode and are never exported. */
+    private val RETIRED = setOf("bb7_scrim", "wallpaper_set")
+
     val keys: Set<String> get() = ALLOWED.keys
 
     /** Entries from preferences' raw values, keeping only included keys of the expected type. */
@@ -82,7 +85,7 @@ object LauncherBackup {
         buildMap {
             for ((key, raw) in all) {
                 // Do not re-export the old implicit-all denylist after switching to explicit opt-in.
-                if (key == "hub_excluded_apps") continue
+                if (key == "hub_excluded_apps" || key in RETIRED) continue
                 val value = convert(key, raw) ?: continue
                 put(key, value)
             }

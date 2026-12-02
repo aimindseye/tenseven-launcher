@@ -397,7 +397,7 @@ fun SableStartScreen(
         if (settledPage == StartPages.HUB) onRefreshLive()
     }
 
-    SableThemeWithWidgets(appearance, widgetsController, homeWidgetIds, if (wallpaperBehind) HOME_BACKDROP_ALPHA else 1f) {
+    SableThemeWithWidgets(appearance, widgetsController, homeWidgetIds, if (wallpaperBehind) HomeBackground.Wallpaper else HomeBackground.Solid) {
         // Home, Hub and app grid must use the same safe reading scale as Settings.
         ScaledLauncherTextTheme {
             val seeThrough = wallpaperBehind && destination == SableStartDestination.Start

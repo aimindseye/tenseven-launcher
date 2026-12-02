@@ -54,7 +54,7 @@ See [release notes](docs/releases/1.0.0.md), [build and publish commands](docs/B
 | Summaries | Media sessions, selected calendars, optional Hub message excerpts and TenSeven-owned Notes/Tasks/calculator data. FM/player text depends on exposed notification metadata |
 | Office apps | Normal recent-app cards; no file linking or automatic access to private Word/Excel/PowerPoint documents |
 | Widgets | Optional Widgets page (off by default, Appearance & Home): built-in glance cards and hosted Android widgets; bind/configure, reorder, resize and remove |
-| Personalisation | Sable Blue accent by default, themes, theme-file import/export, wallpapers, icon/grid choices, configurable dials including storage, backup and restore |
+| Personalisation | Sable Blue accent by default, themes, theme-file import/export, wallpaper or black Home background, icon/grid choices, configurable dials including storage, backup and restore |
 | Companions | Phone, Calendar and the other companions are separate apps, installed like any other app; setup does not install or check for them |
 | Lock layer | Optional cover over Android's own secure lock; requires overlay and notification access |
 | Device support | Primary targets are Unihertz Titan 2, Zinwa Q27 and Unihertz Titan 2 Elite, with compatibility profiles for other devices. Device compatibility includes keyboard diagnostics |

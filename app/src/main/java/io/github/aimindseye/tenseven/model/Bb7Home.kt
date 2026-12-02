@@ -79,28 +79,6 @@ object Bb7Panels {
     fun decode(text: String?): List<Bb7Panel> = normalize(text?.split(',')?.map(String::trim))
 }
 
-/** How see-through the BlackBerry 7 banner and tray are over the wallpaper: 0 (clear) to 3 (dark). */
-object Bb7Scrim {
-    const val MIN = 0
-    const val MAX = 3
-    const val DEFAULT = 2
-
-    private val BANNER = floatArrayOf(0f, 0.26f, 0.46f, 0.68f)
-    private val TRAY = floatArrayOf(0.15f, 0.32f, 0.55f, 0.75f)
-
-    fun clamp(level: Int): Int = level.coerceIn(MIN, MAX)
-
-    fun bannerAlpha(level: Int): Float = BANNER[clamp(level)]
-
-    fun trayAlpha(level: Int): Float = TRAY[clamp(level)]
-
-    /** One step darker ([delta] +1) or clearer (-1), stopping at the ends. */
-    fun step(
-        level: Int,
-        delta: Int,
-    ): Int = clamp(level + delta)
-}
-
 /** Where a horizontal swipe on the BlackBerry 7 home goes: Hub is to the left, the apps to the right. */
 enum class Bb7Swipe { Hub, Apps }
 
