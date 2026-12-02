@@ -84,6 +84,20 @@ Preferences live in `StartStateRepository` (SharedPreferences). `LauncherBackup.
 Rule that makes this testable: decisions live in `model/` and `privacy/` with unit tests; `platform/` and
 `ui/` only gather facts and draw. Keep it that way for anything added.
 
+## Home grid and drag
+
+Home follows Launcher3's model. `LauncherWorkspace` stores each page as cells read row by row (`GAP` marks an
+empty cell) plus folders; it is part of the backup. Widget places (`HomeWidgetSpot`: top-left cell and span) are
+device-local in `WidgetHostStore`, like widget IDs. Shortcut moves skip cells a widget covers (`FreeCells`), and
+shortcuts a widget lands on move to the next free cell. Pinned app shortcuts are Home keys of the form
+`shortcut:<user>:<package>:<id>`, kept pinned through `LauncherApps` (`AppShortcuts`); `PinItemActivity` takes
+other apps' pin requests.
+
+Touch goes through one drag layer (`homeDragGestures`, like Launcher3's DragLayer) over the whole of Home, open
+folder, item menu and widget sheet included: it reads events on the Initial pass, leaves taps and swipes alone,
+and after a long press owns the rest of the gesture. `homeCarry` sits above All Apps and Home so an app held in
+All Apps is carried onto Home. Drop rules are pure (`HomeDrop`, `HomeGrid`, `HomeResize`) and unit tested.
+
 ## Features that need the system, and what an ordinary install does
 
 SableOS gives Sable Start signature permissions because the launcher is platform-signed. An ordinary install

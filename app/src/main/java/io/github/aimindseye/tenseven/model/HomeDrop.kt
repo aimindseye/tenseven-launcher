@@ -15,6 +15,11 @@ internal sealed interface HomeDropTarget {
         val index: Int,
     ) : HomeDropTarget
 
+    /** Into position [index] of the open folder, for a drag inside it. */
+    data class FolderSlot(
+        val index: Int,
+    ) : HomeDropTarget
+
     /** The Remove target at the top. */
     data object Remove : HomeDropTarget
 

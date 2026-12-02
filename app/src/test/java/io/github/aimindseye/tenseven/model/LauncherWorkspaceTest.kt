@@ -26,18 +26,63 @@ class LauncherWorkspaceTest {
 
     @Test
     fun renamesReordersAndRemovesWithoutChangingTheStableId() {
-        val grouped = initial.group(0, "notes", "calendar", id)
+        val grouped = initial.group(0, "notes", "calendar", id).addToFolder(id, listOf("camera"))
         val renamed = grouped.rename(id, "  Organize  ")
         val reversed = renamed.moveInFolder(id, "notes", -1)
         val removed = reversed.removeFromFolder(id, "calendar")
         assertEquals(listOf(id, "calendar", "tasks"), removed.pages.single())
-        assertEquals(HomeFolder("Organize", listOf("notes")), removed.folders.getValue(id))
+        assertEquals(HomeFolder("Organize", listOf("notes", "camera")), removed.folders.getValue(id))
         assertEquals(removed, removed.rename(id, "  "))
-        assertEquals(removed, removed.moveInFolder(id, "notes", 1))
+        assertEquals(removed, removed.moveInFolder(id, "camera", 1))
         assertEquals(removed, removed.moveInFolder(id, "missing", 1))
         assertEquals(removed, removed.removeFromFolder("missing", "notes"))
         assertEquals(removed, removed.removeFromFolder(id, "calendar"))
         assertEquals(LauncherWorkspace(listOf(listOf(LauncherWorkspace.GAP, "calendar", "tasks"))), removed.remove(0, id))
+    }
+
+    @Test
+    fun aFolderLeftWithOneAppTurnsBackIntoThatApp() {
+        val grouped = initial.group(0, "notes", "calendar", id)
+        // Taking Notes out leaves only Calendar: the folder's cell becomes Calendar again.
+        val out = grouped.takeOutOfFolder(id, "notes", 0, 3)
+        assertEquals(listOf("calendar", LauncherWorkspace.GAP, "tasks", "notes"), out.pages.single())
+        assertTrue(out.folders.isEmpty())
+        // Deleting from a folder (dropped on Remove) dissolves it the same way.
+        val deleted = grouped.deleteFromFolder(id, "calendar")
+        assertEquals(listOf("notes", LauncherWorkspace.GAP, "tasks"), deleted.pages.single())
+        assertTrue(deleted.folders.isEmpty())
+        // Inside a folder an app moves to any position.
+        val three = grouped.addToFolder(id, listOf("camera"))
+        assertEquals(
+            listOf("camera", "calendar", "notes"),
+            three
+                .moveInFolderTo(id, "camera", 0)
+                .folders
+                .getValue(id)
+                .members,
+        )
+        assertEquals(three, three.takeOutOfFolder(id, "missing", 0, 1))
+    }
+
+    @Test
+    fun shortcutsShiftPastWidgetCellsAndNeverSitUnderThem() {
+        val gap = LauncherWorkspace.GAP
+        // A widget covers cells 0 and 1 of a four-column page.
+        val blocked = setOf(0, 1)
+        val page = LauncherWorkspace(listOf(listOf(gap, gap, "a", "b")))
+        assertEquals(listOf(gap, gap, "a", "b", "c"), page.add(0, listOf("c"), blocked).pages[0])
+        assertEquals(4, page.firstFreeCell(0, blocked))
+        // A drop on a covered cell does nothing; on an occupied one the others shift along, skipping covered cells.
+        assertEquals(page, page.place(0, "c", 1, blocked))
+        assertEquals(listOf(gap, gap, "c", "a", "b"), page.place(0, "c", 2, blocked).pages[0])
+        // Shortcuts a new widget covers move to the first free cells.
+        val covered = LauncherWorkspace(listOf(listOf("a", "b", "c")))
+        assertEquals(listOf(gap, gap, "c", "a", "b"), covered.relocate(0, blocked).pages[0])
+        assertEquals(listOf(gap, gap, gap, gap, "a"), LauncherWorkspace(listOf(listOf("a"))).insertRows(0, 1, 4).pages[0])
+        // From All Apps or an app's shortcut list onto an occupied cell: the rest shift to the next gap.
+        val holed = LauncherWorkspace(listOf(listOf("a", "b", gap, "c")))
+        assertEquals(listOf("a", "x", "b", "c"), holed.place(0, "x", 1).pages[0])
+        assertEquals(holed, LauncherWorkspace.decode(LauncherWorkspace.encode(holed)))
     }
 
     @Test

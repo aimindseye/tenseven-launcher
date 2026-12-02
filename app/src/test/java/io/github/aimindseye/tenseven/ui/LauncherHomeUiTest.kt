@@ -7,15 +7,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.swipeUp
@@ -44,16 +47,102 @@ class LauncherHomeUiTest {
     private val folderId = "folder:test"
 
     @Test
-    fun folderPickerOmitsMembersAndAppendsSelectionThenAllowsEditing() {
+    fun aFolderOpensOverHomeWithItsAppsAndCanBeRenamedFilledAndReordered() {
         var workspace by mutableStateOf(
             LauncherWorkspace(listOf(listOf(calendar.stableKey(), notes.stableKey())))
                 .group(0, notes.stableKey(), calendar.stableKey(), folderId)
                 .rename(folderId, "Organize"),
         )
+        setHome({ workspace }, { workspace = it })
+        compose.onNodeWithContentDescription("Organize").performClick()
+        compose.onNodeWithContentDescription("Calendar").assertExists()
+        compose.onNodeWithText("Add apps").performClick()
+        compose.onNodeWithText("Search apps").performTextInput("tas")
+        compose.onNodeWithText("Camera").assertDoesNotExist()
+        compose.onNodeWithText("Tasks").performClick()
+        compose.onNodeWithText("Add (1)").performClick()
+
+        // Hold an app in the open folder and let go: its menu.
+        compose.onNodeWithContentDescription("Tasks").performTouchInput {
+            down(center)
+            advanceEventTime(700)
+            up()
+        }
+        compose.onNodeWithText("Move earlier").performClick()
+        compose.onNodeWithContentDescription("Notes").performTouchInput {
+            down(center)
+            advanceEventTime(700)
+            up()
+        }
+        compose.onNodeWithText("Remove from folder").performClick()
+        compose.onNodeWithText("Folder name").performTextReplacement("Organize 2")
+        compose.onNodeWithText("Done").performClick()
+        compose.runOnIdle {
+            assertEquals(listOf(calendar.stableKey(), tasks.stableKey()), workspace.folders.getValue(folderId).members)
+            assertEquals("Organize 2", workspace.folders.getValue(folderId).name)
+            assertEquals(listOf(folderId, notes.stableKey()), workspace.pages.single())
+        }
+    }
+
+    @Test
+    fun anAppDraggedOutOfAFolderLandsOnHomeAndALastAppDissolvesTheFolder() {
+        var workspace by mutableStateOf(
+            LauncherWorkspace(listOf(listOf(calendar.stableKey(), notes.stableKey())))
+                .group(0, notes.stableKey(), calendar.stableKey(), folderId),
+        )
+        setHome({ workspace }, { workspace = it })
+        compose.onNodeWithContentDescription("Folder").performClick()
+        val home = compose.onNodeWithTag("launcher-home").fetchSemanticsNode().boundsInRoot
+        compose.onNodeWithContentDescription("Notes").performTouchInput {
+            down(center)
+            advanceEventTime(700)
+            // Out of the folder, down to the bottom of the shortcut area.
+            moveTo(center.copy(y = center.y + 40f))
+            moveTo(
+                androidx.compose.ui.geometry
+                    .Offset(center.x, home.bottom - 200f - top),
+            )
+            up()
+        }
+        compose.runOnIdle {
+            assertTrue(workspace.folders.isEmpty())
+            assertTrue(notes.stableKey() in workspace.pages.single())
+            assertEquals(calendar.stableKey(), workspace.pages.single().first())
+        }
+    }
+
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+    @Test
+    fun withAKeyboardMoveUsesArrowsToPickACellAndEnterToDrop() {
+        var workspace by mutableStateOf(LauncherWorkspace(listOf(listOf(calendar.stableKey(), notes.stableKey()))))
+        setHome({ workspace }, { workspace = it })
+        // Hold Calendar and let go: its menu, with Move for keyboard users.
+        compose.onNodeWithContentDescription("Calendar").performTouchInput {
+            down(center)
+            advanceEventTime(700)
+            up()
+        }
+        compose.onNodeWithText("Move").performClick()
+        compose.onNodeWithTag("launcher-home").performKeyInput {
+            pressKey(Key.DirectionRight)
+            pressKey(Key.DirectionRight)
+            pressKey(Key.DirectionDown)
+            pressKey(Key.Enter)
+        }
+        compose.runOnIdle {
+            val gap = LauncherWorkspace.GAP
+            assertEquals(listOf(gap, notes.stableKey(), gap, gap, gap, gap, calendar.stableKey()), workspace.pages.single())
+        }
+    }
+
+    private fun setHome(
+        workspace: () -> LauncherWorkspace,
+        change: (LauncherWorkspace) -> Unit,
+    ) {
         compose.setContent {
             MaterialTheme {
                 LauncherHome(
-                    workspace = workspace,
+                    workspace = workspace(),
                     page = 0,
                     apps = apps,
                     focusedKey = null,
@@ -65,30 +154,9 @@ class LauncherHomeUiTest {
                     editRequest = 0,
                     initialEditing = false,
                     widgets = LauncherHomeWidgets(null, emptyList(), emptyList()),
-                    actions = actions(change = { workspace = it }),
+                    actions = actions(change = change),
                 )
             }
-        }
-        compose.onNodeWithContentDescription("Organize").performClick()
-        compose.onNodeWithText("Add apps").performClick()
-        compose.onNodeWithText("Calendar").assertDoesNotExist()
-        compose.onNodeWithText("Notes").assertDoesNotExist()
-        compose.onNodeWithText("Search apps").performTextInput("tas")
-        compose.onNodeWithText("Camera").assertDoesNotExist()
-        compose.onNodeWithText("Tasks").performClick()
-        compose.onNodeWithText("Add (1)").performClick()
-
-        compose.onNodeWithText("Edit").performClick()
-        compose.onNodeWithText("Tasks").performClick()
-        compose.onNodeWithText("Move earlier").performClick()
-        compose.onNodeWithText("Notes").performClick()
-        compose.onNodeWithText("Remove from folder").performClick()
-        compose.onNodeWithText("Rename folder").performClick()
-        compose.onNodeWithText("Folder name").performTextReplacement("Organize 2")
-        compose.onNodeWithText("Save").performClick()
-        compose.runOnIdle {
-            assertEquals(listOf(calendar.stableKey(), tasks.stableKey()), workspace.folders.getValue(folderId).members)
-            assertEquals("Organize 2", workspace.folders.getValue(folderId).name)
         }
     }
 
@@ -243,7 +311,10 @@ class LauncherHomeUiTest {
         val source = compose.onNodeWithContentDescription("Notes")
         val step =
             source.fetchSemanticsNode().boundsInRoot.center -
-                compose.onNodeWithContentDescription("Calendar").fetchSemanticsNode().boundsInRoot.center
+                compose
+                    .onNodeWithContentDescription("Calendar")
+                    .fetchSemanticsNode()
+                    .boundsInRoot.center
         // One cell to the right of Notes is empty: Notes moves there and its own cell stays empty.
         source.performTouchInput {
             down(center)

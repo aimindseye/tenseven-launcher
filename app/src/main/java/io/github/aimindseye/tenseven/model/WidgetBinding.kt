@@ -8,6 +8,8 @@ data class WidgetBinding(
     val target: String,
     val stage: Stage,
     val homePage: Int = 0,
+    /** Where on that Home page it goes; null to take the first free place. */
+    val homeSpot: HomeWidgetSpot? = null,
 ) {
     enum class Stage { Bind, Configure }
 

@@ -46,6 +46,7 @@ import io.github.aimindseye.tenseven.model.Bb7IconSize
 import io.github.aimindseye.tenseven.model.GlanceWidgets
 import io.github.aimindseye.tenseven.model.GridColumns
 import io.github.aimindseye.tenseven.model.HomeApps
+import io.github.aimindseye.tenseven.model.HomeEntry
 import io.github.aimindseye.tenseven.model.HomeLayout
 import io.github.aimindseye.tenseven.model.HomeViewport
 import io.github.aimindseye.tenseven.model.HubFilter
@@ -142,6 +143,9 @@ fun SableStartScreen(
     var homeFocus by rememberSaveable { mutableStateOf<String?>(null) }
     val workspaceState = rememberSaveableStateHolder()
     var editWorkspace by remember { mutableStateOf(0) }
+    // One drag for Home and All Apps, so an app held in All Apps can be carried over and dropped on Home.
+    val homeDrag = remember { HomeDragState() }
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val workspace =
         launcherWorkspace?.let {
             rememberLauncherWorkspace(
@@ -455,7 +459,11 @@ fun SableStartScreen(
                                 } else {
                                     false
                                 }
-                            }.pointerInput(onDoubleTapEmpty, destination) {
+                            }.homeCarry(
+                                homeDrag,
+                                onLeave = { showPage(StartPages.HOME) },
+                                onStay = { app -> openPeek(app, SableStartDestination.Apps) },
+                            ).pointerInput(onDoubleTapEmpty, destination) {
                                 // Home only, and only empty space: taps on tiles and rows are consumed by them first.
                                 if (!redesigned && onDoubleTapEmpty != null && destination == SableStartDestination.Start) {
                                     detectTapGestures(onDoubleTap = { onDoubleTapEmpty() })
@@ -586,6 +594,7 @@ fun SableStartScreen(
                                                                 intent = onStartIntent,
                                                                 doubleTapLock = onDoubleTapEmpty,
                                                             ),
+                                                        drag = homeDrag,
                                                     )
                                                 }
                                             }
@@ -727,6 +736,20 @@ fun SableStartScreen(
                                 privateSpaceLocked = privateSpaceLocked,
                                 onTogglePrivateSpace = onTogglePrivateSpace,
                                 drawer = AppDrawerLayout(gridColumns, shortcutIconSize),
+                                onLift =
+                                    if (redesigned) {
+                                        { app ->
+                                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                            homeDrag.lift(
+                                                app.stableKey(),
+                                                HomeDragSource.Drawer(app),
+                                                HomeGhost.Icons(listOf(HomeEntry.App(app)), folder = false),
+                                                homeDrag.finger,
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
                             )
                         }
 
