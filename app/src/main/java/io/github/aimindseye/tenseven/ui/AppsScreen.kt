@@ -99,6 +99,8 @@ internal fun AppsScreen(
     privateSpaceLocked: Boolean?,
     onTogglePrivateSpace: () -> Unit,
     drawer: AppDrawerLayout,
+    /** Hold an app to lift it, to drag it onto Home; null keeps holding as "show its actions". */
+    onLift: ((AppEntry) -> Unit)? = null,
 ) {
     // Private Space apps live in their own section at the end, never in the A-Z list.
     val (privateApps, listedApps) = remember(apps) { apps.partition { it.profileLabel == PROFILE_PRIVATE_LABEL } }
@@ -236,7 +238,15 @@ internal fun AppsScreen(
                     drawerState,
                     rows,
                     shortcut = { index, app ->
-                        AppDrawerShortcut(app, drawer.iconSize, focusModifier(index), { onLaunchApp(app) }) { openActions(index) }
+                        AppDrawerShortcut(app, drawer.iconSize, focusModifier(index), { onLaunchApp(app) }) {
+                            val lift = onLift
+                            if (lift != null) {
+                                focusMemory.remember(FOCUS_SURFACE_ALL_APPS, keys[index], index)
+                                lift(app)
+                            } else {
+                                openActions(index)
+                            }
+                        }
                     },
                     privateSpace = privateSpace,
                 )

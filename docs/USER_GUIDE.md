@@ -101,7 +101,7 @@ shares the call only with apps signed with the same key (the matching TenSeven L
 
 TenSeven Calendar adds a **Calendar month** widget: this month with the Calendar app's busy rings
 (time booked between 08:00 and 20:00). Tap a day to open its agenda, or the month name to open
-Calendar. Add it from Home: touch and hold, **Add**, **Android widget**; TenSeven widgets are listed first. If it is missing, open Calendar once after installing it. It follows the calendars and
+Calendar. Add it from Home: touch and hold, **Add**, **Widgets**; TenSeven widgets are listed first. If it is missing, open Calendar once after installing it. It follows the calendars and
 week start chosen in Calendar, and Android refreshes it every half hour.
 
 On a Home page with no widget, shortcuts sit just above the bottom bar.
@@ -135,22 +135,42 @@ from the release download (the folder `tools/build-release.sh` writes), launcher
 Phone, Calendar and these apps follow Launcher Settings: dark or light, the accent colour and the text size.
 A change shows the next time you return to the app.
 
-## Moving shortcuts and folders
+## Moving shortcuts, folders and widgets
 
-Home is a grid: each shortcut keeps its cell, and a cell can stay empty. Touch and hold a shortcut or folder
-until it lifts (about half a second, with a short buzz), then drag it; it follows your finger. This works on
-the normal Home screen as well as in Edit Home. Holding an empty spot opens Edit Home.
+Home works like Android's own launcher. Each page is a grid: shortcuts, folders and widgets keep the cells you
+put them in, and a cell can stay empty. Touch and hold anything on Home until it lifts (about half a second,
+with a short buzz), then drag it; it follows your finger. This works on the normal Home screen as well as in
+Edit Home. Holding an empty spot opens Edit Home.
 
 - **Onto the middle of another shortcut:** a ring shows; let go to make a folder (or to add it to that folder).
 - **Into a cell:** an outline shows; let go to move it there. An empty cell takes it and its old cell stays
-  empty; an occupied cell makes the others shift along.
-- **Onto Remove from Home** (over the date): takes the shortcut off Home. The app stays in All Apps.
+  empty; an occupied cell makes the others shift along, past any widget.
+- **Onto Remove from Home** (over the date): takes it off Home. An app stays in All Apps.
 - **Resting at the left or right edge** for a moment: a strip names the page; let go to move it there. Past the
   last page this makes a new page.
 
-Let go without moving to get the shortcut's menu. In Edit Home, empty cells are outlined and one extra row is
-added so there is always room. Apps added to a folder leave Home; one taken out of a folder goes back next to it.
-In Edit Home you can also tap a shortcut and choose **Create folder or add to folder…**.
+Let go without moving to get the item's menu: the app's own shortcuts (such as a new message or a contact) and
+**Create folder or add to folder…**, **Move** and **Remove from Home**. Tap an app shortcut to open it, or hold
+it and drag it onto Home. Apps that offer **Add to Home screen** (a contact, a chat, a web page or a widget) put
+it on the first Home page after you confirm. App shortcuts need TenSeven to be the default Home app.
+
+**From All Apps:** hold an app and drag it; All Apps closes and you drop the app on Home. Let go without moving
+to get the app's actions as before.
+
+**Folders** open over Home with their apps in a grid. Edit the name at the top, tap an app to open it, and use
+**Add apps** to fill it. Hold an app to move it inside the folder, or drag it out of the folder onto Home or onto
+Remove. A folder left with one app turns back into that app. Apps added to a folder leave Home.
+
+**Widgets:** in Edit Home choose **Add**, **Widgets**. The sheet lists every widget by app with its preview and
+size in cells. Tap one to put it in the first free place, or hold it and drag it where it should go. Shortcuts
+never sit under a widget: one in the way moves to the next free cell. Hold a widget to move it like a shortcut.
+Hold and let go (or tap it in Edit Home) to select it: handles on its four sides resize it cell by cell, within
+what the widget allows. Tap elsewhere to finish. Widgets added before this release keep their order at the top
+of the page, full width, with the shortcuts moved down once.
+
+**Keyboard and trackpad:** press Menu on a shortcut, folder app or widget for its menu. **Move** puts a shortcut
+in move mode: arrow keys pick a cell (or a side, for the next page), Enter drops it, Back cancels. A widget's
+menu has **Wider**, **Narrower**, **Taller**, **Shorter**, **Move to Home page…** and **Remove from Home**.
 
 ## Hub and peek
 

@@ -313,6 +313,19 @@
 
 
         <!-- SableOS: Hub over any app (hold the Recents key; frameworks/base 0326). -->
+        <!-- Another app's "Add to Home screen" (a shortcut or a widget): Android sends it only to the default Home app. -->
+        <activity
+            android:name=".PinItemActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
+                <action android:name="android.content.pm.action.CONFIRM_PIN_APPWIDGET" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".SableHubPeekActivity"
             android:exported="false"

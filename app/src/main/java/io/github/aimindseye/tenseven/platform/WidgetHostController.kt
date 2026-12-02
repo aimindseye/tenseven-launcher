@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.UserManager
+import io.github.aimindseye.tenseven.model.HomeWidgetSpot
 import io.github.aimindseye.tenseven.model.WidgetBinding
 import io.github.aimindseye.tenseven.model.WidgetList
 import io.github.aimindseye.tenseven.model.WidgetRecovery
@@ -94,6 +95,7 @@ class WidgetHostController(
         info: AppWidgetProviderInfo,
         target: WidgetTarget = WidgetTarget.PAGE,
         homePage: Int = 0,
+        homeSpot: HomeWidgetSpot? = null,
     ) {
         if (PlatformCapabilityProbe.detect(activity).widgetHosting != CapabilityStatus.Ready) return
         cancelPending()
@@ -106,6 +108,7 @@ class WidgetHostController(
                 target.name,
                 WidgetBinding.Stage.Bind,
                 homePage,
+                homeSpot,
             )
         if (journal.save(pending)) bind(pending, info) else release(id)
     }
@@ -185,11 +188,35 @@ class WidgetHostController(
         val oldPageIds = idsOf(WidgetTarget.PAGE)
         if (id !in homeIds && id !in oldPageIds) return
         journal.savePage(id, page)
+        // Placed again on the new page, at its first free place.
+        journal.saveSpot(id, null)
         val updatedHome = WidgetList.add(homeIds, id)
         val updatedLegacy = WidgetList.remove(oldPageIds, id)
         state.saveWidgetPlacement(updatedHome, updatedLegacy)
         onChanged(WidgetTarget.HOME, updatedHome)
         onChanged(WidgetTarget.PAGE, updatedLegacy)
+    }
+
+    /**
+     * Another app's "Add to Home screen" for one of its widgets (ACTION_CONFIRM_PIN_APPWIDGET): a new id is bound by
+     * accepting the request, then the widget goes on Home page [page] at its first free place.
+     */
+    fun acceptPin(
+        request: android.content.pm.LauncherApps.PinItemRequest,
+        page: Int,
+    ): Boolean {
+        val id = runCatching { host.allocateAppWidgetId() }.getOrNull() ?: return false
+        val accepted =
+            runCatching {
+                request.accept(Bundle().apply { putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, id) })
+            }.getOrDefault(false)
+        if (!accepted) {
+            release(id)
+            return false
+        }
+        journal.savePage(id, page)
+        save(WidgetTarget.HOME, WidgetList.add(idsOf(WidgetTarget.HOME), id))
+        return true
     }
 
     private fun configureOrFinish() {
@@ -243,7 +270,10 @@ class WidgetHostController(
         val pending = journal.pending() ?: return
         val target = WidgetTarget.entries.firstOrNull { it.name == pending.target }
         if (target != null && bindingInfo(pending) != null) {
-            if (target == WidgetTarget.HOME) journal.savePage(pending.id, pending.homePage)
+            if (target == WidgetTarget.HOME) {
+                journal.savePage(pending.id, pending.homePage)
+                journal.saveSpot(pending.id, pending.homeSpot)
+            }
             save(target, WidgetList.add(idsOf(target), pending.id))
             journal.save(null)
         } else {
