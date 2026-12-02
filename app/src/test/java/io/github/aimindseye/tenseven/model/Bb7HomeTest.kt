@@ -109,17 +109,6 @@ class Bb7HomeTest {
     }
 
     @Test
-    fun scrimLevelsStayInRangeAndGetDarker() {
-        assertEquals(Bb7Scrim.MIN, Bb7Scrim.step(Bb7Scrim.MIN, -1))
-        assertEquals(Bb7Scrim.MAX, Bb7Scrim.step(Bb7Scrim.MAX, 1))
-        assertEquals(Bb7Scrim.MAX, Bb7Scrim.clamp(99))
-        (Bb7Scrim.MIN until Bb7Scrim.MAX).forEach {
-            assertEquals(true, Bb7Scrim.trayAlpha(it) < Bb7Scrim.trayAlpha(it + 1))
-            assertEquals(true, Bb7Scrim.bannerAlpha(it) < Bb7Scrim.bannerAlpha(it + 1))
-        }
-    }
-
-    @Test
     fun aDragDownOnBb10HomeOpensCommand() {
         assertEquals(Bb10Swipe.Command, Bb10Gestures.vertical(300f, 120f))
         assertEquals(null, Bb10Gestures.vertical(100f, 120f))

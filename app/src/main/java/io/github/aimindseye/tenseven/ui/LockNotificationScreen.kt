@@ -78,11 +78,11 @@ internal fun LockNotificationScreen(
     BackHandler(content.source != null) { actions.select(null) }
     val unlockHint = stringResource(R.string.lock_hint)
     val context = LocalContext.current
-    val showWallpaper = remember(context) { StartStateRepository(context).loadHomeWallpaper() }
+    val background = remember(context) { if (StartStateRepository(context).loadHomeWallpaper()) HomeBackground.Wallpaper else HomeBackground.Solid }
     Column(
         Modifier
             .fillMaxSize()
-            .background(if (showWallpaper) Color.Transparent else Color.Black)
+            .background(Color.Black.overBackground(background))
             .lockUnlockSwipe(actions.unlock)
             .safeDrawingPadding()
             .padding(12.dp),

@@ -76,7 +76,6 @@ import io.github.aimindseye.tenseven.model.Bb7Home
 import io.github.aimindseye.tenseven.model.Bb7IconSize
 import io.github.aimindseye.tenseven.model.Bb7Panel
 import io.github.aimindseye.tenseven.model.Bb7Panels
-import io.github.aimindseye.tenseven.model.Bb7Scrim
 import io.github.aimindseye.tenseven.model.Bb7Swipe
 import io.github.aimindseye.tenseven.model.GridColumns
 import io.github.aimindseye.tenseven.model.HomeApps
@@ -126,11 +125,9 @@ fun Bb7HomeScreen(
     /** Alt+Space (as on the BlackBerry 10 home): Command. */
     onOpenCommand: () -> Unit = {},
     onDoubleTapEmpty: (() -> Unit)? = null,
-    /** The panels the tray cycles through, and how dark the banner and tray are; both are set from the Menu key. */
+    /** The panels the tray cycles through, set from the Menu key. */
     panels: List<Bb7Panel> = Bb7Panels.DEFAULT,
-    scrimLevel: Int = Bb7Scrim.DEFAULT,
     onPanelsChanged: (List<Bb7Panel>) -> Unit = {},
-    onScrimChanged: (Int) -> Unit = {},
     onOpenWallpaper: () -> Unit = {},
     /** Icon size and the widgets shown under the banner (Launcher Settings). */
     iconSize: Bb7IconSize = Bb7IconSize.DEFAULT,
@@ -153,7 +150,7 @@ fun Bb7HomeScreen(
                     refreshGeneration,
                     homeGeneration,
                 ),
-            visual = Bb7HomeVisual(appearance, scrimLevel, iconSize, gridColumns, showLabels),
+            visual = Bb7HomeVisual(appearance, iconSize, gridColumns, showLabels),
             panel = Bb7HomePanelConfig(panels, desktopKeys),
             launch = Bb7HomeLaunch(onLaunchApp, onOpenAppInfo, onOpenHub, onOpenMenu),
             edits =
@@ -161,7 +158,6 @@ fun Bb7HomeScreen(
                     onFavoritesChanged,
                     onHomeRowsChanged,
                     onPanelsChanged,
-                    onScrimChanged,
                     onDesktopChanged,
                 ),
             extra = Bb7HomeExtra(onOpenCommand, onDoubleTapEmpty, onOpenWallpaper),
@@ -180,7 +176,6 @@ private data class Bb7HomeSource(
 
 private data class Bb7HomeVisual(
     val appearance: SableAppearance,
-    val scrimLevel: Int,
     val iconSize: Bb7IconSize,
     val gridColumns: Int,
     val showLabels: Boolean,
@@ -202,7 +197,6 @@ private data class Bb7HomeEdits(
     val onFavoritesChanged: (List<String>) -> Unit,
     val onHomeRowsChanged: (Int) -> Unit,
     val onPanelsChanged: (List<Bb7Panel>) -> Unit,
-    val onScrimChanged: (Int) -> Unit,
     val onDesktopChanged: (List<String>) -> Unit,
 )
 
@@ -1053,7 +1047,6 @@ private class Bb7HomeCanvas(
                 enabledDials = feeds.display.enabledDials,
                 statusMode = feeds.display.statusMode,
                 compact = state.open || model.searching,
-                scrim = if (feeds.display.wallpaperEnabled) Color.Transparent else Color.Black.copy(alpha = Bb7Scrim.bannerAlpha(input.visual.scrimLevel)),
             ),
             Bb7BannerNotifications(
                 counts = feeds.live.live.hubApps,
@@ -1109,7 +1102,6 @@ private class Bb7HomeCanvas(
                     style =
                         Bb7TrayStyle(
                             open || model.searching,
-                            if (feeds.display.wallpaperEnabled) Color.Transparent else Color.Black.copy(alpha = Bb7Scrim.trayAlpha(input.visual.scrimLevel)),
                             if (open || model.searching) Modifier.weight(1f) else Modifier,
                         ),
                 ),
@@ -1148,14 +1140,13 @@ private class Bb7HomeCanvas(
 
 /**
  * The BlackBerry 7 banner: the status dials (as on the BlackBerry 10 home), the date, weather and
- * the Hub unread count, on a scrim so they read over any wallpaper. The status bar shows the time.
+ * the Hub unread count, over the wallpaper. The status bar shows the time.
  */
 private data class Bb7BannerDisplay(
     val dateText: String,
     val enabledDials: Set<String>,
     val statusMode: HomeStatusMode,
     val compact: Boolean,
-    val scrim: Color,
 )
 
 private data class Bb7BannerNotifications(
@@ -1175,7 +1166,6 @@ private val bb7Banner: @Composable (
     val enabledDials = display.enabledDials
     val statusMode = display.statusMode
     val compact = display.compact
-    val scrim = display.scrim
     val notificationCounts = notifications.counts
     val hubSources = notifications.enabledPackages
     val showStrip = notifications.showStrip
@@ -1184,7 +1174,6 @@ private val bb7Banner: @Composable (
         modifier =
             Modifier
                 .fillMaxWidth()
-                .background(scrim)
                 .padding(horizontal = 12.dp, vertical = if (compact) 4.dp else 8.dp),
     ) {
         val header = rememberHeaderOptions()
@@ -1255,7 +1244,6 @@ private data class Bb7IconAppearance(
 
 private data class Bb7TrayStyle(
     val open: Boolean,
-    val scrim: Color,
     val modifier: Modifier,
 )
 
@@ -1306,7 +1294,6 @@ private val bb7Tray: @Composable (Bb7TrayView, Bb7TrayEvents) -> Unit = { view, 
         modifier =
             view.style.modifier
                 .fillMaxWidth()
-                .background(view.style.scrim)
                 .bb7TrayResize(view.style.open, events.onResize)
                 .padding(bottom = 6.dp),
     ) {

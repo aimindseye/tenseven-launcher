@@ -28,14 +28,12 @@ class CustomThemesTest {
         assertEquals(0xFF00A8DF.toInt(), theme.accent)
         assertEquals(0xFF001018.toInt(), theme.palette.background)
         assertNull(theme.palette.card)
-        assertEquals(11, theme.wallpaper?.seed)
     }
 
     @Test
     fun onlyTheRequiredPartsAreNeeded() {
         val theme = ok("""{"format":"tenseven-theme","version":1,"name":"Plain","mode":"light","accent":"#1F6FEB"}""")
         assertEquals(0xFFFFFFFF.toInt(), theme.onAccent)
-        assertNull(theme.wallpaper)
     }
 
     @Test
@@ -73,7 +71,6 @@ class CustomThemesTest {
         assertTrue(reason(full.replace("\"dark\"", "\"blue\"")).contains("mode"))
         assertTrue(reason(full.replace("#00A8DF", "00A8DF")).contains("accent"))
         assertTrue(reason(full.replace("#001018", "#00101")).contains("palette"))
-        assertTrue(reason(full.replace("\"seed\": 11", "\"seed\": 100000")).contains("wallpaper"))
     }
 
     @Test

@@ -136,7 +136,7 @@ internal fun StartStrip(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(Bb10Background.copy(alpha = LocalHomeBackdrop.current))
+                .background(Bb10Background.overBackground(LocalHomeBackground.current))
                 .startStripPreviewEvents(
                     StripInputState(quickSlots, speedDialLetters, speedDialKeys),
                     StripNavigationActions(onMovePage, onQuickSlot, onCommand),

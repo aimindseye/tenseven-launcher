@@ -8,7 +8,6 @@ import io.github.aimindseye.tenseven.model.Bb7Home
 import io.github.aimindseye.tenseven.model.Bb7IconSize
 import io.github.aimindseye.tenseven.model.Bb7Panel
 import io.github.aimindseye.tenseven.model.Bb7Panels
-import io.github.aimindseye.tenseven.model.Bb7Scrim
 import io.github.aimindseye.tenseven.model.CustomTheme
 import io.github.aimindseye.tenseven.model.CustomThemes
 import io.github.aimindseye.tenseven.model.GridColumns
@@ -16,8 +15,6 @@ import io.github.aimindseye.tenseven.model.HomeDisplayPolicy
 import io.github.aimindseye.tenseven.model.HomeStyle
 import io.github.aimindseye.tenseven.model.LauncherBackup
 import io.github.aimindseye.tenseven.model.LauncherWorkspace
-import io.github.aimindseye.tenseven.model.ThemePresets
-import io.github.aimindseye.tenseven.model.WallpaperSets
 import io.github.aimindseye.tenseven.model.WidgetList
 
 private const val HOME_WEATHER_CITY_INPUT_LIMIT = 90
@@ -159,14 +156,6 @@ class StartStateRepository(
         preferences.edit().putString(KEY_BB7_PANELS, Bb7Panels.encode(panels)).apply()
     }
 
-    /** How dark the BlackBerry 7 banner and tray are over the wallpaper (see Bb7Scrim). */
-    fun loadBb7Scrim(): Int = Bb7Scrim.clamp(preferences.getInt(KEY_BB7_SCRIM, Bb7Scrim.DEFAULT))
-
-    fun saveBb7Scrim(level: Int) {
-        preferences.edit().putInt(KEY_BB7_SCRIM, Bb7Scrim.clamp(level)).apply()
-    }
-
-    /** The app grid order (AppGrid, the BB10 layout); null means never customised. */
     fun loadGridOrder(): List<String>? = loadOrdered(KEY_GRID_ORDER)
 
     fun saveGridOrder(keys: List<String>?) = saveOrdered(KEY_GRID_ORDER, keys)
@@ -348,19 +337,7 @@ class StartStateRepository(
         preferences.edit { putBoolean("lock_show_$item", shown) }
     }
 
-    /** Explicit selection is separate from theme and Android WallpaperManager. */
-    fun loadWallpaperSetId(): String =
-        WallpaperSets.selectedId(
-            preferences.getString(KEY_WALLPAPER_SET, null),
-            ThemePresets.matching(loadAppearanceMode(), loadAppearanceAccent()).wallpaperId,
-        )
-
-    fun saveWallpaperSetId(id: String) {
-        require(WallpaperSets.ALL.any { it.id == id }) { "Unknown wallpaper: $id" }
-        preferences.edit().putString(KEY_WALLPAPER_SET, id).apply()
-    }
-
-    /** Whether the BlackBerry 10 home lets the wallpaper show through, dimmed. On by default. */
+    /** Background of Home and the lock screen: the Android wallpaper (true, the default) or plain black. */
     fun loadHomeWallpaper(): Boolean = preferences.getInt(KEY_HOME_WALLPAPER, 1) != 0
 
     fun saveHomeWallpaper(shown: Boolean) {
@@ -633,6 +610,7 @@ class StartStateRepository(
         const val KEY_HOME_APPS = "home_apps"
         const val KEY_BB7_HOME_ROWS = "bb7_home_rows"
         const val KEY_BB7_PANELS = "bb7_panels"
+        /** Legacy: no longer used; still accepted when restoring an old backup. */
         const val KEY_BB7_SCRIM = "bb7_scrim"
         const val KEY_HOME_DIALS_BB7 = "home_dials_bb7"
         const val KEY_HOME_DIALS_BB10 = "home_dials_bb10"
@@ -648,6 +626,7 @@ class StartStateRepository(
         const val KEY_GRID_LABELS = "grid_labels"
         const val KEY_LOCK_LAYER = "lock_layer"
         const val KEY_HOME_WALLPAPER = "home_wallpaper"
+        /** Legacy: no longer used; still accepted when restoring an old backup. */
         const val KEY_WALLPAPER_SET = "wallpaper_set"
         const val KEY_HUB_EXCLUDED = "hub_excluded_apps" // legacy backup compatibility; never used as consent
         const val KEY_HUB_ENABLED = "hub_enabled_apps"

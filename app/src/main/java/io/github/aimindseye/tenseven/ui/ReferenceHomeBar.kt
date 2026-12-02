@@ -195,7 +195,7 @@ private fun Bb10BottomBar(
             .testTag("home-reference-bar")
             .fillMaxWidth()
             .height(48.dp)
-            .background(Bb10Background.copy(alpha = LocalHomeBackdrop.current))
+            .background(Bb10Background.overBackground(LocalHomeBackground.current))
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
