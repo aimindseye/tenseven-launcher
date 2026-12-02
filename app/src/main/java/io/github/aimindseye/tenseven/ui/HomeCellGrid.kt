@@ -267,8 +267,8 @@ private fun resizeLimits(
     columns: Int,
 ): IntArray {
     if (info == null) return intArrayOf(spot.spanX, spot.spanY, spot.spanX, spot.spanY)
-    val horizontal = info.resizeMode and AppWidgetProviderInfo.RESIZE_HORIZONTAL != 0
-    val vertical = info.resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL != 0
+    val horizontal = (info.resizeMode and AppWidgetProviderInfo.RESIZE_HORIZONTAL) != 0
+    val vertical = (info.resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL) != 0
     val minX = if (horizontal) HomeGrid.span(info.minResizeWidth.coerceAtLeast(1) / density, cellWidthDp) else spot.spanX
     val minY = if (vertical) HomeGrid.span(info.minResizeHeight.coerceAtLeast(1) / density, cellHeightDp) else spot.spanY
     val maxX =
