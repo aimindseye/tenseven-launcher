@@ -113,6 +113,18 @@ internal data class LauncherWorkspace(
         private const val MAX_KEY = 512
         private const val FOLDER_PREFIX = "folder:"
 
+        /**
+         * True when [stored] holds exactly the apps and folders of [seeded] (in any order or page) and [seeded] holds
+         * something: Home was never changed after an earlier release filled it with the phone's default apps.
+         */
+        fun unchangedSeed(
+            stored: LauncherWorkspace,
+            seeded: LauncherWorkspace,
+        ): Boolean {
+            val entries = seeded.pages.flatten().toSet()
+            return entries.isNotEmpty() && stored.pages.flatten().toSet() == entries && stored.folders == seeded.folders
+        }
+
         fun fromLegacy(
             desktop: List<String>,
             favorites: List<String>,

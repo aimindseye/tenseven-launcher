@@ -90,20 +90,28 @@ internal fun rememberLauncherWorkspace(
         saved = repository.loadWorkspace()
         onDispose(stop)
     }
-    val legacy =
-        remember(repository, apps, saved) {
-            LauncherWorkspace.fromLegacy(
-                desktop = repository.loadBb7Desktop(),
-                favorites = repository.loadHomeApps() ?: defaultHomeApps(apps, context).map { it.stableKey() },
-                folderNames = Bb7Folders.names(context),
-            ) { Bb7Folders.contents(context, it) }
-        }
+    // A new Home starts empty: the bottom bar already opens Phone, Messages and the rest, and the phone's own
+    // default apps placed here duplicated (and fought with) the TenSeven ones.
+    fun fromLegacy(favorites: List<String>) =
+        LauncherWorkspace.fromLegacy(
+            desktop = repository.loadBb7Desktop(),
+            favorites = repository.loadHomeApps() ?: favorites,
+            folderNames = Bb7Folders.names(context),
+        ) { Bb7Folders.contents(context, it) }
+    val legacy = remember(repository, apps, saved) { fromLegacy(emptyList()) }
     val workspace = (saved ?: legacy).withWidgetPage()
     val bootstrap by rememberUpdatedState(legacy)
+    val currentApps by rememberUpdatedState(apps)
     LaunchedEffect(repository, saved, apps.isNotEmpty()) {
         // Read the stored value now: a workspace captured by an earlier composition must never overwrite a newer
         // change, such as a folder made a moment ago.
-        val stored = repository.loadWorkspace()
+        var stored = repository.loadWorkspace()
+        if (currentApps.isNotEmpty() && !repository.loadDefaultAppsCleared()) {
+            // Once: a Home still exactly as an earlier release seeded it loses those default apps.
+            val seeded = fromLegacy(defaultHomeApps(currentApps, context).map { it.stableKey() }).withWidgetPage()
+            if (stored != null && LauncherWorkspace.unchangedSeed(stored, seeded)) stored = null
+            repository.saveDefaultAppsCleared()
+        }
         val wanted = (stored ?: bootstrap).withWidgetPage()
         val ready = stored != null || apps.isNotEmpty() || wanted.pages.first().isNotEmpty()
         if (ready && stored != wanted) repository.saveWorkspace(wanted)
@@ -606,7 +614,7 @@ internal fun LauncherHomeDock(
         Column(
             Modifier
                 .weight(1f)
-                .heightIn(min = 48.dp)
+                .heightIn(min = DOCK_HEIGHT)
                 .focusRequester(drawerFocus)
                 .onFocusChanged { if (it.isFocused) rememberFocus(DRAWER_FOCUS) }
                 .sableFocusRing()
@@ -615,12 +623,12 @@ internal fun LauncherHomeDock(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            LineIcon(listOf("M7 14l5 -5l5 5"), Modifier.size(20.dp), MaterialTheme.colorScheme.onSurface)
+            LineIcon(listOf("M7 14l5 -5l5 5"), Modifier.size(26.dp), MaterialTheme.colorScheme.onSurface)
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 repeat(pages) { index ->
                     Box(
                         Modifier
-                            .size(width = if (index == page) 12.dp else 4.dp, height = 4.dp)
+                            .size(width = if (index == page) 14.dp else 5.dp, height = 5.dp)
                             .background(
                                 if (index == page) accent else MaterialTheme.colorScheme.outline,
                                 RoundedCornerShape(2.dp),
@@ -655,7 +663,7 @@ private fun DockButton(
     star: Boolean = false,
 ) {
     val control =
-        Modifier.width(48.dp).heightIn(min = 48.dp).semantics {
+        Modifier.width(DOCK_BUTTON_WIDTH).heightIn(min = DOCK_HEIGHT).semantics {
             contentDescription = label
             if (click == null) disabled()
         }
@@ -669,11 +677,16 @@ private fun DockButton(
                 "phone-off" -> LineIconPaths.END_CALL
                 else -> TablerGlyphPaths.BY_NAME.getValue(icon)
             },
-            Modifier.size(22.dp),
+            Modifier.size(DOCK_ICON),
             if (click == null) tint.copy(alpha = 0.38f) else tint,
         )
-        if (star) BbUnreadStar(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 7.dp))
+        if (star) BbUnreadStar(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 10.dp))
     }
 }
 
 private const val DRAWER_FOCUS = "drawer"
+
+// The bottom bar: larger targets and icons than Android's 48 dp minimum, so they read over a wallpaper.
+private val DOCK_HEIGHT = 60.dp
+private val DOCK_BUTTON_WIDTH = 60.dp
+private val DOCK_ICON = 30.dp
