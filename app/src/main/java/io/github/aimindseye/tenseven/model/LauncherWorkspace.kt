@@ -65,15 +65,33 @@ internal data class LauncherWorkspace(
         name: String,
     ): LauncherWorkspace = editFolder(id) { it.copy(name = name.trim().take(MAX_TITLE).ifBlank { it.name }) }
 
+    /** Moves apps into the folder: an app put in a folder leaves the Home pages, as on Android. */
     fun addToFolder(
         id: String,
         keys: Collection<String>,
-    ): LauncherWorkspace = editFolder(id) { it.copy(members = (it.members + keys.filter(::isApp)).distinct().take(MAX_ENTRIES)) }
+    ): LauncherWorkspace {
+        val updated = editFolder(id) { it.copy(members = (it.members + keys.filter(::isApp)).distinct().take(MAX_ENTRIES)) }
+        val moved = updated.folders[id]?.members.orEmpty().toSet()
+        return updated.copy(pages = updated.pages.map { items -> items.filterNot { it in moved } })
+    }
 
+    /** Takes an app out of the folder and puts it back on Home, right after the folder, so it is not lost. */
     fun removeFromFolder(
         id: String,
         key: String,
-    ): LauncherWorkspace = editFolder(id) { it.copy(members = it.members - key) }
+    ): LauncherWorkspace {
+        val folder = folders[id] ?: return this
+        if (key !in folder.members) return this
+        val updated = editFolder(id) { it.copy(members = it.members - key) }
+        if (updated.pages.any { key in it }) return updated
+        return updated.copy(
+            pages =
+                updated.pages.map { items ->
+                    val at = items.indexOf(id)
+                    if (at < 0 || items.size >= MAX_ENTRIES) items else items.toMutableList().apply { add(at + 1, key) }
+                },
+        )
+    }
 
     fun moveInFolder(
         id: String,

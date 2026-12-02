@@ -29,13 +29,14 @@ class LauncherWorkspaceTest {
         val renamed = grouped.rename(id, "  Organize  ")
         val reversed = renamed.moveInFolder(id, "notes", -1)
         val removed = reversed.removeFromFolder(id, "calendar")
-        assertEquals(listOf(id, "tasks"), removed.pages.single())
+        assertEquals(listOf(id, "calendar", "tasks"), removed.pages.single())
         assertEquals(HomeFolder("Organize", listOf("notes")), removed.folders.getValue(id))
         assertEquals(removed, removed.rename(id, "  "))
         assertEquals(removed, removed.moveInFolder(id, "notes", 1))
         assertEquals(removed, removed.moveInFolder(id, "missing", 1))
         assertEquals(removed, removed.removeFromFolder("missing", "notes"))
-        assertEquals(LauncherWorkspace(listOf(listOf("tasks"))), removed.remove(0, id))
+        assertEquals(removed, removed.removeFromFolder(id, "calendar"))
+        assertEquals(LauncherWorkspace(listOf(listOf("calendar", "tasks"))), removed.remove(0, id))
     }
 
     @Test
@@ -120,5 +121,14 @@ class LauncherWorkspaceTest {
         assertFalse(LauncherWorkspace.unchangedSeed(LauncherWorkspace(listOf(listOf("phone"))), seeded))
         val empty = LauncherWorkspace(listOf(emptyList()))
         assertFalse(LauncherWorkspace.unchangedSeed(empty, empty))
+    }
+
+    @Test
+    fun addingToAFolderTakesTheAppsOffEveryHomePage() {
+        val two = LauncherWorkspace(listOf(listOf("calendar", "notes", "tasks"), listOf("camera")))
+        val grouped = two.group(0, "notes", "calendar", id)
+        val filled = grouped.addToFolder(id, listOf("tasks", "camera"))
+        assertEquals(listOf(listOf(id), emptyList<String>()), filled.pages)
+        assertEquals(listOf("calendar", "notes", "tasks", "camera"), filled.folders.getValue(id).members)
     }
 }

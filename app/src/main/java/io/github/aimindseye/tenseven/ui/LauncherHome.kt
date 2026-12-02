@@ -284,11 +284,26 @@ internal fun LauncherHome(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
             )
+            // Over a wallpaper the accent-coloured buttons sank into the photo: white, bold text there instead.
+            val editColors =
+                if (LocalOverWallpaper.current) {
+                    androidx.compose.material3.ButtonDefaults
+                        .textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
+                } else {
+                    androidx.compose.material3.ButtonDefaults
+                        .textButtonColors()
+                }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                TextButton(onClick = { contentPicker = true }, modifier = Modifier.sableFocusRing()) { Text("Add") }
-                TextButton(onClick = actions.wallpaper, modifier = Modifier.sableFocusRing()) { Text("Wallpaper") }
-                TextButton(onClick = actions.settings, modifier = Modifier.sableFocusRing()) { Text("Settings") }
-                TextButton(onClick = { editing = false }, modifier = Modifier.sableFocusRing()) { Text("Done") }
+                listOf(
+                    "Add" to { contentPicker = true },
+                    "Wallpaper" to actions.wallpaper,
+                    "Settings" to actions.settings,
+                    "Done" to { editing = false },
+                ).forEach { (label, click) ->
+                    TextButton(onClick = click, colors = editColors, modifier = Modifier.sableFocusRing()) {
+                        Text(label, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    }
+                }
             }
         }
         LauncherHomeDock(page, workspace.pages.size, actions, focusedKey = focusedKey, rememberFocus = rememberFocus)
