@@ -406,98 +406,98 @@ fun SableStartScreen(
         // Home, Hub and app grid must use the same safe reading scale as Settings.
         ScaledLauncherTextTheme {
             val seeThrough = wallpaperBehind && destination == SableStartDestination.Start
-            ReadableOverWallpaper(seeThrough) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = if (seeThrough) Color.Transparent else MaterialTheme.colorScheme.background,
-                ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .windowInsetsPadding(WindowInsets.safeDrawing)
-                                .onPreviewKeyEvent { event ->
-                                    // BBOS 10 Menu key: the application menu on the Start pages.
-                                    val native = event.nativeKeyEvent
-                                    if (native.keyCode == android.view.KeyEvent.KEYCODE_MENU &&
-                                        destination == SableStartDestination.Start && !hubPeek && !redesigned
-                                    ) {
-                                        if (event.type == KeyEventType.KeyUp && !native.isCanceled) {
-                                            val items =
-                                                buildList {
-                                                    add("Edit Home" to { destination = SableStartDestination.EditHome })
-                                                    add("Search" to { openSearch(SableStartDestination.Start) })
-                                                    if (io.github.aimindseye.tenseven.platform.MediaFavourites
-                                                            .available(homeContext)
-                                                    ) {
-                                                        add(
-                                                            "Favourites" to {
-                                                                io.github.aimindseye.tenseven.platform.MediaFavourites
-                                                                    .open(homeContext)
-                                                            },
-                                                        )
-                                                    }
-                                                    add("Wallpaper" to onOpenWallpaper)
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = if (seeThrough) Color.Transparent else MaterialTheme.colorScheme.background,
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .windowInsetsPadding(WindowInsets.safeDrawing)
+                            .onPreviewKeyEvent { event ->
+                                // BBOS 10 Menu key: the application menu on the Start pages.
+                                val native = event.nativeKeyEvent
+                                if (native.keyCode == android.view.KeyEvent.KEYCODE_MENU &&
+                                    destination == SableStartDestination.Start && !hubPeek && !redesigned
+                                ) {
+                                    if (event.type == KeyEventType.KeyUp && !native.isCanceled) {
+                                        val items =
+                                            buildList {
+                                                add("Edit Home" to { destination = SableStartDestination.EditHome })
+                                                add("Search" to { openSearch(SableStartDestination.Start) })
+                                                if (io.github.aimindseye.tenseven.platform.MediaFavourites
+                                                        .available(homeContext)
+                                                ) {
                                                     add(
-                                                        "Settings" to {
-                                                            onStartIntent(
-                                                                Intent(homeContext, LauncherSettingsActivity::class.java),
-                                                            )
+                                                        "Favourites" to {
+                                                            io.github.aimindseye.tenseven.platform.MediaFavourites
+                                                                .open(homeContext)
                                                         },
                                                     )
-                                                    if (currentPage == StartPages.HOME && framesState.items.isNotEmpty()) {
-                                                        val closeAll = { framesState.items.toList().forEach(onCloseFrame) }
-                                                        add("Close All" to closeAll)
-                                                    }
                                                 }
-                                            onOpenMenu(items)
-                                        }
-                                        true
-                                    } else {
-                                        false
+                                                add("Wallpaper" to onOpenWallpaper)
+                                                add(
+                                                    "Settings" to {
+                                                        onStartIntent(
+                                                            Intent(homeContext, LauncherSettingsActivity::class.java),
+                                                        )
+                                                    },
+                                                )
+                                                if (currentPage == StartPages.HOME && framesState.items.isNotEmpty()) {
+                                                    val closeAll = { framesState.items.toList().forEach(onCloseFrame) }
+                                                    add("Close All" to closeAll)
+                                                }
+                                            }
+                                        onOpenMenu(items)
                                     }
-                                }.pointerInput(onDoubleTapEmpty, destination) {
-                                    // Home only, and only empty space: taps on tiles and rows are consumed by them first.
-                                    if (!redesigned && onDoubleTapEmpty != null && destination == SableStartDestination.Start) {
-                                        detectTapGestures(onDoubleTap = { onDoubleTapEmpty() })
+                                    true
+                                } else {
+                                    false
+                                }
+                            }.pointerInput(onDoubleTapEmpty, destination) {
+                                // Home only, and only empty space: taps on tiles and rows are consumed by them first.
+                                if (!redesigned && onDoubleTapEmpty != null && destination == SableStartDestination.Start) {
+                                    detectTapGestures(onDoubleTap = { onDoubleTapEmpty() })
+                                }
+                            },
+                ) {
+                    when (destination) {
+                        SableStartDestination.Start -> {
+                            Bb10ThemeWithPeek(
+                                appearance = appearance,
+                                peekOpen = hubPeek,
+                                edgeEnabled = currentPage == StartPages.HOME,
+                                onPeekChange = { hubPeek = it },
+                                launcherHome = redesigned,
+                                onOpenHub = {
+                                    pagerScope.launch {
+                                        startPager.animateScrollToPage(
+                                            StartPages.HUB +
+                                                lead,
+                                        )
                                     }
                                 },
-                    ) {
-                        when (destination) {
-                            SableStartDestination.Start -> {
-                                Bb10ThemeWithPeek(
-                                    appearance = appearance,
-                                    peekOpen = hubPeek,
-                                    edgeEnabled = currentPage == StartPages.HOME,
-                                    onPeekChange = { hubPeek = it },
+                            ) {
+                                StartStrip(
+                                    state = startPager,
+                                    pageCount = pageCount,
+                                    pageLead = lead,
+                                    quickSlots = if (redesigned) emptyList() else quickSlots,
+                                    onMovePage = ::movePage,
+                                    onShowPage = { page -> pagerScope.launch { startPager.animateScrollToPage(page) } },
+                                    onQuickSlot = ::activateSlot,
+                                    onHubPeek = { hubPeek = true },
+                                    onTypeToSearch = { seed -> if (typeToSearch) openSearch(SableStartDestination.Start, seed) },
+                                    speedDialLetters = speedDialLetters,
+                                    onSpeedDial = { letter -> speedDial?.call(letter) },
+                                    onCommand = { openSearch(SableStartDestination.Start) },
+                                    onEditHome = ::editHome,
                                     launcherHome = redesigned,
-                                    onOpenHub = {
-                                        pagerScope.launch {
-                                            startPager.animateScrollToPage(
-                                                StartPages.HUB +
-                                                    lead,
-                                            )
-                                        }
-                                    },
-                                ) {
-                                    StartStrip(
-                                        state = startPager,
-                                        pageCount = pageCount,
-                                        pageLead = lead,
-                                        quickSlots = if (redesigned) emptyList() else quickSlots,
-                                        onMovePage = ::movePage,
-                                        onShowPage = { page -> pagerScope.launch { startPager.animateScrollToPage(page) } },
-                                        onQuickSlot = ::activateSlot,
-                                        onHubPeek = { hubPeek = true },
-                                        onTypeToSearch = { seed -> if (typeToSearch) openSearch(SableStartDestination.Start, seed) },
-                                        speedDialLetters = speedDialLetters,
-                                        onSpeedDial = { letter -> speedDial?.call(letter) },
-                                        onCommand = { openSearch(SableStartDestination.Start) },
-                                        onEditHome = ::editHome,
-                                        launcherHome = redesigned,
-                                        restoreWorkspaceFocus = redesigned && homeFocus != null,
-                                    ) { pagerIndex ->
-                                        val page = pagerIndex - lead
+                                    restoreWorkspaceFocus = redesigned && homeFocus != null,
+                                ) { pagerIndex ->
+                                    val page = pagerIndex - lead
+                                    StartPageBackdrop(hub = page == StartPages.HUB, wallpaper = wallpaperBehind) {
                                         when {
                                             page == StartPages.WIDGETS -> {
                                                 WidgetsPage(
@@ -641,191 +641,191 @@ fun SableStartScreen(
                                     }
                                 }
                             }
+                        }
 
-                            SableStartDestination.SlotPicker -> {
-                                val app = selectedApp
-                                if (app == null) {
+                        SableStartDestination.SlotPicker -> {
+                            val app = selectedApp
+                            if (app == null) {
+                                destination = SableStartDestination.Start
+                            } else {
+                                SlotPickerScreen(
+                                    app = app,
+                                    tokens = quickBarTokens,
+                                    apps = apps,
+                                    appByKey = appByKey,
+                                    onBack = { destination = SableStartDestination.Peek },
+                                    onReplace = { index ->
+                                        val next = QuickBar.replace(quickBarTokens, index, QuickBar.appToken(app.stableKey()))
+                                        if (next != quickBarTokens) {
+                                            quickBarTokens = next
+                                            onQuickBarChanged(next)
+                                        }
+                                        destination = SableStartDestination.Peek
+                                    },
+                                )
+                            }
+                        }
+
+                        SableStartDestination.EditHome -> {
+                            EditHomeScreen(
+                                showFrameOptions =
+                                    !blankHomePage &&
+                                        rememberPlatformCapabilities(refreshGeneration).hubNotifications ==
+                                        CapabilityStatus.Ready,
+                                apps = apps,
+                                initial =
+                                    HomeEdit(
+                                        gridOrder = gridKeys,
+                                        quickBar = quickBarTokens,
+                                        glanceWidgets = glanceWidgets,
+                                        hiddenSections = hiddenSections,
+                                    ),
+                                defaults =
+                                    HomeEdit(
+                                        gridOrder =
+                                            AppGrid.resolve(
+                                                saved = null,
+                                                preferredFirst = defaultHomeKeys,
+                                                installed = gridCandidates.map { it.stableKey() },
+                                            ),
+                                        quickBar = QuickBar.DEFAULT,
+                                        glanceWidgets = GlanceWidgets.DEFAULT,
+                                        hiddenSections = HomeLayout.DEFAULT_HIDDEN,
+                                    ),
+                                backGeneration = editBackGeneration,
+                                onCancel = { destination = SableStartDestination.Start },
+                                onDone = { edit ->
+                                    setGridOrder(edit.gridOrder)
+                                    quickBarTokens = QuickBar.normalize(edit.quickBar)
+                                    onQuickBarChanged(if (quickBarTokens == QuickBar.DEFAULT) null else quickBarTokens)
+                                    glanceWidgets = edit.glanceWidgets
+                                    onGlanceWidgetsChanged(edit.glanceWidgets)
+                                    hiddenSections = edit.hiddenSections
+                                    onHiddenHomeSectionsChanged(edit.hiddenSections)
                                     destination = SableStartDestination.Start
-                                } else {
-                                    SlotPickerScreen(
-                                        app = app,
-                                        tokens = quickBarTokens,
-                                        apps = apps,
-                                        appByKey = appByKey,
-                                        onBack = { destination = SableStartDestination.Peek },
-                                        onReplace = { index ->
-                                            val next = QuickBar.replace(quickBarTokens, index, QuickBar.appToken(app.stableKey()))
-                                            if (next != quickBarTokens) {
-                                                quickBarTokens = next
-                                                onQuickBarChanged(next)
-                                            }
-                                            destination = SableStartDestination.Peek
-                                        },
-                                    )
-                                }
-                            }
+                                    pagerScope.launch { startPager.scrollToPage(StartPages.HOME + lead) }
+                                },
+                                onAppearance = {
+                                    returnDestination = SableStartDestination.Start
+                                    destination = SableStartDestination.Appearance
+                                },
+                            )
+                        }
 
-                            SableStartDestination.EditHome -> {
-                                EditHomeScreen(
-                                    showFrameOptions =
-                                        !blankHomePage &&
-                                            rememberPlatformCapabilities(refreshGeneration).hubNotifications ==
-                                            CapabilityStatus.Ready,
-                                    apps = apps,
-                                    initial =
-                                        HomeEdit(
-                                            gridOrder = gridKeys,
-                                            quickBar = quickBarTokens,
-                                            glanceWidgets = glanceWidgets,
-                                            hiddenSections = hiddenSections,
-                                        ),
-                                    defaults =
-                                        HomeEdit(
-                                            gridOrder =
-                                                AppGrid.resolve(
-                                                    saved = null,
-                                                    preferredFirst = defaultHomeKeys,
-                                                    installed = gridCandidates.map { it.stableKey() },
-                                                ),
-                                            quickBar = QuickBar.DEFAULT,
-                                            glanceWidgets = GlanceWidgets.DEFAULT,
-                                            hiddenSections = HomeLayout.DEFAULT_HIDDEN,
-                                        ),
-                                    backGeneration = editBackGeneration,
-                                    onCancel = { destination = SableStartDestination.Start },
-                                    onDone = { edit ->
-                                        setGridOrder(edit.gridOrder)
-                                        quickBarTokens = QuickBar.normalize(edit.quickBar)
-                                        onQuickBarChanged(if (quickBarTokens == QuickBar.DEFAULT) null else quickBarTokens)
-                                        glanceWidgets = edit.glanceWidgets
-                                        onGlanceWidgetsChanged(edit.glanceWidgets)
-                                        hiddenSections = edit.hiddenSections
-                                        onHiddenHomeSectionsChanged(edit.hiddenSections)
-                                        destination = SableStartDestination.Start
-                                        pagerScope.launch { startPager.scrollToPage(StartPages.HOME + lead) }
-                                    },
-                                    onAppearance = {
-                                        returnDestination = SableStartDestination.Start
-                                        destination = SableStartDestination.Appearance
-                                    },
-                                )
-                            }
+                        SableStartDestination.Apps -> {
+                            AppsScreen(
+                                apps = apps,
+                                focusMemory = focusMemory,
+                                onBack = ::navigateBack,
+                                onSearch = { seed -> openSearch(SableStartDestination.Apps, seed) },
+                                onLaunchApp = ::launchApp,
+                                onLaunchSecond = ::launchSecond,
+                                onOpenPeek = { app ->
+                                    openPeek(app, SableStartDestination.Apps)
+                                },
+                                onOpenAppInfo = onOpenAppInfo,
+                                privateSpaceLocked = privateSpaceLocked,
+                                onTogglePrivateSpace = onTogglePrivateSpace,
+                                drawer = AppDrawerLayout(gridColumns, shortcutIconSize),
+                            )
+                        }
 
-                            SableStartDestination.Apps -> {
-                                AppsScreen(
-                                    apps = apps,
-                                    focusMemory = focusMemory,
-                                    onBack = ::navigateBack,
-                                    onSearch = { seed -> openSearch(SableStartDestination.Apps, seed) },
-                                    onLaunchApp = ::launchApp,
-                                    onLaunchSecond = ::launchSecond,
-                                    onOpenPeek = { app ->
-                                        openPeek(app, SableStartDestination.Apps)
-                                    },
-                                    onOpenAppInfo = onOpenAppInfo,
-                                    privateSpaceLocked = privateSpaceLocked,
-                                    onTogglePrivateSpace = onTogglePrivateSpace,
-                                    drawer = AppDrawerLayout(gridColumns, shortcutIconSize),
-                                )
-                            }
+                        SableStartDestination.Search -> {
+                            SearchScreen(
+                                apps = apps,
+                                recentKeys = recentKeys,
+                                letterShortcuts = letterShortcuts,
+                                initialQuery = searchSeed,
+                                privateSpaceLocked = privateSpaceLocked,
+                                onTogglePrivateSpace = onTogglePrivateSpace,
+                                workProfilePaused = workProfilePaused,
+                                onToggleWorkProfile = onToggleWorkProfile,
+                                onBack = ::navigateBack,
+                                onLaunchApp = ::launchApp,
+                                secondInstanceOf = ::secondInstance,
+                                onOpenAppInfo = onOpenAppInfo,
+                                onOpenPeek = { app ->
+                                    openPeek(app, SableStartDestination.Search)
+                                },
+                                onAllApps = {
+                                    destination = SableStartDestination.Apps
+                                },
+                                onAppearance = {
+                                    returnDestination = SableStartDestination.Start
+                                    destination = SableStartDestination.Appearance
+                                },
+                                onFrames = if (blankHomePage || redesigned) null else ({ showPage(StartPages.HOME) }),
+                                onGrid = {
+                                    if (redesigned) destination = SableStartDestination.Apps else showPage(StartPages.FIRST_GRID)
+                                },
+                                onHub = ::showHub,
+                                onEditHome = ::editHome,
+                                onOpenSettings = onOpenSystemSettings,
+                                onStartIntent = onStartIntent,
+                            )
+                        }
 
-                            SableStartDestination.Search -> {
-                                SearchScreen(
-                                    apps = apps,
-                                    recentKeys = recentKeys,
-                                    letterShortcuts = letterShortcuts,
-                                    initialQuery = searchSeed,
-                                    privateSpaceLocked = privateSpaceLocked,
-                                    onTogglePrivateSpace = onTogglePrivateSpace,
-                                    workProfilePaused = workProfilePaused,
-                                    onToggleWorkProfile = onToggleWorkProfile,
-                                    onBack = ::navigateBack,
-                                    onLaunchApp = ::launchApp,
-                                    secondInstanceOf = ::secondInstance,
-                                    onOpenAppInfo = onOpenAppInfo,
-                                    onOpenPeek = { app ->
-                                        openPeek(app, SableStartDestination.Search)
-                                    },
-                                    onAllApps = {
-                                        destination = SableStartDestination.Apps
-                                    },
-                                    onAppearance = {
-                                        returnDestination = SableStartDestination.Start
-                                        destination = SableStartDestination.Appearance
-                                    },
-                                    onFrames = if (blankHomePage || redesigned) null else ({ showPage(StartPages.HOME) }),
-                                    onGrid = {
-                                        if (redesigned) destination = SableStartDestination.Apps else showPage(StartPages.FIRST_GRID)
-                                    },
-                                    onHub = ::showHub,
-                                    onEditHome = ::editHome,
-                                    onOpenSettings = onOpenSystemSettings,
-                                    onStartIntent = onStartIntent,
-                                )
-                            }
+                        SableStartDestination.Appearance -> {
+                            AppearanceScreen(
+                                appearance = appearance,
+                                onBack = ::navigateBack,
+                                onAppearanceChanged = onAppearanceChanged,
+                                onReset = onResetAppearance,
+                            )
+                        }
 
-                            SableStartDestination.Appearance -> {
-                                AppearanceScreen(
-                                    appearance = appearance,
-                                    onBack = ::navigateBack,
-                                    onAppearanceChanged = onAppearanceChanged,
-                                    onReset = onResetAppearance,
-                                )
-                            }
-
-                            SableStartDestination.Peek -> {
-                                val app = selectedApp
-                                if (app == null) {
-                                    destination = returnDestination
-                                } else {
-                                    val key = app.stableKey()
-                                    val barIndex = quickSlots.indexOfFirst { it.app?.stableKey() == key }
-                                    SablePeekScreen(
-                                        model =
-                                            PeekAppState(
-                                                app = app,
-                                                inBaseBar = QuickBar.appState(app.inLauncherUser, barIndex >= 0),
-                                                hasSecondInstance = secondInstance(app) != null,
-                                                letterShortcut =
-                                                    remember(app, shortcutVersion) {
-                                                        letterShortcuts?.load()?.letterOf(app.component.flattenToString())
-                                                    },
-                                                shortcutsAvailable = letterShortcuts != null && app.inLauncherUser,
-                                            ),
-                                        navigation =
-                                            PeekNavigation(
-                                                onClose = ::navigateBack,
-                                                onOpen = { launchApp(app) },
-                                                onOpenSecond = { launchSecond(app) },
-                                                onOpenAppInfo = { onOpenAppInfo(app) },
-                                                onOpenNotificationSettings = { onOpenNotificationSettings(app) },
-                                            ),
-                                        edits =
-                                            PeekEdits(
-                                                onToggleBaseBar = {
-                                                    val slotToken = quickSlots.getOrNull(barIndex)?.token
-                                                    if (slotToken == null && QuickBar.needsSlotPicker(quickBarTokens)) {
-                                                        destination = SableStartDestination.SlotPicker
-                                                    } else {
-                                                        val next = QuickBar.toggleApp(quickBarTokens, slotToken, key)
-                                                        if (next != quickBarTokens) {
-                                                            quickBarTokens = next
-                                                            onQuickBarChanged(next)
-                                                        }
-                                                    }
+                        SableStartDestination.Peek -> {
+                            val app = selectedApp
+                            if (app == null) {
+                                destination = returnDestination
+                            } else {
+                                val key = app.stableKey()
+                                val barIndex = quickSlots.indexOfFirst { it.app?.stableKey() == key }
+                                SablePeekScreen(
+                                    model =
+                                        PeekAppState(
+                                            app = app,
+                                            inBaseBar = QuickBar.appState(app.inLauncherUser, barIndex >= 0),
+                                            hasSecondInstance = secondInstance(app) != null,
+                                            letterShortcut =
+                                                remember(app, shortcutVersion) {
+                                                    letterShortcuts?.load()?.letterOf(app.component.flattenToString())
                                                 },
-                                                onUninstall = { onUninstallApp(app) },
-                                                onSetLetterShortcut = { letter ->
-                                                    if (letter == null) {
-                                                        letterShortcuts?.remove(app.component)
-                                                    } else {
-                                                        letterShortcuts?.assign(letter, app.component)
+                                            shortcutsAvailable = letterShortcuts != null && app.inLauncherUser,
+                                        ),
+                                    navigation =
+                                        PeekNavigation(
+                                            onClose = ::navigateBack,
+                                            onOpen = { launchApp(app) },
+                                            onOpenSecond = { launchSecond(app) },
+                                            onOpenAppInfo = { onOpenAppInfo(app) },
+                                            onOpenNotificationSettings = { onOpenNotificationSettings(app) },
+                                        ),
+                                    edits =
+                                        PeekEdits(
+                                            onToggleBaseBar = {
+                                                val slotToken = quickSlots.getOrNull(barIndex)?.token
+                                                if (slotToken == null && QuickBar.needsSlotPicker(quickBarTokens)) {
+                                                    destination = SableStartDestination.SlotPicker
+                                                } else {
+                                                    val next = QuickBar.toggleApp(quickBarTokens, slotToken, key)
+                                                    if (next != quickBarTokens) {
+                                                        quickBarTokens = next
+                                                        onQuickBarChanged(next)
                                                     }
-                                                    shortcutVersion += 1
-                                                },
-                                            ),
-                                    )
-                                }
+                                                }
+                                            },
+                                            onUninstall = { onUninstallApp(app) },
+                                            onSetLetterShortcut = { letter ->
+                                                if (letter == null) {
+                                                    letterShortcuts?.remove(app.component)
+                                                } else {
+                                                    letterShortcuts?.assign(letter, app.component)
+                                                }
+                                                shortcutVersion += 1
+                                            },
+                                        ),
+                                )
                             }
                         }
                     }

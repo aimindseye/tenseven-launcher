@@ -90,6 +90,7 @@ internal fun rememberLauncherWorkspace(
         saved = repository.loadWorkspace()
         onDispose(stop)
     }
+
     // A new Home starts empty: the bottom bar already opens Phone, Messages and the rest, and the phone's own
     // default apps placed here duplicated (and fought with) the TenSeven ones.
     fun fromLegacy(favorites: List<String>) =
@@ -549,8 +550,11 @@ internal fun LauncherHomeDock(
         Modifier
             .fillMaxWidth()
             .testTag("launcher-dock")
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f).overBackground(LocalHomeBackground.current))
-            .pointerInput(preview) {
+            .background(
+                MaterialTheme.colorScheme.surface
+                    .copy(alpha = 0.94f)
+                    .overBackground(LocalHomeBackground.current),
+            ).pointerInput(preview) {
                 if (preview) return@pointerInput
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -584,6 +588,7 @@ internal fun LauncherHomeDock(
             actions.peek,
             tint = if (status == CapabilityStatus.Ready) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
             star = unread > 0 && !preview,
+            modifier = Modifier.weight(1f),
         )
         DockButton(
             call.green.label,
@@ -609,11 +614,13 @@ internal fun LauncherHomeDock(
                     }
                 }
             },
-            tint = Color(0xFF318955),
+            // Brighter green over a wallpaper, where the darker call green sinks into the photo.
+            tint = if (LocalOverWallpaper.current) Color(0xFF4CD07D) else Color(0xFF318955),
+            modifier = Modifier.weight(1f),
         )
         Column(
             Modifier
-                .weight(1f)
+                .weight(DRAWER_WEIGHT)
                 .heightIn(min = DOCK_HEIGHT)
                 .focusRequester(drawerFocus)
                 .onFocusChanged { if (it.isFocused) rememberFocus(DRAWER_FOCUS) }
@@ -640,8 +647,11 @@ internal fun LauncherHomeDock(
         DockButton(
             call.end.label,
             "phone-off",
-            call.end.method?.takeUnless { preview }?.let { method -> { callBridge.perform(method) } },
+            call.end.method
+                ?.takeUnless { preview }
+                ?.let { method -> { callBridge.perform(method) } },
             tint = if (call.endEnabled) Color(0xFFD5453B) else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
         )
         DockButton(
             "Camera",
@@ -649,6 +659,7 @@ internal fun LauncherHomeDock(
             actions.intent.takeUnless { preview }?.let { start ->
                 { start(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)) }
             },
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -661,9 +672,10 @@ private fun DockButton(
     longClick: (() -> Unit)? = null,
     tint: Color = MaterialTheme.colorScheme.onSurface,
     star: Boolean = false,
+    modifier: Modifier = Modifier,
 ) {
     val control =
-        Modifier.width(DOCK_BUTTON_WIDTH).heightIn(min = DOCK_HEIGHT).semantics {
+        modifier.heightIn(min = DOCK_HEIGHT).semantics {
             contentDescription = label
             if (click == null) disabled()
         }
@@ -686,7 +698,8 @@ private fun DockButton(
 
 private const val DRAWER_FOCUS = "drawer"
 
-// The bottom bar: larger targets and icons than Android's 48 dp minimum, so they read over a wallpaper.
+// The bottom bar: larger targets and icons than Android's 48 dp minimum. The buttons share the width, so the bar
+// always fits, even on a narrow square screen.
 private val DOCK_HEIGHT = 60.dp
-private val DOCK_BUTTON_WIDTH = 60.dp
+private const val DRAWER_WEIGHT = 1.4f
 private val DOCK_ICON = 30.dp
