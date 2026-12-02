@@ -379,6 +379,10 @@ class TenSevenInCallService : InCallService() {
 
 /** Approved BB10-style call surface; only Android Telecom owns the actual call. */
 class TenSevenInCallActivity : Activity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(io.github.aimindseye.tenseven.design.CompanionAppearance.wrap(newBase))
+    }
+
     // In-call drawing and control dimensions retained from the approved D5 screen.
     private companion object {
         const val OUTLINE_STROKE_DP = 1

@@ -142,7 +142,8 @@ class CalendarMonthWidgetReceiver : AppWidgetProvider() {
             val zone = ZoneId.systemDefault()
             val monday = mondayStart(context)
             val weeks = CalendarMonthWidgetModel.weeks(month, monday, LocalDate.now(zone), spans, zone)
-            val palette = SableViewPalette.forContext(context)
+            // The widget follows Launcher Settings' light or dark choice and accent, like the Calendar app.
+            val palette = SableViewPalette.forContext(io.github.aimindseye.tenseven.design.CompanionAppearance.wrap(context))
             val views = RemoteViews(context.packageName, R.layout.calendar_month_widget)
             views.setTextViewText(R.id.month_title, CalendarMonthWidgetModel.title(month))
             views.setTextColor(R.id.month_title, palette.fg)

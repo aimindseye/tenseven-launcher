@@ -142,6 +142,14 @@ private const val PHONE_REQUEST_CALL = 203
  * It does not change Android default dialer roles without an explicit user action.
  */
 class TenSevenPhoneActivity : ComponentActivity() {
+    /** The theme and text size from Launcher Settings that this screen was drawn with. */
+    private var shownStyle = io.github.aimindseye.tenseven.design.CompanionStyle.DEFAULT
+
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(io.github.aimindseye.tenseven.design.CompanionAppearance.wrap(newBase))
+        shownStyle = io.github.aimindseye.tenseven.design.CompanionAppearance.current
+    }
+
     private val blocklistContent by lazy { PhoneBlocklistContent(this) }
     private val recentsContent by lazy {
         PhoneRecentsContent(this, { id -> openContact(id, Screen.RECENTS) }, ::openVoicemail, ::defaultPhoneSetup)
@@ -208,6 +216,11 @@ class TenSevenPhoneActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // A theme or text size changed in Launcher Settings while this screen was away.
+        if (io.github.aimindseye.tenseven.design.CompanionAppearance.load(this) != shownStyle) {
+            recreate()
+            return
+        }
         // Contacts may have changed in the system editor or Android role selection.
         draw()
     }

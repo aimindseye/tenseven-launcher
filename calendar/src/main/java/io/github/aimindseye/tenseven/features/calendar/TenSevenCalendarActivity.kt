@@ -153,6 +153,14 @@ internal const val CALENDAR_FORM_NOTES_HEIGHT_DP = 95
 
 /** Read-only multi-calendar month + busy arcs + week schedule; creation delegated to Android provider UI. */
 class TenSevenCalendarActivity : Activity() {
+    /** The theme and text size from Launcher Settings that this screen was drawn with. */
+    private var shownStyle = io.github.aimindseye.tenseven.design.CompanionStyle.DEFAULT
+
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(io.github.aimindseye.tenseven.design.CompanionAppearance.wrap(newBase))
+        shownStyle = io.github.aimindseye.tenseven.design.CompanionAppearance.current
+    }
+
     internal val views by lazy { CalendarViews(this) }
     private val contentActions =
         CalendarContentActions(::setDay, ::moveDate, ::selectMode, ::load, ::returnToMain, ::render)
@@ -216,6 +224,11 @@ class TenSevenCalendarActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        // A theme or text size changed in Launcher Settings while this screen was away.
+        if (io.github.aimindseye.tenseven.design.CompanionAppearance.load(this) != shownStyle) {
+            recreate()
+            return
+        }
         load()
         render()
     }

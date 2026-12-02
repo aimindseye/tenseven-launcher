@@ -16,6 +16,14 @@ import io.github.aimindseye.tenseven.platform.TenSevenSafeViewport
 
 /** Explicit, user-initiated system Phone-role request, separate from Setup's Compose navigation. */
 class D5PhoneRoleRequestActivity : Activity() {
+    /** The theme and text size from Launcher Settings that this screen was drawn with. */
+    private var shownStyle = io.github.aimindseye.tenseven.design.CompanionStyle.DEFAULT
+
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(io.github.aimindseye.tenseven.design.CompanionAppearance.wrap(newBase))
+        shownStyle = io.github.aimindseye.tenseven.design.CompanionAppearance.current
+    }
+
     // Stable system role request code and approved default-Phone setup metrics.
     private companion object {
         const val PHONE_ROLE_REQUEST_CODE = 451
@@ -55,6 +63,11 @@ class D5PhoneRoleRequestActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        // A theme or text size changed in Launcher Settings while this screen was away.
+        if (io.github.aimindseye.tenseven.design.CompanionAppearance.load(this) != shownStyle) {
+            recreate()
+            return
+        }
         render()
     }
 

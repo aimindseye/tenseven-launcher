@@ -14,8 +14,8 @@ class SableViewPalette private constructor(
     val muted: Int,
     val line: Int,
 ) {
-    /** Sable Blue, the same in light and dark. */
-    val accent: Int = SABLE_BLUE_ARGB
+    /** The accent chosen in Launcher Settings (Sable Blue until a companion reads it), the same in light and dark. */
+    val accent: Int get() = CompanionAppearance.accentArgb
 
     companion object {
         const val SABLE_BLUE_ARGB: Int = 0xFF2E9BD6.toInt()

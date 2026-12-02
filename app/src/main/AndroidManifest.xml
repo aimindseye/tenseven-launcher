@@ -138,6 +138,13 @@
         android:protectionLevel="signature" />
     <permission android:name="${applicationId}.permission.WRITE_HUB_COUNTS"
         android:protectionLevel="signature" />
+    <!-- Theme and text size for TenSeven companions signed with the launcher's key. Nothing requests the write
+         permission: the provider is read-only. -->
+    <permission android:name="${applicationId}.permission.READ_APPEARANCE"
+        android:label="Read TenSeven theme and text size"
+        android:protectionLevel="signature" />
+    <permission android:name="${applicationId}.permission.WRITE_APPEARANCE"
+        android:protectionLevel="signature" />
 
     <application
         android:allowBackup="false"
@@ -323,5 +330,12 @@
             android:grantUriPermissions="false"
             android:readPermission="${applicationId}.permission.READ_HUB_COUNTS"
             android:writePermission="${applicationId}.permission.WRITE_HUB_COUNTS" />
+        <provider
+            android:name=".platform.CompanionStyleProvider"
+            android:authorities="${applicationId}.appearance"
+            android:exported="true"
+            android:grantUriPermissions="false"
+            android:readPermission="${applicationId}.permission.READ_APPEARANCE"
+            android:writePermission="${applicationId}.permission.WRITE_APPEARANCE" />
     </application>
 </manifest>

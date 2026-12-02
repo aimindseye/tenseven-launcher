@@ -16,6 +16,12 @@
         <intent><action android:name="android.intent.action.DIAL" /><data android:scheme="tel" /></intent>
         <intent><action android:name="android.intent.action.EDIT" /><data android:mimeType="vnd.android.cursor.item/contact" /></intent>
     </queries>
+    <!-- Theme and text size from Launcher Settings (launcher signed with the same key). -->
+    <uses-permission android:name="${launcherPackage}.permission.READ_APPEARANCE" />
+    <queries>
+        <provider android:authorities="${launcherPackage}.appearance" />
+    </queries>
+
     <application android:label="TenSeven Phone" android:allowBackup="false"
         android:icon="@drawable/ic_companion" android:dataExtractionRules="@xml/data_extraction_rules"
         android:usesCleartextTraffic="false" android:theme="@style/TenSevenCompanionTheme">

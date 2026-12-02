@@ -31,6 +31,10 @@ private const val DIALPAD_ACTION_HEIGHT_DP = 46
 
 /** An opt-in dialog-sized floating keypad; no SYSTEM_ALERT_WINDOW privilege or system overlay claimed. */
 class TenSevenFloatingDialpadActivity : Activity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(io.github.aimindseye.tenseven.design.CompanionAppearance.wrap(newBase))
+    }
+
     private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
 
     /** Reuse the same dialpad key layout without inflating Activity.onCreate. */
