@@ -120,10 +120,9 @@ These four apps also install separately and are listed under Launcher Settings â
 
 Setup's last step and Launcher Settings â†’ Optional apps list every TenSeven app with its version. An app
 from an earlier release says it is older than the launcher; one signed with another key (a test build, say)
-says so too and must be uninstalled first. **Install or update TenSeven apps** lets you pick the APK files from
-the release download (the folder `tools/build-release.sh` writes). The launcher installs only TenSeven apps
-signed with its own key and never an older version, and Android asks you to confirm each install; the first
-time, allow TenSeven to install apps when Android asks. Uninstalling the launcher leaves the other apps in place.
+says so too and must be uninstalled first. The launcher does not install apps itself: install the APK files
+from the release download (the folder `tools/build-release.sh` writes), launcher first, with
+`adb install -r` or by opening each file on the phone. Uninstalling the launcher leaves the other apps in place.
 
 Phone, Calendar and these apps follow Launcher Settings: dark or light, the accent colour and the text size.
 A change shows the next time you return to the app.

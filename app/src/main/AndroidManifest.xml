@@ -36,8 +36,6 @@
 
     <!-- All Apps: hand uninstall to the system uninstaller (which confirms again). -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
-    <!-- Setup and Optional apps install the TenSeven companions the person picks; Android confirms each one. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Private Space in All Apps: see the private profile. Android grants this to the default Home app only;
          the system asks for the private space credential itself when unlocking. -->
@@ -165,7 +163,6 @@
 
         <activity android:name=".DeviceCompatibilityActivity" android:exported="false" />
 
-        <receiver android:name=".platform.CompanionInstallReceiver" android:exported="false" />
         <receiver android:name=".platform.HubReminderAlarmReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
