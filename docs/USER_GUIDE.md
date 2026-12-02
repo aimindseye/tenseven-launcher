@@ -135,10 +135,21 @@ from the release download (the folder `tools/build-release.sh` writes), launcher
 Phone, Calendar and these apps follow Launcher Settings: dark or light, the accent colour and the text size.
 A change shows the next time you return to the app.
 
-## Folders
+## Moving shortcuts and folders
 
-Drag a shortcut onto another to make a folder, or onto a folder to add it. In Edit Home, tap a shortcut and
-choose **Create folder or add to folder…**, then pick the shortcut or folder to join.
+Home is a grid: each shortcut keeps its cell, and a cell can stay empty. Touch and hold a shortcut or folder
+until it lifts, then drag it; it follows your finger.
+
+- **Onto the middle of another shortcut:** a ring shows; let go to make a folder (or to add it to that folder).
+- **Into a cell:** an outline shows; let go to move it there. An empty cell takes it and its old cell stays
+  empty; an occupied cell makes the others shift along.
+- **Onto Remove from Home** (over the date): takes the shortcut off Home. The app stays in All Apps.
+- **Resting at the left or right edge** for a moment: a strip names the page; let go to move it there. Past the
+  last page this makes a new page.
+
+Let go without moving to get the shortcut's menu. In Edit Home, empty cells are outlined and one extra row is
+added so there is always room. Apps added to a folder leave Home; one taken out of a folder goes back next to it.
+In Edit Home you can also tap a shortcut and choose **Create folder or add to folder…**.
 
 ## Hub and peek
 

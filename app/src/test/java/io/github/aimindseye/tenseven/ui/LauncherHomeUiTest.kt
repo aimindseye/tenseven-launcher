@@ -24,6 +24,7 @@ import io.github.aimindseye.tenseven.model.HomeFolderGrouping
 import io.github.aimindseye.tenseven.model.LauncherWorkspace
 import io.github.aimindseye.tenseven.model.stableKey
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -215,6 +216,46 @@ class LauncherHomeUiTest {
             assertEquals(listOf(calendar.stableKey(), notes.stableKey()), workspace.folders.getValue(id).members)
         }
         compose.onNodeWithText("Add apps").assertExists()
+    }
+
+    @Test
+    fun draggingAShortcutToTheEdgeOfAnotherOrAnEmptyCellMovesIt() {
+        var workspace by mutableStateOf(LauncherWorkspace(listOf(listOf(calendar.stableKey(), notes.stableKey()))))
+        compose.setContent {
+            MaterialTheme {
+                LauncherHome(
+                    workspace,
+                    0,
+                    apps,
+                    null,
+                    {},
+                    4,
+                    30,
+                    true,
+                    0,
+                    0,
+                    false,
+                    LauncherHomeWidgets(null, emptyList(), emptyList()),
+                    actions(change = { workspace = it }),
+                )
+            }
+        }
+        val source = compose.onNodeWithContentDescription("Notes")
+        val step =
+            source.fetchSemanticsNode().boundsInRoot.center -
+                compose.onNodeWithContentDescription("Calendar").fetchSemanticsNode().boundsInRoot.center
+        // One cell to the right of Notes is empty: Notes moves there and its own cell stays empty.
+        source.performTouchInput {
+            down(center)
+            advanceEventTime(700)
+            moveBy(step / 2f)
+            moveBy(step / 2f)
+            up()
+        }
+        compose.runOnIdle {
+            assertEquals(listOf(calendar.stableKey(), LauncherWorkspace.GAP, notes.stableKey()), workspace.pages.single())
+            assertTrue(workspace.folders.isEmpty())
+        }
     }
 
     @Test

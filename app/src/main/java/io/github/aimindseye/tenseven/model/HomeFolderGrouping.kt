@@ -5,7 +5,9 @@ import androidx.compose.ui.geometry.Rect
 
 /** How Home makes folders: the words it shows and the rules for a drag that drops one shortcut onto another. */
 internal object HomeFolderGrouping {
-    const val EDIT_HINT = "Drag a shortcut onto another to make a folder. Tap a shortcut for Create folder or Remove."
+    const val EDIT_HINT =
+        "Hold and drag to move. Drop on another shortcut for a folder, on Remove to take it off, or rest at a side for " +
+            "another page."
     const val CREATE_ACTION = "Create folder or add to folder…"
     const val PICK_TITLE = "Put in a folder with…"
 

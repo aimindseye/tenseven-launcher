@@ -47,6 +47,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
@@ -65,6 +66,8 @@ import io.github.aimindseye.tenseven.design.sableFocusRing
 import io.github.aimindseye.tenseven.model.AppEntry
 import io.github.aimindseye.tenseven.model.CompanionPackages
 import io.github.aimindseye.tenseven.model.GreenPhoneAction
+import io.github.aimindseye.tenseven.model.HomeDrop
+import io.github.aimindseye.tenseven.model.HomeDropTarget
 import io.github.aimindseye.tenseven.model.HomeFolderGrouping
 import io.github.aimindseye.tenseven.model.HomeShortcutPlacement
 import io.github.aimindseye.tenseven.model.LauncherWorkspace
@@ -172,6 +175,7 @@ internal fun LauncherHome(
     var shortcutMenu by remember { mutableStateOf<String?>(null) }
     var groupSource by remember { mutableStateOf<String?>(null) }
     var moveWidget by remember { mutableStateOf<Int?>(null) }
+    val drag = remember { HomeDragState() }
 
     fun group(
         source: String,
@@ -183,6 +187,34 @@ internal fun LauncherHome(
         actions.change(grouped)
         // Open the folder straight away: it shows both apps and lets the person name it.
         folder = HomeFolderGrouping.opened(grouped, target, id)
+    }
+
+    fun drop(
+        key: String,
+        target: HomeDropTarget,
+    ) {
+        when (target) {
+            is HomeDropTarget.Folder -> {
+                group(key, target.key)
+            }
+
+            is HomeDropTarget.Cell -> {
+                actions.change(workspace.move(page, key, page, target.index))
+            }
+
+            HomeDropTarget.Remove -> {
+                actions.change(workspace.remove(page, key))
+            }
+
+            is HomeDropTarget.Page -> {
+                val to = if (target.forward) page + 1 else page - 1
+                val pages = if (to > workspace.pages.lastIndex) workspace.createPage() else workspace
+                if (to in pages.pages.indices) {
+                    actions.change(pages.move(page, key, to, pages.firstFreeCell(to)))
+                    actions.selectPage(to)
+                }
+            }
+        }
     }
 
     BackHandler(enabled = editing && !contentPicker && folder == null) {
@@ -198,115 +230,129 @@ internal fun LauncherHome(
             page < workspace.pages.lastIndex -> actions.selectPage(page + 1)
         }
     }
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background.overBackground(LocalHomeBackground.current))
-            .testTag("launcher-home")
-            .pointerInput(Unit) {
-                var distance = 0f
-                detectHorizontalDragGestures(
-                    onDragStart = { distance = 0f },
-                    onDragEnd = {
-                        if (abs(distance) >= viewConfiguration.touchSlop * 2) horizontal(distance > 0)
-                    },
-                ) { _, dx -> distance += dx }
-            },
-    ) {
-        DateHeader(refreshGeneration, compact = true)
-        val shownWidgets = if (controller != null) widgetIds.distinct() else emptyList()
-        BoxWithConstraints(
-            Modifier.weight(1f).fillMaxWidth().pointerInput(actions.doubleTapLock) {
-                detectTapGestures(
-                    onLongPress = { editing = true },
-                    onDoubleTap = actions.doubleTapLock?.let { lock -> { lock() } },
-                )
-            },
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background.overBackground(LocalHomeBackground.current))
+                .testTag("launcher-home")
+                .pointerInput(Unit) {
+                    var distance = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { distance = 0f },
+                        onDragEnd = {
+                            if (abs(distance) >= viewConfiguration.touchSlop * 2) horizontal(distance > 0)
+                        },
+                    ) { _, dx -> distance = if (drag.key == null) distance + dx else 0f }
+                },
         ) {
-            // With no widget on the page, shortcuts sit just above the bottom bar, within thumb reach.
-            Column(
+            DateHeader(refreshGeneration, compact = true)
+            val shownWidgets = if (controller != null) widgetIds.distinct() else emptyList()
+            BoxWithConstraints(
                 Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .heightIn(min = maxHeight)
-                    .padding(horizontal = 8.dp),
-                verticalArrangement =
-                    if (HomeShortcutPlacement.atBottom(shownWidgets.size, emptyPage && !editing)) {
-                        Arrangement.Bottom
-                    } else {
-                        Arrangement.Top
+                    .weight(
+                        1f,
+                    ).fillMaxWidth()
+                    .onGloballyPositioned { drag.area = it.boundsInRoot() }
+                    .pointerInput(actions.doubleTapLock) {
+                        detectTapGestures(
+                            onLongPress = { editing = true },
+                            onDoubleTap = actions.doubleTapLock?.let { lock -> { lock() } },
+                        )
                     },
             ) {
-                if (controller != null) {
-                    for (id in shownWidgets) {
-                        androidx.compose.runtime.key(id) {
-                            WidgetItem(
-                                controller,
-                                id,
-                                editing,
-                                onMovePage = if (workspace.pages.size > 1) ({ moveWidget = id }) else null,
-                            )
+                // With no widget on the page, shortcuts sit just above the bottom bar, within thumb reach.
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState(), enabled = drag.key == null)
+                        .heightIn(min = maxHeight)
+                        .padding(horizontal = 8.dp),
+                    verticalArrangement =
+                        if (HomeShortcutPlacement.atBottom(shownWidgets.size, emptyPage && !editing)) {
+                            Arrangement.Bottom
+                        } else {
+                            Arrangement.Top
+                        },
+                ) {
+                    if (controller != null) {
+                        for (id in shownWidgets) {
+                            androidx.compose.runtime.key(id) {
+                                WidgetItem(
+                                    controller,
+                                    id,
+                                    editing,
+                                    onMovePage = if (workspace.pages.size > 1) ({ moveWidget = id }) else null,
+                                )
+                            }
                         }
                     }
-                }
-                if (emptyPage && !editing) {
-                    EmptyHomePage(
-                        addWidget = controller?.let { host -> { widgetPicker = host.providers() } },
-                        addShortcuts = { appPicker = true },
+                    if (emptyPage && !editing) {
+                        EmptyHomePage(
+                            addWidget = controller?.let { host -> { widgetPicker = host.providers() } },
+                            addShortcuts = { appPicker = true },
+                        )
+                    }
+                    HomeShortcuts(
+                        slots = slots.map { if (it in workspace.folders || it in appMap) it else LauncherWorkspace.GAP },
+                        workspace = workspace,
+                        editing = editing,
+                        drag = drag,
+                        hasPageBefore = page > 0,
+                        apps = appMap,
+                        columns = columns,
+                        iconSize = iconSize,
+                        labels = labels,
+                        focusedKey = focusedKey,
+                        rememberFocus = rememberFocus,
+                        onActivate = { key ->
+                            when {
+                                key in workspace.folders -> folder = key
+                                editing -> shortcutMenu = key
+                                else -> appMap[key]?.let(actions.launch)
+                            }
+                        },
+                        onMenu = { shortcutMenu = it },
+                        onLift = {},
+                        onDrop = ::drop,
                     )
                 }
-                HomeShortcuts(
-                    slots = slots.filter { it in workspace.folders || it in appMap },
-                    workspace = workspace,
-                    apps = appMap,
-                    columns = columns,
-                    iconSize = iconSize,
-                    labels = labels,
-                    focusedKey = focusedKey,
-                    rememberFocus = rememberFocus,
-                    onActivate = { key ->
-                        when {
-                            key in workspace.folders -> folder = key
-                            editing -> shortcutMenu = key
-                            else -> appMap[key]?.let(actions.launch)
-                        }
-                    },
-                    onMenu = { shortcutMenu = it },
-                    onDrop = ::group,
-                )
+                HomeDragOverlay(drag, workspace, appMap, iconSize, page, workspace.pages.size)
             }
-        }
-        if (editing) {
-            Text(
-                HomeFolderGrouping.EDIT_HINT,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-            )
-            // Over a wallpaper the accent-coloured buttons sank into the photo: white, bold text there instead.
-            val editColors =
-                if (LocalOverWallpaper.current) {
-                    androidx.compose.material3.ButtonDefaults
-                        .textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
-                } else {
-                    androidx.compose.material3.ButtonDefaults
-                        .textButtonColors()
-                }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                listOf(
-                    "Add" to { contentPicker = true },
-                    "Wallpaper" to actions.wallpaper,
-                    "Settings" to actions.settings,
-                    "Done" to { editing = false },
-                ).forEach { (label, click) ->
-                    TextButton(onClick = click, colors = editColors, modifier = Modifier.sableFocusRing()) {
-                        Text(label, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            if (editing) {
+                Text(
+                    HomeFolderGrouping.EDIT_HINT,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                )
+                // Over a wallpaper the accent-coloured buttons sank into the photo: white, bold text there instead.
+                val editColors =
+                    if (LocalOverWallpaper.current) {
+                        androidx.compose.material3.ButtonDefaults
+                            .textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
+                    } else {
+                        androidx.compose.material3.ButtonDefaults
+                            .textButtonColors()
+                    }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    listOf(
+                        "Add" to { contentPicker = true },
+                        "Wallpaper" to actions.wallpaper,
+                        "Settings" to actions.settings,
+                        "Done" to { editing = false },
+                    ).forEach { (label, click) ->
+                        TextButton(onClick = click, colors = editColors, modifier = Modifier.sableFocusRing()) {
+                            Text(label, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                        }
                     }
                 }
             }
+            LauncherHomeDock(page, workspace.pages.size, actions, focusedKey = focusedKey, rememberFocus = rememberFocus)
         }
-        LauncherHomeDock(page, workspace.pages.size, actions, focusedKey = focusedKey, rememberFocus = rememberFocus)
+        // Over the date, never over the shortcuts: lifting a top-row icon must not land on Remove by accident.
+        HomeRemoveBar(drag, Modifier.align(Alignment.TopCenter))
     }
 
     if (contentPicker) {
@@ -414,11 +460,14 @@ private fun EmptyHomePage(
     }
 }
 
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod")
 @Composable
 private fun HomeShortcuts(
     slots: List<String>,
     workspace: LauncherWorkspace,
+    editing: Boolean,
+    drag: HomeDragState,
+    hasPageBefore: Boolean,
     apps: Map<String, AppEntry>,
     columns: Int,
     iconSize: Int,
@@ -427,89 +476,138 @@ private fun HomeShortcuts(
     rememberFocus: (String) -> Unit,
     onActivate: (String) -> Unit,
     onMenu: (String) -> Unit,
-    onDrop: (String, String) -> Unit,
+    onLift: () -> Unit,
+    onDrop: (String, HomeDropTarget) -> Unit,
 ) {
-    val bounds = remember { mutableMapOf<String, Rect>() }
     val focus = remember { mutableMapOf<String, FocusRequester>() }
-    var hoverTarget by remember { mutableStateOf<String?>(null) }
     val showMenu by rememberUpdatedState(onMenu)
     val drop by rememberUpdatedState(onDrop)
+    val lift by rememberUpdatedState(onLift)
+    val current by rememberUpdatedState(slots)
+    val folders by rememberUpdatedState(workspace.folders)
+    val before by rememberUpdatedState(hasPageBefore)
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val edgePx = with(androidx.compose.ui.platform.LocalDensity.current) { HOME_DRAG_EDGE.toPx() }
+    val accent = MaterialTheme.colorScheme.primary
+    val outline = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
     LaunchedEffect(Unit) { focus[focusedKey]?.let { runCatching { it.requestFocus() } } }
-    slots.chunked(columns).forEach { row ->
+    // Every cell of the last row is a real cell, and Edit Home adds one empty row, so there is always somewhere to drop.
+    // Lifting a shortcut changes no layout: the icons must not jump away from the finger.
+    val showGrid = editing || drag.key != null
+    val rows = (slots.size + columns - 1) / columns + if (editing) 1 else 0
+    val count = maxOf(rows, 1) * columns
+    (0 until count).chunked(columns).forEach { row ->
         Row(Modifier.fillMaxWidth()) {
-            for (key in row) {
-                androidx.compose.runtime.key(key) {
-                    val folder = workspace.folders[key]
-                    val app = apps[key]
+            for (index in row) {
+                val key = slots.getOrNull(index)?.takeIf { it != LauncherWorkspace.GAP }
+                androidx.compose.runtime.key(key ?: "cell#$index") {
+                    val folder = key?.let { workspace.folders[it] }
+                    val app = key?.let { apps[it] }
                     var origin by remember { mutableStateOf(Offset.Zero) }
-                    DisposableEffect(key) {
-                        onDispose {
-                            bounds.remove(key)
-                            focus.remove(key)
+                    DisposableEffect(index) { onDispose { drag.cells.remove(index) } }
+                    DisposableEffect(key) { onDispose { key?.let(focus::remove) } }
+                    val target = drag.target
+                    val ring =
+                        when {
+                            key != null && target == HomeDropTarget.Folder(key) -> accent
+                            drag.key != null && target == HomeDropTarget.Cell(index) -> accent
+                            showGrid && key == null -> outline
+                            else -> Color.Transparent
                         }
-                    }
-                    val menu = { showMenu(key) }
-                    Column(
+                    val cell =
                         Modifier
                             .weight(1f)
                             .heightIn(min = 72.dp)
                             .onGloballyPositioned { coordinates ->
                                 origin = coordinates.positionInRoot()
-                                bounds[key] = coordinates.boundsInRoot()
-                            }.focusRequester(focus.getOrPut(key) { FocusRequester() })
-                            .onFocusChanged { if (it.isFocused) rememberFocus(key) }
-                            .homeMenuKey(menu)
-                            .sableFocusRing()
-                            .border(
-                                1.dp,
-                                if (hoverTarget == key) MaterialTheme.colorScheme.primary else Color.Transparent,
-                                RoundedCornerShape(6.dp),
-                            ).combinedClickable(onClick = { onActivate(key) }, onLongClick = if (folder != null) menu else null)
-                            .then(
-                                if (folder != null) {
-                                    Modifier
-                                } else {
-                                    Modifier.pointerInput(key) {
-                                        var position = Offset.Zero
-                                        var moved = false
-                                        detectDragGesturesAfterLongPress(
-                                            onDragStart = {
-                                                position = origin + it
-                                                moved = false
-                                            },
-                                            onDragEnd = {
-                                                val target = hoverTarget
-                                                hoverTarget = null
-                                                if (target != null && moved) drop(key, target)
-                                                if (!moved) showMenu(key)
-                                            },
-                                            onDragCancel = { hoverTarget = null },
-                                        ) { change, _ ->
-                                            change.consume()
-                                            moved = true
-                                            position = origin + change.position
-                                            hoverTarget = HomeFolderGrouping.target(bounds, key, position)
-                                        }
+                                drag.cells[index] = coordinates.boundsInRoot()
+                            }.border(if (ring == outline) 1.dp else 2.dp, ring, RoundedCornerShape(8.dp))
+                    if (key == null) {
+                        Box(cell)
+                    } else {
+                        val menu = { showMenu(key) }
+                        Column(
+                            cell
+                                .graphicsLayer { alpha = if (drag.key == key) 0.3f else 1f }
+                                .focusRequester(focus.getOrPut(key) { FocusRequester() })
+                                .onFocusChanged { if (it.isFocused) rememberFocus(key) }
+                                .homeMenuKey(menu)
+                                .sableFocusRing()
+                                .combinedClickable(onClick = { onActivate(key) })
+                                .pointerInput(key) {
+                                    var moved = false
+
+                                    fun reset() {
+                                        drag.key = null
+                                        drag.target = null
+                                        drag.pendingEdge = null
                                     }
-                                },
-                            ).semantics { contentDescription = folder?.name ?: app?.label.orEmpty() }
-                            .padding(4.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        if (folder != null) {
-                            HomeFolderMark(folder.members.mapNotNull(apps::get).take(4), iconSize)
-                        } else if (app != null) {
-                            AppMark(app, iconSize)
-                        }
-                        if (labels || folder != null) {
-                            Text(
-                                folder?.name ?: app?.label.orEmpty(),
-                                style = MaterialTheme.typography.labelMedium,
-                                textAlign = TextAlign.Center,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                                    detectDragGesturesAfterLongPress(
+                                        onDragStart = { at ->
+                                            moved = false
+                                            drag.key = key
+                                            drag.finger = origin + at
+                                            drag.target = null
+                                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                            lift()
+                                        },
+                                        onDragEnd = {
+                                            val landing = drag.target
+                                            reset()
+                                            when {
+                                                !moved -> showMenu(key)
+                                                landing != null -> drop(key, landing)
+                                            }
+                                        },
+                                        onDragCancel = ::reset,
+                                    ) { change, _ ->
+                                        change.consume()
+                                        moved = true
+                                        drag.finger = origin + change.position
+
+                                        fun targetAt(edge: Float) =
+                                            HomeDrop.target(
+                                                dragged = key,
+                                                draggedIsApp = key !in folders,
+                                                finger = drag.finger,
+                                                cells = drag.cells,
+                                                occupant = { cell -> current.getOrNull(cell)?.takeIf { it != LauncherWorkspace.GAP } },
+                                                remove = drag.remove,
+                                                area = drag.area,
+                                                edge = edge,
+                                                hasPageBefore = before,
+                                            )
+                                        // A side edge counts only after the finger rests there (HomeDragOverlay's timer),
+                                        // so a shortcut in the outer column can be moved without flipping the page.
+                                        val edgeHit = targetAt(edgePx) as? HomeDropTarget.Page
+                                        drag.pendingEdge = edgeHit
+                                        val next = if (edgeHit != null && drag.target == edgeHit) edgeHit else targetAt(0f)
+                                        if (next != drag.target && next != null) {
+                                            haptics.performHapticFeedback(
+                                                androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove,
+                                            )
+                                        }
+                                        drag.target = next
+                                    }
+                                }.semantics { contentDescription = folder?.name ?: app?.label.orEmpty() }
+                                .padding(4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            if (folder != null) {
+                                HomeFolderMark(folder.members.mapNotNull(apps::get).take(4), iconSize)
+                            } else if (app != null) {
+                                AppMark(app, iconSize)
+                            }
+                            if (labels || folder != null) {
+                                Text(
+                                    folder?.name ?: app?.label.orEmpty(),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                     }
                 }
@@ -520,7 +618,7 @@ private fun HomeShortcuts(
 }
 
 @Composable
-private fun HomeFolderMark(
+internal fun HomeFolderMark(
     apps: List<AppEntry>,
     size: Int,
 ) {

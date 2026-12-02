@@ -1,6 +1,10 @@
 package io.github.aimindseye.tenseven.model
 
-/** App shortcuts and folders on Home. Widget IDs are owned by this Android installation. */
+/**
+ * App shortcuts and folders on Home. Each page is its grid read row by row: index = row * columns + column, and
+ * [GAP] marks an empty cell, so a shortcut stays where it was put when others move or go. Trailing gaps are dropped.
+ * Widget IDs are owned by this Android installation.
+ */
 internal data class LauncherWorkspace(
     val pages: List<List<String>>,
     val folders: Map<String, HomeFolder> = emptyMap(),
@@ -10,17 +14,69 @@ internal data class LauncherWorkspace(
     /** Reserve a real second Home page while keeping all existing page indices stable. */
     fun withWidgetPage(): LauncherWorkspace = if (pages.size == 1) createPage() else this
 
+    /** Adds apps to the page's first empty cells, then after the last shortcut. */
     fun add(
         page: Int,
         keys: Collection<String>,
-    ): LauncherWorkspace = editPage(page) { entries -> (entries + keys.filter(::isApp)).distinct().take(MAX_ENTRIES) }
+    ): LauncherWorkspace =
+        editPage(page) { entries ->
+            val out = entries.toMutableList()
+            keys.filter(::isApp).distinct().filterNot { it in entries }.forEach { key ->
+                val gap = out.indexOf(GAP)
+                if (gap >= 0) out[gap] = key else out.add(key)
+            }
+            out.take(MAX_ENTRIES)
+        }
+
+    /**
+     * Moves a shortcut or folder from [page] to cell [cell] of [toPage]. An empty cell takes it and its old cell is
+     * left empty; on the same page an occupied cell makes the others shift to make room, as on Android.
+     */
+    fun move(
+        page: Int,
+        key: String,
+        toPage: Int,
+        cell: Int,
+    ): LauncherWorkspace {
+        val from = pages.getOrNull(page) ?: return this
+        val target = pages.getOrNull(toPage) ?: return this
+        if (key == GAP || key !in from || cell !in 0 until MAX_ENTRIES) return this
+        val occupied = target.getOrNull(cell).let { it != null && it != GAP && it != key }
+        val moved =
+            if (page == toPage && occupied) {
+                editPage(page) { entries ->
+                    entries.toMutableList().apply {
+                        remove(key)
+                        add(cell.coerceAtMost(size), key)
+                    }
+                }
+            } else {
+                editPage(page) { entries -> entries.map { if (it == key) GAP else it } }.editPage(toPage) { entries ->
+                    val out = entries.toMutableList()
+                    while (out.size <= cell) out.add(GAP)
+                    if (out[cell] == GAP) {
+                        out[cell] = key
+                    } else {
+                        out.add(cell, key)
+                        val gap = out.indexOf(GAP)
+                        if (gap > cell) out.removeAt(gap)
+                    }
+                    out
+                }
+            }
+        return if (moved.pages.any { it.size > MAX_ENTRIES }) this else moved
+    }
+
+    /** The first empty cell on [page]: a gap, or the cell after the last shortcut. */
+    fun firstFreeCell(page: Int): Int =
+        pages.getOrNull(page)?.let { entries -> entries.indexOf(GAP).takeIf { it >= 0 } ?: entries.size } ?: 0
 
     fun remove(
         page: Int,
         key: String,
     ): LauncherWorkspace {
         if (key !in pages.getOrElse(page) { emptyList() }) return this
-        return editPage(page) { it - key }.copy(folders = folders - key)
+        return editPage(page) { entries -> entries.map { if (it == key) GAP else it } }.copy(folders = folders - key)
     }
 
     fun group(
@@ -45,8 +101,15 @@ internal data class LauncherWorkspace(
             }
 
             else -> {
-                editPage(page) { slots -> (slots - source).map { if (it == target) id else it } }
-                    .copy(folders = folders + (id to HomeFolder("Folder", listOf(target, source))))
+                editPage(page) { slots ->
+                    slots.map {
+                        when (it) {
+                            source -> GAP
+                            target -> id
+                            else -> it
+                        }
+                    }
+                }.copy(folders = folders + (id to HomeFolder("Folder", listOf(target, source))))
             }
         }
     }
@@ -57,7 +120,11 @@ internal data class LauncherWorkspace(
         target: String,
     ): LauncherWorkspace {
         val updated = addToFolder(target, listOf(source))
-        return if (source in updated.folders.getValue(target).members) updated.editPage(page) { it - source } else this
+        return if (source in updated.folders.getValue(target).members) {
+            updated.editPage(page) { entries -> entries.map { if (it == source) GAP else it } }
+        } else {
+            this
+        }
     }
 
     fun rename(
@@ -71,8 +138,12 @@ internal data class LauncherWorkspace(
         keys: Collection<String>,
     ): LauncherWorkspace {
         val updated = editFolder(id) { it.copy(members = (it.members + keys.filter(::isApp)).distinct().take(MAX_ENTRIES)) }
-        val moved = updated.folders[id]?.members.orEmpty().toSet()
-        return updated.copy(pages = updated.pages.map { items -> items.filterNot { it in moved } })
+        val moved =
+            updated.folders[id]
+                ?.members
+                .orEmpty()
+                .toSet()
+        return updated.copy(pages = updated.pages.map { items -> items.map { if (it in moved) GAP else it }.trimGaps() })
     }
 
     /** Takes an app out of the folder and puts it back on Home, right after the folder, so it is not lost. */
@@ -88,7 +159,12 @@ internal data class LauncherWorkspace(
             pages =
                 updated.pages.map { items ->
                     val at = items.indexOf(id)
-                    if (at < 0 || items.size >= MAX_ENTRIES) items else items.toMutableList().apply { add(at + 1, key) }
+                    when {
+                        at < 0 -> items
+                        items.getOrNull(at + 1) == GAP -> items.toMutableList().apply { set(at + 1, key) }
+                        items.size >= MAX_ENTRIES -> items
+                        else -> items.toMutableList().apply { add(at + 1, key) }
+                    }
                 },
         )
     }
@@ -116,7 +192,7 @@ internal data class LauncherWorkspace(
     private fun editPage(
         page: Int,
         update: (List<String>) -> List<String>,
-    ): LauncherWorkspace = copy(pages = pages.mapIndexed { index, items -> if (index == page) update(items) else items })
+    ): LauncherWorkspace = copy(pages = pages.mapIndexed { index, items -> if (index == page) update(items).trimGaps() else items })
 
     private fun editFolder(
         id: String,
@@ -131,6 +207,11 @@ internal data class LauncherWorkspace(
         private const val MAX_KEY = 512
         private const val FOLDER_PREFIX = "folder:"
 
+        /** An empty cell on a page. */
+        const val GAP = ""
+
+        private fun List<String>.trimGaps(): List<String> = dropLastWhile { it == GAP }
+
         /**
          * True when [stored] holds exactly the apps and folders of [seeded] (in any order or page) and [seeded] holds
          * something: Home was never changed after an earlier release filled it with the phone's default apps.
@@ -139,8 +220,8 @@ internal data class LauncherWorkspace(
             stored: LauncherWorkspace,
             seeded: LauncherWorkspace,
         ): Boolean {
-            val entries = seeded.pages.flatten().toSet()
-            return entries.isNotEmpty() && stored.pages.flatten().toSet() == entries && stored.folders == seeded.folders
+            val entries = seeded.pages.flatten().toSet() - GAP
+            return entries.isNotEmpty() && stored.pages.flatten().toSet() - GAP == entries && stored.folders == seeded.folders
         }
 
         fun fromLegacy(
@@ -195,7 +276,7 @@ internal data class LauncherWorkspace(
                         id to HomeFolder(name, members)
                     }
                 val pageKeys = pages.map(::readKeys)
-                require(pageKeys.flatten().filterNot(::isApp).sorted() == folders.keys.sorted())
+                require(pageKeys.flatten().filterNot { isApp(it) || it == GAP }.sorted() == folders.keys.sorted())
                 LauncherWorkspace(pageKeys, folders)
             }.getOrNull()
 
@@ -203,7 +284,8 @@ internal data class LauncherWorkspace(
             val list = value as List<*>
             require(list.size <= MAX_ENTRIES)
             val keys = list.map { it as String }
-            require(keys.all(::validKey) && keys.size == keys.distinct().size)
+            val filled = keys.filterNot { it == GAP }
+            require(filled.all(::validKey) && filled.size == filled.distinct().size)
             return keys
         }
 

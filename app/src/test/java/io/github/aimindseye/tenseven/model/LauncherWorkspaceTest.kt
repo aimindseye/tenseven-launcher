@@ -14,7 +14,8 @@ class LauncherWorkspaceTest {
     @Test
     fun groupsInTargetSlotAndExcludesDuplicatesWhileAppending() {
         val grouped = initial.group(0, "notes", "calendar", id)
-        assertEquals(listOf(id, "tasks"), grouped.pages.single())
+        // The dragged shortcut's cell stays empty, so Tasks keeps its place.
+        assertEquals(listOf(id, LauncherWorkspace.GAP, "tasks"), grouped.pages.single())
         assertEquals(listOf("calendar", "notes"), grouped.folders.getValue(id).members)
 
         val added = grouped.group(0, "tasks", id, "folder:unused")
@@ -36,7 +37,7 @@ class LauncherWorkspaceTest {
         assertEquals(removed, removed.moveInFolder(id, "missing", 1))
         assertEquals(removed, removed.removeFromFolder("missing", "notes"))
         assertEquals(removed, removed.removeFromFolder(id, "calendar"))
-        assertEquals(LauncherWorkspace(listOf(listOf("calendar", "tasks"))), removed.remove(0, id))
+        assertEquals(LauncherWorkspace(listOf(listOf(LauncherWorkspace.GAP, "calendar", "tasks"))), removed.remove(0, id))
     }
 
     @Test
@@ -130,5 +131,27 @@ class LauncherWorkspaceTest {
         val filled = grouped.addToFolder(id, listOf("tasks", "camera"))
         assertEquals(listOf(listOf(id), emptyList<String>()), filled.pages)
         assertEquals(listOf("calendar", "notes", "tasks", "camera"), filled.folders.getValue(id).members)
+    }
+
+    @Test
+    fun movesKeepCellsAndShiftOnlyToMakeRoom() {
+        val gap = LauncherWorkspace.GAP
+        val page = LauncherWorkspace(listOf(listOf("a", "b", "c"), listOf("x")))
+        // Into an empty cell past the end: the old cell stays empty.
+        assertEquals(listOf("a", gap, "c", gap, gap, "b"), page.move(0, "b", 0, 5).pages[0])
+        // Onto an occupied cell on the same page: a reorder.
+        assertEquals(listOf("c", "a", "b"), page.move(0, "c", 0, 0).pages[0])
+        // The last shortcut moved away leaves no trailing gaps.
+        assertEquals(listOf("a", "b"), page.move(0, "c", 1, 0).pages[0])
+        assertEquals(listOf("c", "x"), page.move(0, "c", 1, 0).pages[1])
+        // Gaps are filled first when adding.
+        val holed = page.remove(0, "b")
+        assertEquals(1, holed.firstFreeCell(0))
+        assertEquals(listOf("a", "d", "c"), holed.add(0, listOf("d")).pages[0])
+        // Nothing changes for an unknown key, page or cell.
+        assertEquals(page, page.move(0, "zz", 0, 1))
+        assertEquals(page, page.move(0, "a", 5, 1))
+        assertEquals(page, page.move(0, "a", 0, -1))
+        assertEquals(holed, LauncherWorkspace.decode(LauncherWorkspace.encode(holed)))
     }
 }
