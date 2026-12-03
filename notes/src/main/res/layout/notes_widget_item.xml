@@ -17,6 +17,6 @@
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textColor="#F6F7FA"
+        android:textColor="@color/tenseven_widget_text"
         android:textSize="14sp" />
 </LinearLayout>

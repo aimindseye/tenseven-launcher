@@ -304,7 +304,15 @@ companions first in TenSeven's picker). All of them follow the same rules:
 - Rows are plain `RemoteViews` added to a `LinearLayout` (no collection adapter), so each row keeps its own
   `PendingIntent`; a model object (`TasksTodayModel`, `PinnedNoteModel`, `CalendarAgendaModel`,
   `PhoneFavouritesModel`) decides what fits the widget's reported height and is unit-tested on its own.
-- Colours come from `SableViewPalette.forContext(CompanionAppearance.wrap(context))`, as the apps themselves.
+- Colours come from `WidgetTheme` (design module). Each colour is sent as a day and a night value
+  (`RemoteViews.setColorInt` / `setColorStateList` with two values), so the home screen picks the one that matches
+  its own light or dark mode without a redraw, as stock Android widgets do. With Appearance fixed to Light or Dark
+  both values are that palette. The root uses `@drawable/tenseven_widget_background` (system widget corner radius),
+  tinted with `setBackgroundTintList`. The month grid is three bitmaps: rings and day numbers are drawn white and
+  tinted, the busy arcs and today keep their own colours.
+- Theme or accent changes: the launcher's `CompanionStyleProvider` sends `WidgetRestyleReceiver.ACTION` to each
+  companion package. Each companion's restyle receiver is exported but protected by the launcher's signature
+  permission `READ_APPEARANCE` (the launcher now also holds it, so its broadcast is accepted).
 
 | App | Provider | Data and refresh |
 |---|---|---|

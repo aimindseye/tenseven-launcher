@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tenseven_widget_surface">#FF000000</color>
+    <color name="tenseven_widget_panel">#FF14171B</color>
+    <color name="tenseven_widget_text">#FFF6F7FA</color>
+    <color name="tenseven_widget_muted">#FFA8AEB6</color>
+</resources>

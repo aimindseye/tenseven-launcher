@@ -15,7 +15,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 import io.github.aimindseye.tenseven.calendar.R
-import io.github.aimindseye.tenseven.design.SableViewPalette
+import io.github.aimindseye.tenseven.design.WidgetTheme
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
@@ -86,7 +86,7 @@ class CalendarMonthWidgetReceiver : AppWidgetProvider() {
         private const val MAX_SIDE_PX = 1400
 
         // RemoteViews bitmaps travel over Binder: keep the grid near 1 MB and let fitXY scale it up.
-        private const val MAX_GRID_PIXELS = 250_000f
+        private const val MAX_GRID_PIXELS = 160_000f
 
         // The Calendar app's month view: ring size, strokes and today's filled disc.
         private const val RING_WIDTH_SHARE = 0.36f
@@ -169,30 +169,32 @@ class CalendarMonthWidgetReceiver : AppWidgetProvider() {
             val zone = ZoneId.systemDefault()
             val monday = mondayStart(context)
             val weeks = CalendarMonthWidgetModel.weeks(month, monday, LocalDate.now(zone), events, zone)
-            // The widget follows Launcher Settings' light or dark choice and accent, like the Calendar app.
-            val palette =
-                SableViewPalette.forContext(
-                    io.github.aimindseye.tenseven.design.CompanionAppearance
-                        .wrap(context),
-                )
+            // Light or dark follows the home screen like other Android widgets (or Launcher Settings when it fixes one).
+            val theme = WidgetTheme.of(context)
             val views = RemoteViews(context.packageName, R.layout.calendar_month_widget)
             views.setTextViewText(R.id.month_title, CalendarMonthWidgetModel.title(month))
-            views.setTextColor(R.id.month_title, palette.fg)
-            views.setInt(R.id.month_root, "setBackgroundColor", palette.bg)
+            theme.text(views, R.id.month_title) { it.fg }
+            theme.surface(views, R.id.month_root)
             views.setOnClickPendingIntent(R.id.month_title, agendaIntent(context, null))
             val permitted = D5CalendarRepository(context).permitted()
             views.setViewVisibility(R.id.month_permission, if (permitted) View.GONE else View.VISIBLE)
-            views.setTextColor(R.id.month_permission, palette.muted)
+            theme.text(views, R.id.month_permission) { it.muted }
             views.setOnClickPendingIntent(R.id.month_permission, agendaIntent(context, null))
             views.removeAllViews(R.id.month_weekdays)
             CalendarMonthWidgetModel.weekdayLabels(monday).forEach { label ->
                 val cell = RemoteViews(context.packageName, R.layout.calendar_month_widget_weekday)
                 cell.setTextViewText(R.id.weekday_label, label)
-                cell.setTextColor(R.id.weekday_label, palette.muted)
+                theme.text(cell, R.id.weekday_label) { it.muted }
                 views.addView(R.id.month_weekdays, cell)
             }
             val size = gridSize(context, options)
-            views.setImageViewBitmap(R.id.month_grid, drawGrid(weeks, size, palette, colors))
+            val grid = drawGrid(weeks, size, theme.accent, colors)
+            // Rings and day numbers are drawn white and tinted here, so they turn with light and dark too.
+            views.setImageViewBitmap(R.id.month_grid, grid.rings)
+            theme.tint(views, R.id.month_grid) { it.line }
+            views.setImageViewBitmap(R.id.month_busy, grid.busy)
+            views.setImageViewBitmap(R.id.month_numbers, grid.numbers)
+            theme.tint(views, R.id.month_numbers) { it.fg }
             views.removeAllViews(R.id.month_rows)
             weeks.forEach { week ->
                 val row = RemoteViews(context.packageName, R.layout.calendar_month_widget_row)
@@ -227,15 +229,24 @@ class CalendarMonthWidgetReceiver : AppWidgetProvider() {
             )
         }
 
+        /** The day grid as three layers: grey rings, the coloured busy arcs and today, and the other day numbers. */
+        internal class GridLayers(
+            val rings: Bitmap,
+            val busy: Bitmap,
+            val numbers: Bitmap,
+        )
+
         private fun drawGrid(
             weeks: List<List<MonthWidgetCell>>,
             size: Triple<Int, Int, Float>,
-            palette: SableViewPalette,
+            accent: Int,
             colors: Map<Long, Int>,
-        ): Bitmap {
+        ): GridLayers {
             val (width, height, density) = size
-            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
+            val layers = GridLayers(layer(width, height), layer(width, height), layer(width, height))
+            val rings = Canvas(layers.rings)
+            val busy = Canvas(layers.busy)
+            val numbers = Canvas(layers.numbers)
             val paint = Paint(Paint.ANTI_ALIAS_FLAG)
             val cellWidth = width.toFloat() / weeks.first().size
             val cellHeight = height.toFloat() / weeks.size
@@ -248,30 +259,36 @@ class CalendarMonthWidgetReceiver : AppWidgetProvider() {
                     val y = cellHeight * (row + 0.5f)
                     paint.style = Paint.Style.STROKE
                     paint.strokeWidth = RING_STROKE_DP * density
-                    paint.color = palette.line
-                    canvas.drawCircle(x, y, radius, paint)
+                    paint.color = android.graphics.Color.WHITE
+                    rings.drawCircle(x, y, radius, paint)
                     cell.arcs.forEach { arc ->
                         val layer = radius - arc.layer * ARC_STROKE_DP * density
                         paint.strokeWidth = ARC_STROKE_DP * density
-                        paint.color = colors[arc.calendarId] ?: palette.accent
+                        paint.color = colors[arc.calendarId] ?: accent
                         bounds.set(x - layer, y - layer, x + layer, y + layer)
-                        canvas.drawArc(bounds, arc.startDegrees, arc.sweep, false, paint)
+                        busy.drawArc(bounds, arc.startDegrees, arc.sweep, false, paint)
                     }
                     if (cell.today) {
                         paint.style = Paint.Style.FILL
-                        paint.color = palette.accent
-                        canvas.drawCircle(x, y, radius * TODAY_DISC_SHARE, paint)
+                        paint.color = accent
+                        busy.drawCircle(x, y, radius * TODAY_DISC_SHARE, paint)
                     }
                     paint.style = Paint.Style.FILL
-                    paint.color = if (cell.today) android.graphics.Color.WHITE else palette.fg
+                    paint.color = android.graphics.Color.WHITE
                     paint.textAlign = Paint.Align.CENTER
                     paint.typeface = if (cell.today) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
                     paint.textSize = radius * 2 * DAY_TEXT_SHARE + density
-                    canvas.drawText(date.dayOfMonth.toString(), x, y - (paint.descent() + paint.ascent()) / 2, paint)
+                    val baseline = y - (paint.descent() + paint.ascent()) / 2
+                    (if (cell.today) busy else numbers).drawText(date.dayOfMonth.toString(), x, baseline, paint)
                 }
             }
-            return bitmap
+            return layers
         }
+
+        private fun layer(
+            width: Int,
+            height: Int,
+        ): Bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
 
         /** Opens Calendar on [date]'s agenda, or on its default view when [date] is null. */
         private fun agendaIntent(

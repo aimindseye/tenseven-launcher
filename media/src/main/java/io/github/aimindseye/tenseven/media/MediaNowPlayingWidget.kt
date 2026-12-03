@@ -17,8 +17,8 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
-import io.github.aimindseye.tenseven.design.CompanionAppearance
-import io.github.aimindseye.tenseven.design.SableViewPalette
+import io.github.aimindseye.tenseven.design.WidgetRestyleReceiver
+import io.github.aimindseye.tenseven.design.WidgetTheme
 
 /** What the Now playing widget shows; kept so a redraw by Android shows the same thing. */
 internal data class NowPlaying(
@@ -126,10 +126,10 @@ class MediaNowPlayingWidget : AppWidgetProvider() {
             now: NowPlaying,
             cover: Bitmap?,
         ): RemoteViews {
-            val palette = SableViewPalette.forContext(CompanionAppearance.wrap(context))
+            val theme = WidgetTheme.of(context)
             val views = RemoteViews(context.packageName, R.layout.media_widget)
-            views.setInt(R.id.media_root, "setBackgroundColor", palette.bg)
-            views.setInt(R.id.media_art, "setBackgroundColor", palette.panel)
+            theme.surface(views, R.id.media_root)
+            theme.fill(views, R.id.media_art) { it.panel }
             if (cover != null && !now.idle) {
                 views.setImageViewBitmap(R.id.media_art, cover)
             } else {
@@ -137,16 +137,16 @@ class MediaNowPlayingWidget : AppWidgetProvider() {
             }
             views.setTextViewText(R.id.media_title, if (now.idle) context.getString(R.string.media_widget_idle) else now.title)
             views.setTextViewText(R.id.media_artist, if (now.idle) context.getString(R.string.media_widget_idle_hint) else now.artist)
-            views.setTextColor(R.id.media_title, palette.fg)
-            views.setTextColor(R.id.media_artist, palette.muted)
+            theme.text(views, R.id.media_title) { it.fg }
+            theme.text(views, R.id.media_artist) { it.muted }
             views.setOnClickPendingIntent(R.id.media_open, openMedia(context))
             views.setOnClickPendingIntent(R.id.media_art, openMedia(context))
             val controls = if (now.idle) View.GONE else View.VISIBLE
             listOf(R.id.media_previous, R.id.media_play, R.id.media_next).forEach { id ->
                 views.setViewVisibility(id, controls)
-                views.setInt(id, "setColorFilter", palette.fg)
+                theme.tint(views, id) { it.fg }
             }
-            views.setInt(R.id.media_play, "setColorFilter", palette.accent)
+            theme.tint(views, R.id.media_play) { it.accent }
             views.setImageViewResource(
                 R.id.media_play,
                 if (now.playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play,
@@ -171,8 +171,8 @@ class MediaNowPlayingWidget : AppWidgetProvider() {
             stations.take(MAX_STATIONS).forEach { station ->
                 val chip = RemoteViews(context.packageName, R.layout.media_widget_station)
                 chip.setTextViewText(R.id.station, station.name)
-                chip.setTextColor(R.id.station, if (station.url == now.mediaId) palette.accent else palette.fg)
-                chip.setInt(R.id.station, "setBackgroundColor", palette.panel)
+                theme.text(chip, R.id.station) { if (station.url == now.mediaId) it.accent else it.fg }
+                theme.fill(chip, R.id.station) { it.panel }
                 chip.setContentDescription(R.id.station, context.getString(R.string.media_widget_station, station.name))
                 chip.setOnClickPendingIntent(R.id.station, MediaWidgetActions.station(context, station))
                 views.addView(R.id.media_stations, chip)
@@ -303,3 +303,6 @@ class MediaWidgetActions : BroadcastReceiver() {
             )
     }
 }
+
+/** Redraws the Now playing widget after the theme or accent changed in Launcher Settings. */
+class MediaWidgetRestyle : WidgetRestyleReceiver({ MediaNowPlayingWidget.refresh(it) })

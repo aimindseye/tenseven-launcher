@@ -85,5 +85,13 @@
 
         <activity android:name="io.github.aimindseye.tenseven.D5PhoneRoleRequestActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" />
 
+        <!-- Launcher Settings changed the theme or accent: redraw the widgets. Only apps signed with the launcher's key can send it. -->
+        <receiver android:name="io.github.aimindseye.tenseven.features.phone.PhoneWidgetRestyle"
+            android:exported="true"
+            android:permission="${launcherPackage}.permission.READ_APPEARANCE">
+            <intent-filter>
+                <action android:name="io.github.aimindseye.tenseven.action.APPEARANCE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

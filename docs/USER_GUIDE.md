@@ -118,6 +118,10 @@ The calendar widgets follow the calendars and week start chosen in Calendar and 
 calendar on the phone changes. The others redraw as soon as their app changes something. A widget shows as many
 rows as fit and says how many more there are; make it taller to see them.
 
+The widgets look like other Android widgets: rounded corners, and with Appearance set to **Follow system** they
+turn light or dark together with the phone. When Appearance is fixed to Light or Dark they stay that way, and they
+always use your accent. Changing the theme or accent in Launcher Settings redraws them straight away.
+
 On a Home page with no widget, shortcuts sit just above the bottom bar.
 
 With **Wallpaper background** on, text and icons on Home, Hub and the lock screen are white with a soft shadow

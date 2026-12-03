@@ -23,6 +23,6 @@
         android:maxLines="1"
         android:paddingStart="2dp"
         android:paddingEnd="2dp"
-        android:textColor="#F6F7FA"
+        android:textColor="@color/tenseven_widget_text"
         android:textSize="12sp" />
 </LinearLayout>
