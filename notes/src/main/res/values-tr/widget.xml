@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_widget_name">Sabitlenmiş not</string>
+    <string name="notes_widget_description">Ana ekranda bir not. Listesini doğrudan orada işaretleyin.</string>
+    <string name="notes_widget_choose">Sabitlenecek notu seçin</string>
+    <string name="notes_widget_none">Henüz not yok. Önce Notlar\'da bir not yazın.</string>
+    <string name="notes_widget_missing">Bu not silindi. Notlar\'ı açmak için dokunun.</string>
+    <string name="notes_widget_more">%1$d satır daha</string>
+</resources>

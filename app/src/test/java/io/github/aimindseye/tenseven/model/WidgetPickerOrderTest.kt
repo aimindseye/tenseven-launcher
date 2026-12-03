@@ -18,10 +18,11 @@ class WidgetPickerOrderTest {
                 entry("com.example.health", "Health", "Quick Access Widget"),
                 entry("$launcher.test", "Fixtures", "P3WidgetProvider"),
                 entry("com.example.notes", "Notes", "Note collection"),
+                entry("io.github.aimindseye.tenseven.tasks.debug", "TenSeven Tasks", "Tasks today"),
                 entry("io.github.aimindseye.tenseven.calendar.debug", "TenSeven Calendar", "Calendar month"),
             )
         assertEquals(
-            listOf("Calendar month", "Quick Access Widget", "Note collection"),
+            listOf("Calendar month", "Tasks today", "Quick Access Widget", "Note collection"),
             WidgetPickerOrder.arrange(rows, launcher).map { it.item },
         )
     }

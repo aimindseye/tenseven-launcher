@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_widget_name">Uppgifter i dag</string>
+    <string name="tasks_widget_description">Försenade uppgifter och dagens. Bocka av dem direkt på hemskärmen.</string>
+    <string name="tasks_widget_title">I dag</string>
+    <string name="tasks_widget_add">Ny uppgift</string>
+    <string name="tasks_widget_empty">Inget att göra i dag.</string>
+    <string name="tasks_widget_more">%1$d till</string>
+    <string name="tasks_widget_overdue">Försenad</string>
+</resources>

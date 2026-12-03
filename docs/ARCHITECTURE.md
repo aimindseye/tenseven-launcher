@@ -292,3 +292,24 @@ Physical target qualification is tracked separately in P3_DEVICE_QUALIFICATION.m
 The production URI remains content://io.github.aimindseye.tenseven.hubcounts/apps, with separate signature READ_HUB_COUNTS and WRITE_HUB_COUNTS permissions. Manifest applicationId placeholders and runtime package-derived URIs keep the L0 debug URI at content://io.github.aimindseye.tenseven.debug.l0.hubcounts/apps. Debug permission names use the same isolated application ID. Debug never claims production's provider or signing identity; production-signed Sable Watch does not authenticate to a debug-signed core merely by package-name matching.
 
 Only package/count rows are returned. Notification access denial returns no cursor; insert/update/delete always reject writes. Count snapshots deduplicate observer notifications from Hub and lock-layer listeners; shutdown unregisters them. No Watch installation is required. Runtime signature enforcement and device behavior require Android instrumentation/owner acceptance; source integration is not device acceptance.
+
+## Companion app widgets
+
+Each companion offers ordinary Android app widgets (any launcher hosts them; `WidgetPickerOrder` lists the
+companions first in TenSeven's picker). All of them follow the same rules:
+
+- The provider receiver is exported only to the system (`android:permission="android.permission.BIND_APPWIDGET"`).
+  Buttons inside a widget go to a separate, non-exported receiver or activity (`TasksWidgetActions`,
+  `PinnedNoteActions`, `MediaWidgetActions`, `PhoneWidgetCallActivity`), so no other app can tick, play or call.
+- Rows are plain `RemoteViews` added to a `LinearLayout` (no collection adapter), so each row keeps its own
+  `PendingIntent`; a model object (`TasksTodayModel`, `PinnedNoteModel`, `CalendarAgendaModel`,
+  `PhoneFavouritesModel`) decides what fits the widget's reported height and is unit-tested on its own.
+- Colours come from `SableViewPalette.forContext(CompanionAppearance.wrap(context))`, as the apps themselves.
+
+| App | Provider | Data and refresh |
+|---|---|---|
+| Phone | `PhoneFavouritesWidget` | Starred contacts and missed calls since Recents was last shown. Redrawn when a call ends and when Phone is left. |
+| Calendar | `CalendarMonthWidgetReceiver`, `CalendarAgendaWidget` | `CalendarProviderQueries` and the app's calendar selection; the month rings come from `CalendarMonthRings`, shared with the app's month view. `CalendarWidgetSync` (a content-URI job) redraws both after any calendar change. |
+| Notes | `PinnedNoteWidget` | One note per widget id, chosen in `PinnedNoteChooser` (the configure activity). A tick rewrites that checklist line with `Checklist.toggleLine`; Notes reloads from disk when it comes back. |
+| Tasks | `TasksTodayWidget` | `TaskSchedule.sections`, Overdue and Today only. A tick runs `TaskRepository.complete`. Redrawn on every change in the app, the reminder receiver and time changes. |
+| Media | `MediaNowPlayingWidget` | `PlaybackService` publishes what is playing (and the cover from `MediaArtwork`); the buttons drive the session through a `MediaController`. |

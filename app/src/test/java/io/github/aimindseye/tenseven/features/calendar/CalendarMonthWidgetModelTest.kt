@@ -1,6 +1,5 @@
 package io.github.aimindseye.tenseven.features.calendar
 
-import io.github.aimindseye.tenseven.model.D5TimeSpan
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -32,17 +31,47 @@ class CalendarMonthWidgetModelTest {
     }
 
     @Test
-    fun busyRingsFollowBookedDaytimeHours() {
+    fun ringsMatchTheAppsMonthView() {
         val day = LocalDate.of(2026, 12, 3)
-        val start = day.atTime(9, 0).toInstant(zone).toEpochMilli()
-        val end = day.atTime(15, 0).toInstant(zone).toEpochMilli()
-        val weeks = CalendarMonthWidgetModel.weeks(december, true, day, listOf(D5TimeSpan(start, end, false)), zone)
-        val cells = weeks.flatten()
-        assertEquals(180f, cells.first { it.date == day }.busySweep, 0.01f)
-        assertEquals(0f, cells.first { it.date == day.plusDays(1) }.busySweep, 0f)
-        val busy = cells.first { it.date == day }
+
+        fun at(hour: Int) = day.atTime(hour, 0).toInstant(zone).toEpochMilli()
+        val events =
+            listOf(
+                // 06:00 to 12:00: a quarter of the day, starting a quarter past midnight at the top.
+                D5R2Event(1, 7, "Early", at(6), at(12), false),
+                // An all-day event and an evening one still mark the day, as in the app.
+                D5R2Event(
+                    2,
+                    8,
+                    "Holiday",
+                    at(0),
+                    day
+                        .plusDays(1)
+                        .atStartOfDay(zone)
+                        .toInstant()
+                        .toEpochMilli(),
+                    true,
+                ),
+                D5R2Event(3, 7, "Dinner", at(21), at(22), false),
+            )
+        val weeks = CalendarMonthWidgetModel.weeks(december, true, day, events, zone)
+        val arcs = weeks.flatten().first { it.date == day }.arcs
+        assertEquals(arcs, CalendarMonthRings.arcs(day, events, zone))
+        assertEquals(3, arcs.size)
+        assertEquals(DayArc(7, 0f, 90f, 0), arcs[0])
+        assertEquals(360f, arcs[1].sweep, 0.01f)
+        assertEquals(8L, arcs[1].calendarId)
+        assertEquals(2, arcs[2].layer)
+        assertTrue(
+            weeks
+                .flatten()
+                .first { it.date == day.plusDays(1) }
+                .arcs
+                .isEmpty(),
+        )
+        val busy = weeks.flatten().first { it.date == day }
         assertEquals("Open agenda for Thursday 3 December, today, has events", CalendarMonthWidgetModel.description(busy, Locale.UK))
-        assertEquals("", CalendarMonthWidgetModel.description(MonthWidgetCell(null, false, 0f)))
+        assertEquals("", CalendarMonthWidgetModel.description(MonthWidgetCell(null, false, emptyList())))
     }
 
     @Test

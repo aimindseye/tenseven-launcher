@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_widget_name">正在播放</string>
+    <string name="media_widget_description">正在播放的内容，可播放、暂停和跳过，还有您收藏的电台。</string>
+    <string name="media_widget_idle">没有正在播放的内容</string>
+    <string name="media_widget_idle_hint">点按以打开媒体</string>
+    <string name="media_widget_play">播放</string>
+    <string name="media_widget_pause">暂停</string>
+    <string name="media_widget_previous">上一首</string>
+    <string name="media_widget_next">下一首</string>
+    <string name="media_widget_station">播放 %1$s</string>
+</resources>

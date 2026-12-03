@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_widget_name">פתק מוצמד</string>
+    <string name="notes_widget_description">פתק אחד במסך הבית. סמנו את הרשימה שלו ישירות שם.</string>
+    <string name="notes_widget_choose">בחרו פתק להצמדה</string>
+    <string name="notes_widget_none">אין עדיין פתקים. כתבו קודם פתק בפתקים.</string>
+    <string name="notes_widget_missing">הפתק הזה נמחק. הקישו כדי לפתוח את פתקים.</string>
+    <string name="notes_widget_more">עוד %1$d שורות</string>
+</resources>

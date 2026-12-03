@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_widget_name">ملاحظة مثبتة</string>
+    <string name="notes_widget_description">ملاحظة واحدة في الشاشة الرئيسية. ضع علامة على قائمتها هناك مباشرة.</string>
+    <string name="notes_widget_choose">اختر ملاحظة لتثبيتها</string>
+    <string name="notes_widget_none">لا توجد ملاحظات بعد. اكتب واحدة في الملاحظات أولاً.</string>
+    <string name="notes_widget_missing">حُذفت هذه الملاحظة. انقر لفتح الملاحظات.</string>
+    <string name="notes_widget_more">%1$d أسطر أخرى</string>
+</resources>

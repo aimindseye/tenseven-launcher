@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_widget_name">Fäst anteckning</string>
+    <string name="notes_widget_description">En anteckning på hemskärmen. Bocka av listan direkt där.</string>
+    <string name="notes_widget_choose">Välj en anteckning att fästa</string>
+    <string name="notes_widget_none">Inga anteckningar än. Skriv en i Anteckningar först.</string>
+    <string name="notes_widget_missing">Anteckningen har raderats. Tryck för att öppna Anteckningar.</string>
+    <string name="notes_widget_more">%1$d rader till</string>
+</resources>

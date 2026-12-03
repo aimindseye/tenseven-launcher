@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_widget_name">固定的笔记</string>
+    <string name="notes_widget_description">在主屏幕上显示一条笔记。可直接勾选其中的清单。</string>
+    <string name="notes_widget_choose">选择要固定的笔记</string>
+    <string name="notes_widget_none">还没有笔记。请先在笔记中写一条。</string>
+    <string name="notes_widget_missing">此笔记已删除。点按以打开笔记。</string>
+    <string name="notes_widget_more">还有 %1$d 行</string>
+</resources>

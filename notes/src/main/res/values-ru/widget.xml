@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_widget_name">Закреплённая заметка</string>
+    <string name="notes_widget_description">Одна заметка на главном экране. Отмечайте пункты списка прямо там.</string>
+    <string name="notes_widget_choose">Выберите заметку для закрепления</string>
+    <string name="notes_widget_none">Заметок пока нет. Сначала напишите заметку в Заметках.</string>
+    <string name="notes_widget_missing">Эта заметка удалена. Нажмите, чтобы открыть Заметки.</string>
+    <string name="notes_widget_more">Ещё строк: %1$d</string>
+</resources>

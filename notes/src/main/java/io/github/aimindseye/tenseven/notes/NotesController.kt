@@ -19,6 +19,7 @@ import io.github.aimindseye.tenseven.notes.core.TasksKey
 import io.github.aimindseye.tenseven.notes.ui.NotesActions
 import io.github.aimindseye.tenseven.notes.ui.NotesUiState
 import io.github.aimindseye.tenseven.notes.ui.Screen
+import io.github.aimindseye.tenseven.notes.widget.PinnedNoteWidget
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -75,16 +76,23 @@ class NotesController(
         io.execute {
             val loaded = runCatching { store.list() }.getOrDefault(emptyList())
             main.post {
-                // Text shared in before the load finished is already in memory; keep it.
-                val fresh = state.notes.filter { mine -> loaded.none { it.id == mine.id } }
-                state.notes = (fresh + loaded).sortedByDescending { it.updatedAt }
+                // Text shared in before the load finished is already in memory; keep it, and any note with an
+                // edit still waiting to be saved. Every other note is read again, as the widget may have changed it.
+                val fresh = state.notes.filter { mine -> loaded.none { it.id == mine.id } || mine.id in pendingSaves }
+                val kept = fresh.map { it.id }.toSet()
+                state.notes = (fresh + loaded.filterNot { it.id in kept }).sortedByDescending { it.updatedAt }
                 state.loaded = true
             }
         }
     }
 
-    /** Text shared from another app (ACTION_SEND) becomes a new note. */
+    /** Text shared from another app (ACTION_SEND) becomes a new note; the Pinned note widget opens its note. */
     fun handleIntent(intent: Intent?) {
+        intent?.getStringExtra(MainActivity.EXTRA_NOTE_ID)?.let { id ->
+            // Notes may still be loading; the editor shows the note as soon as it is in memory.
+            state.screen = Screen.Editor(id)
+            return
+        }
         if (intent?.action != Intent.ACTION_SEND) return
         val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty()
         val subject = intent.getStringExtra(Intent.EXTRA_SUBJECT).orEmpty()
@@ -256,7 +264,10 @@ class NotesController(
     private fun remove(id: String) {
         pendingSaves.remove(id)?.let(main::removeCallbacks)
         state.notes = state.notes.filterNot { it.id == id }
-        io.execute { runCatching { store.delete(id) } }
+        io.execute {
+            runCatching { store.delete(id) }
+            PinnedNoteWidget.refresh(activity)
+        }
     }
 
     private fun scheduleSave(id: String) {
@@ -272,6 +283,7 @@ class NotesController(
         if (note.body.isBlank()) return
         io.execute {
             if (runCatching { store.save(note) }.isFailure) main.post { state.notice = t("couldn_t_save", note.title) }
+            PinnedNoteWidget.refresh(activity)
         }
     }
 

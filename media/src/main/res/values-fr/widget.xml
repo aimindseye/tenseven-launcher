@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_widget_name">En cours de lecture</string>
+    <string name="media_widget_description">Ce qui est en lecture, avec lecture, pause et saut, et vos stations favorites.</string>
+    <string name="media_widget_idle">Aucune lecture</string>
+    <string name="media_widget_idle_hint">Touchez pour ouvrir Médias</string>
+    <string name="media_widget_play">Lire</string>
+    <string name="media_widget_pause">Pause</string>
+    <string name="media_widget_previous">Précédent</string>
+    <string name="media_widget_next">Suivant</string>
+    <string name="media_widget_station">Écouter %1$s</string>
+</resources>

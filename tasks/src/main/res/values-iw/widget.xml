@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_widget_name">משימות היום</string>
+    <string name="tasks_widget_description">משימות באיחור ומשימות של היום. סמנו אותן ישירות במסך הבית.</string>
+    <string name="tasks_widget_title">היום</string>
+    <string name="tasks_widget_add">משימה חדשה</string>
+    <string name="tasks_widget_empty">אין משימות להיום.</string>
+    <string name="tasks_widget_more">עוד %1$d</string>
+    <string name="tasks_widget_overdue">באיחור</string>
+</resources>

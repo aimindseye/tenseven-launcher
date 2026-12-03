@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_widget_name">Spelas nu</string>
+    <string name="media_widget_description">Det som spelas, med spela, pausa och hoppa, och dina favoritkanaler.</string>
+    <string name="media_widget_idle">Inget spelas</string>
+    <string name="media_widget_idle_hint">Tryck för att öppna Media</string>
+    <string name="media_widget_play">Spela</string>
+    <string name="media_widget_pause">Pausa</string>
+    <string name="media_widget_previous">Föregående</string>
+    <string name="media_widget_next">Nästa</string>
+    <string name="media_widget_station">Spela %1$s</string>
+</resources>

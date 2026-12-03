@@ -146,7 +146,10 @@ class TenSevenPhoneActivity : ComponentActivity() {
     private var shownStyle = io.github.aimindseye.tenseven.design.CompanionStyle.DEFAULT
 
     override fun attachBaseContext(newBase: android.content.Context) {
-        super.attachBaseContext(io.github.aimindseye.tenseven.design.CompanionAppearance.wrap(newBase))
+        super.attachBaseContext(
+            io.github.aimindseye.tenseven.design.CompanionAppearance
+                .wrap(newBase),
+        )
         shownStyle = io.github.aimindseye.tenseven.design.CompanionAppearance.current
     }
 
@@ -217,12 +220,20 @@ class TenSevenPhoneActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         // A theme or text size changed in Launcher Settings while this screen was away.
-        if (io.github.aimindseye.tenseven.design.CompanionAppearance.load(this) != shownStyle) {
+        if (io.github.aimindseye.tenseven.design.CompanionAppearance
+                .load(this) != shownStyle
+        ) {
             recreate()
             return
         }
         // Contacts may have changed in the system editor or Android role selection.
         draw()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // The Favourites widget counts calls missed since Recents was last looked at.
+        if (screen == Screen.RECENTS) PhoneFavouritesWidget.missedSeen(this) else PhoneFavouritesWidget.refresh(this)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -255,6 +266,11 @@ class TenSevenPhoneActivity : ComponentActivity() {
         }
 
     private fun readIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(PhoneFavouritesWidget.EXTRA_SHOW_MISSED, false) == true) {
+            screen = Screen.RECENTS
+            callFilter = "Missed"
+            selectedContactId = null
+        }
         if (intent?.action == Intent.ACTION_DIAL) {
             dialNumber = intent.data?.schemeSpecificPart.orEmpty()
             screen = Screen.DIAL

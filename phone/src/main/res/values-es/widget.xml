@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_widget_name">Favoritos</string>
+    <string name="phone_widget_description">Tus contactos destacados: toca uno para llamar. También muestra las llamadas perdidas.</string>
+    <string name="phone_widget_title">Favoritos</string>
+    <string name="phone_widget_empty">Destaca contactos en Teléfono para verlos aquí.</string>
+    <string name="phone_widget_permission">Abre Teléfono para permitir contactos y llamadas.</string>
+    <string name="phone_widget_call">Llamar a %1$s</string>
+    <string name="phone_widget_missed">Perdidas: %1$d</string>
+</resources>

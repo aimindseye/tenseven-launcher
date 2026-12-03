@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_widget_name">מועדפים</string>
+    <string name="phone_widget_description">אנשי הקשר המסומנים בכוכב: הקישו על אחד כדי להתקשר. מציג גם שיחות שלא נענו.</string>
+    <string name="phone_widget_title">מועדפים</string>
+    <string name="phone_widget_empty">סמנו אנשי קשר בכוכב בטלפון כדי לראות אותם כאן.</string>
+    <string name="phone_widget_permission">פתחו את טלפון כדי לאשר גישה לאנשי קשר ולשיחות.</string>
+    <string name="phone_widget_call">התקשרות אל %1$s</string>
+    <string name="phone_widget_missed">לא נענו: %1$d</string>
+</resources>

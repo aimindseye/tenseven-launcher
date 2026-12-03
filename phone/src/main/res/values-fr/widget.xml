@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_widget_name">Favoris</string>
+    <string name="phone_widget_description">Vos contacts favoris : touchez-en un pour appeler. Affiche aussi les appels manqués.</string>
+    <string name="phone_widget_title">Favoris</string>
+    <string name="phone_widget_empty">Ajoutez des contacts aux favoris dans Téléphone pour les voir ici.</string>
+    <string name="phone_widget_permission">Ouvrez Téléphone pour autoriser les contacts et les appels.</string>
+    <string name="phone_widget_call">Appeler %1$s</string>
+    <string name="phone_widget_missed">Manqués : %1$d</string>
+</resources>

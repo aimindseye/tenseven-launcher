@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_widget_name">Nu aan het spelen</string>
+    <string name="media_widget_description">Wat er speelt, met afspelen, pauze en overslaan, en je favoriete zenders.</string>
+    <string name="media_widget_idle">Er speelt niets</string>
+    <string name="media_widget_idle_hint">Tik om Media te openen</string>
+    <string name="media_widget_play">Afspelen</string>
+    <string name="media_widget_pause">Pauze</string>
+    <string name="media_widget_previous">Vorige</string>
+    <string name="media_widget_next">Volgende</string>
+    <string name="media_widget_station">%1$s afspelen</string>
+</resources>

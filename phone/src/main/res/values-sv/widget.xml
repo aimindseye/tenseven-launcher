@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_widget_name">Favoriter</string>
+    <string name="phone_widget_description">Dina stjärnmärkta kontakter: tryck för att ringa. Visar även missade samtal.</string>
+    <string name="phone_widget_title">Favoriter</string>
+    <string name="phone_widget_empty">Stjärnmärk kontakter i Telefon för att se dem här.</string>
+    <string name="phone_widget_permission">Öppna Telefon för att tillåta kontakter och samtal.</string>
+    <string name="phone_widget_call">Ring %1$s</string>
+    <string name="phone_widget_missed">Missade: %1$d</string>
+</resources>

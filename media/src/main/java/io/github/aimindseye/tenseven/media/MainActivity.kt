@@ -113,6 +113,12 @@ class MainActivity : CompanionActivity() {
         if (intent.action == FmBridgeProtocol.ACTION_OPEN_FAVOURITES) openFavouritesToken += 1
     }
 
+    override fun onPause() {
+        super.onPause()
+        // Favourite stations chosen here show on the Now playing widget.
+        MediaNowPlayingWidget.refresh(this)
+    }
+
     override fun onDestroy() {
         fmController.disconnect()
         playbackController.close()

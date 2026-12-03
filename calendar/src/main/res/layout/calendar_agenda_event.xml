@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/agenda_event"
+    android:layout_width="match_parent"
+    android:layout_height="30dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <FrameLayout
+        android:id="@+id/agenda_colour"
+        android:layout_width="4dp"
+        android:layout_height="20dp"
+        android:layout_marginEnd="8dp"
+        android:background="#2E9BD6" />
+
+    <TextView
+        android:id="@+id/agenda_time"
+        android:layout_width="64dp"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:textColor="#A8AEB6"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/agenda_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="#F6F7FA"
+        android:textSize="14sp" />
+</LinearLayout>

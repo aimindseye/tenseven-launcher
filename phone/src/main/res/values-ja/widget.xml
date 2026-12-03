@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_widget_name">お気に入り</string>
+    <string name="phone_widget_description">スター付きの連絡先。タップで発信します。不在着信も表示します。</string>
+    <string name="phone_widget_title">お気に入り</string>
+    <string name="phone_widget_empty">電話で連絡先にスターを付けるとここに表示されます。</string>
+    <string name="phone_widget_permission">電話を開いて連絡先と通話を許可してください。</string>
+    <string name="phone_widget_call">%1$s に発信</string>
+    <string name="phone_widget_missed">不在着信: %1$d</string>
+</resources>

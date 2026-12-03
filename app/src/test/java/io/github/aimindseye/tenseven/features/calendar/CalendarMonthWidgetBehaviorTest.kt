@@ -45,9 +45,15 @@ class CalendarMonthWidgetBehaviorTest {
         val context = RuntimeEnvironment.getApplication()
         val december = YearMonth.of(2026, 12)
         val zone = java.time.ZoneId.systemDefault()
-        val start = LocalDate.of(2026, 12, 3).atTime(9, 0).atZone(zone).toInstant().toEpochMilli()
-        val busy = listOf(io.github.aimindseye.tenseven.model.D5TimeSpan(start, start + HOUR_MS * 3, false))
-        val remote = CalendarMonthWidgetReceiver.views(context, android.os.Bundle(), december, busy)
+        val start =
+            LocalDate
+                .of(2026, 12, 3)
+                .atTime(9, 0)
+                .atZone(zone)
+                .toInstant()
+                .toEpochMilli()
+        val busy = listOf(D5R2Event(1, 7, "Meeting", start, start + HOUR_MS * 3, false))
+        val remote = CalendarMonthWidgetReceiver.views(context, android.os.Bundle(), december, busy, mapOf(7L to 0xFF3366CC.toInt()))
         val view = remote.apply(context, android.widget.FrameLayout(context))
         assertNotNull(view)
         val title = view.findViewById<android.widget.TextView>(io.github.aimindseye.tenseven.calendar.R.id.month_title)

@@ -35,5 +35,32 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+        <!-- Pinned note widget, offered to any launcher. Only the system (which holds BIND_APPWIDGET) may
+             send it updates; ticks go to PinnedNoteActions, which only this app's widget can reach. -->
+        <receiver
+            android:name=".widget.PinnedNoteWidget"
+            android:exported="true"
+            android:label="@string/notes_widget_name"
+            android:permission="android.permission.BIND_APPWIDGET">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/notes_pinned_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.PinnedNoteActions"
+            android:exported="false" />
+        <!-- Which note a new Pinned note widget shows; the launcher opens it when the widget is added. -->
+        <activity
+            android:name=".widget.PinnedNoteChooser"
+            android:exported="true"
+            android:label="@string/notes_widget_choose"
+            android:theme="@android:style/Theme.Material.Dialog">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

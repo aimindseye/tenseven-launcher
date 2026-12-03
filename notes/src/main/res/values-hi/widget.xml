@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_widget_name">पिन किया नोट</string>
+    <string name="notes_widget_description">होम स्क्रीन पर एक नोट। उसकी सूची वहीं चिह्नित करें।</string>
+    <string name="notes_widget_choose">पिन करने के लिए नोट चुनें</string>
+    <string name="notes_widget_none">अभी कोई नोट नहीं है। पहले नोट्स में एक लिखें।</string>
+    <string name="notes_widget_missing">यह नोट हटा दिया गया। नोट्स खोलने के लिए टैप करें।</string>
+    <string name="notes_widget_more">%1$d और पंक्तियाँ</string>
+</resources>

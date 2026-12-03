@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_widget_name">Pinned note</string>
+    <string name="notes_widget_description">One note on Home. Tick its checklist items right there.</string>
+    <string name="notes_widget_choose">Choose a note to pin</string>
+    <string name="notes_widget_none">No notes yet. Write one in Notes first.</string>
+    <string name="notes_widget_missing">This note was deleted. Tap to open Notes.</string>
+    <string name="notes_widget_more">%1$d more lines</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_widget_name">Tarefas de hoje</string>
+    <string name="tasks_widget_description">Tarefas atrasadas e de hoje. Marque-as direto na tela inicial.</string>
+    <string name="tasks_widget_title">Hoje</string>
+    <string name="tasks_widget_add">Nova tarefa</string>
+    <string name="tasks_widget_empty">Nada para hoje.</string>
+    <string name="tasks_widget_more">Mais %1$d</string>
+    <string name="tasks_widget_overdue">Atrasada</string>
+</resources>

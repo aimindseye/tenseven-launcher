@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_widget_name">پسندیدہ</string>
+    <string name="phone_widget_description">ستارہ لگے رابطے: کال کرنے کے لیے کسی پر تھپتھپائیں۔ چھوٹی ہوئی کالیں بھی دکھاتا ہے۔</string>
+    <string name="phone_widget_title">پسندیدہ</string>
+    <string name="phone_widget_empty">انہیں یہاں دیکھنے کے لیے فون میں رابطوں پر ستارہ لگائیں۔</string>
+    <string name="phone_widget_permission">رابطوں اور کالز کی اجازت دینے کے لیے فون کھولیں۔</string>
+    <string name="phone_widget_call">%1$s کو کال کریں</string>
+    <string name="phone_widget_missed">چھوٹی ہوئی: %1$d</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_widget_name">Note épinglée</string>
+    <string name="notes_widget_description">Une note sur l\'écran d\'accueil. Cochez sa liste directement.</string>
+    <string name="notes_widget_choose">Choisissez une note à épingler</string>
+    <string name="notes_widget_none">Aucune note. Écrivez-en d\'abord une dans Notes.</string>
+    <string name="notes_widget_missing">Cette note a été supprimée. Touchez pour ouvrir Notes.</string>
+    <string name="notes_widget_more">%1$d lignes de plus</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_widget_name">Favourites</string>
+    <string name="phone_widget_description">Your starred contacts: tap one to call. Shows missed calls too.</string>
+    <string name="phone_widget_title">Favourites</string>
+    <string name="phone_widget_empty">Star contacts in Phone to see them here.</string>
+    <string name="phone_widget_permission">Open Phone to allow contacts and calls.</string>
+    <string name="phone_widget_call">Call %1$s</string>
+    <string name="phone_widget_missed">Missed: %1$d</string>
+</resources>

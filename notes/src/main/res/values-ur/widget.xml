@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_widget_name">پن کیا گیا نوٹ</string>
+    <string name="notes_widget_description">ہوم اسکرین پر ایک نوٹ۔ اس کی فہرست وہیں نشان زد کریں۔</string>
+    <string name="notes_widget_choose">پن کرنے کے لیے نوٹ منتخب کریں</string>
+    <string name="notes_widget_none">ابھی کوئی نوٹ نہیں۔ پہلے نوٹس میں ایک لکھیں۔</string>
+    <string name="notes_widget_missing">یہ نوٹ حذف ہو گیا۔ نوٹس کھولنے کے لیے تھپتھپائیں۔</string>
+    <string name="notes_widget_more">%1$d مزید سطریں</string>
+</resources>

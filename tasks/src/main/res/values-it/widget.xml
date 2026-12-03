@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_widget_name">Attività di oggi</string>
+    <string name="tasks_widget_description">Attività scadute e di oggi. Spuntale direttamente nella schermata Home.</string>
+    <string name="tasks_widget_title">Oggi</string>
+    <string name="tasks_widget_add">Nuova attività</string>
+    <string name="tasks_widget_empty">Niente in scadenza oggi.</string>
+    <string name="tasks_widget_more">Altre %1$d</string>
+    <string name="tasks_widget_overdue">Scaduta</string>
+</resources>

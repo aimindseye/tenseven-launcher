@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_widget_name">Задачи на сегодня</string>
+    <string name="tasks_widget_description">Просроченные и сегодняшние задачи. Отмечайте их прямо на главном экране.</string>
+    <string name="tasks_widget_title">Сегодня</string>
+    <string name="tasks_widget_add">Новая задача</string>
+    <string name="tasks_widget_empty">На сегодня ничего нет.</string>
+    <string name="tasks_widget_more">Ещё: %1$d</string>
+    <string name="tasks_widget_overdue">Просрочено</string>
+</resources>

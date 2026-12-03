@@ -99,10 +99,24 @@ answers and the red End call declines; during a call, green Phone returns to the
 End call ends it. With no call, End call is dimmed and keyboard focus skips it. TenSeven Phone
 shares the call only with apps signed with the same key (the matching TenSeven Launcher build).
 
-TenSeven Calendar adds a **Calendar month** widget: this month with the Calendar app's busy rings
-(time booked between 08:00 and 20:00). Tap a day to open its agenda, or the month name to open
-Calendar. Add it from Home: touch and hold, **Add**, **Widgets**; TenSeven widgets are listed first. If it is missing, open Calendar once after installing it. It follows the calendars and
-week start chosen in Calendar, and Android refreshes it every half hour.
+### Widgets from the TenSeven apps
+
+Each TenSeven app (except Compass) adds widgets. Add them from Home: touch and hold an empty spot, **Add**,
+**Widgets**; TenSeven's widgets are listed first. If one is missing, open its app once after installing it.
+They follow Launcher Settings' light or dark choice and accent, and work in any launcher.
+
+| App | Widget | What it shows and does |
+|---|---|---|
+| Phone | **Favourites** | Your starred contacts with their photo or initials: tap one to call (or to open it on the dial pad when TenSeven Phone is not your phone app). The header counts calls missed since you last looked at Recents; tap it to open Recents on Missed. |
+| Calendar | **Calendar month** | This month with the same busy rings as the Calendar app's month view: one arc per event around the 24-hour day, in its calendar's colour, with today filled in. Tap a day for its agenda, or the month name to open Calendar. |
+| Calendar | **Calendar agenda** | Your events for the next two weeks under their days, each with its calendar's colour. Tap an event or a day for that day's agenda; **+** starts a new event. |
+| Notes | **Pinned note** | One note, chosen when you add the widget. Tick its checklist items right on Home; tap any other line to open the note. |
+| Tasks | **Tasks today** | Overdue tasks, then today's. Tick the box to mark one done (a repeating task moves to its next date); tap a task to open it; **+** starts a new task. |
+| Media | **Now playing** | The song or station playing, with its cover, previous, play or pause and next. On a taller widget, your Favourite radio stations sit underneath: tap one to play it. |
+
+The calendar widgets follow the calendars and week start chosen in Calendar and redraw a few seconds after any
+calendar on the phone changes. The others redraw as soon as their app changes something. A widget shows as many
+rows as fit and says how many more there are; make it taller to see them.
 
 On a Home page with no widget, shortcuts sit just above the bottom bar.
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_widget_name">Εργασίες σήμερα</string>
+    <string name="tasks_widget_description">Εκπρόθεσμες και σημερινές εργασίες. Σημειώστε τις απευθείας στην αρχική οθόνη.</string>
+    <string name="tasks_widget_title">Σήμερα</string>
+    <string name="tasks_widget_add">Νέα εργασία</string>
+    <string name="tasks_widget_empty">Τίποτα για σήμερα.</string>
+    <string name="tasks_widget_more">%1$d ακόμη</string>
+    <string name="tasks_widget_overdue">Εκπρόθεσμη</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_widget_name">مهام اليوم</string>
+    <string name="tasks_widget_description">المهام المتأخرة ومهام اليوم. ضع علامة عليها مباشرة في الشاشة الرئيسية.</string>
+    <string name="tasks_widget_title">اليوم</string>
+    <string name="tasks_widget_add">مهمة جديدة</string>
+    <string name="tasks_widget_empty">لا شيء مستحق اليوم.</string>
+    <string name="tasks_widget_more">%1$d أخرى</string>
+    <string name="tasks_widget_overdue">متأخرة</string>
+</resources>

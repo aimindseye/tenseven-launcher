@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_widget_name">Vastgezette notitie</string>
+    <string name="notes_widget_description">Eén notitie op het startscherm. Vink de lijst daar direct af.</string>
+    <string name="notes_widget_choose">Kies een notitie om vast te zetten</string>
+    <string name="notes_widget_none">Nog geen notities. Schrijf er eerst een in Notities.</string>
+    <string name="notes_widget_missing">Deze notitie is verwijderd. Tik om Notities te openen.</string>
+    <string name="notes_widget_more">Nog %1$d regels</string>
+</resources>

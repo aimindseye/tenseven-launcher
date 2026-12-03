@@ -43,5 +43,23 @@
             <meta-data android:name="android.appwidget.provider"
                 android:resource="@xml/calendar_month_widget_info" />
         </receiver>
+        <!-- Agenda widget: the next two weeks of events. Same protections as the month widget. -->
+        <receiver android:name="io.github.aimindseye.tenseven.features.calendar.CalendarAgendaWidget"
+            android:exported="true"
+            android:permission="android.permission.BIND_APPWIDGET"
+            android:label="@string/agenda_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/calendar_agenda_widget_info" />
+        </receiver>
+        <!-- Redraws the calendar widgets when a calendar changes; only the system may bind it. -->
+        <service android:name="io.github.aimindseye.tenseven.features.calendar.CalendarWidgetSync"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

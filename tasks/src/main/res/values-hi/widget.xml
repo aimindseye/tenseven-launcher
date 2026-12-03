@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_widget_name">आज के काम</string>
+    <string name="tasks_widget_description">बकाया और आज के काम। होम स्क्रीन पर ही उन्हें पूरा चिह्नित करें।</string>
+    <string name="tasks_widget_title">आज</string>
+    <string name="tasks_widget_add">नया काम</string>
+    <string name="tasks_widget_empty">आज कुछ बाकी नहीं है।</string>
+    <string name="tasks_widget_more">%1$d और</string>
+    <string name="tasks_widget_overdue">बकाया</string>
+</resources>

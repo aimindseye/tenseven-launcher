@@ -1,7 +1,5 @@
 package io.github.aimindseye.tenseven.features.calendar
 
-import io.github.aimindseye.tenseven.model.D5CalendarBusy
-import io.github.aimindseye.tenseven.model.D5TimeSpan
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
@@ -13,7 +11,7 @@ import java.util.Locale
 internal data class MonthWidgetCell(
     val date: LocalDate?,
     val today: Boolean,
-    val busySweep: Float,
+    val arcs: List<DayArc>,
 )
 
 /** The month widget's content: the same busy rings as the Calendar app's month view, as plain data. */
@@ -31,12 +29,12 @@ internal object CalendarMonthWidgetModel {
         return (0 until DAYS_PER_WEEK).map { first.plus(it.toLong()).getDisplayName(TextStyle.NARROW, locale) }
     }
 
-    /** Weeks of seven cells; [spans] colour each day's ring by booked time between 08:00 and 20:00. */
+    /** Weeks of seven cells; each day's ring has an arc per event of [events], as in the Calendar app. */
     fun weeks(
         month: YearMonth,
         mondayStart: Boolean,
         today: LocalDate,
-        spans: List<D5TimeSpan>,
+        events: List<D5R2Event>,
         zone: ZoneId,
     ): List<List<MonthWidgetCell>> {
         val firstWeekday = month.atDay(1).dayOfWeek.value
@@ -44,9 +42,9 @@ internal object CalendarMonthWidgetModel {
         val days =
             (1..month.lengthOfMonth()).map { day ->
                 val date = month.atDay(day)
-                MonthWidgetCell(date, date == today, D5CalendarBusy.sweep(date, spans, zone))
+                MonthWidgetCell(date, date == today, CalendarMonthRings.arcs(date, events, zone))
             }
-        val blank = MonthWidgetCell(null, today = false, busySweep = 0f)
+        val blank = MonthWidgetCell(null, today = false, arcs = emptyList())
         val cells = List(before) { blank } + days
         val padded = cells + List((DAYS_PER_WEEK - cells.size % DAYS_PER_WEEK) % DAYS_PER_WEEK) { blank }
         return padded.chunked(DAYS_PER_WEEK)
@@ -64,7 +62,7 @@ internal object CalendarMonthWidgetModel {
     ): String {
         val date = cell.date ?: return ""
         val name = date.format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale))
-        val busy = if (cell.busySweep > 0f) ", has events" else ""
+        val busy = if (cell.arcs.isNotEmpty()) ", has events" else ""
         val today = if (cell.today) ", today" else ""
         return "Open agenda for $name$today$busy"
     }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_widget_name">Αγαπημένα</string>
+    <string name="phone_widget_description">Οι επαφές με αστέρι: πατήστε μία για κλήση. Δείχνει και τις αναπάντητες κλήσεις.</string>
+    <string name="phone_widget_title">Αγαπημένα</string>
+    <string name="phone_widget_empty">Βάλτε αστέρι σε επαφές στο Τηλέφωνο για να εμφανίζονται εδώ.</string>
+    <string name="phone_widget_permission">Ανοίξτε το Τηλέφωνο για να επιτρέψετε επαφές και κλήσεις.</string>
+    <string name="phone_widget_call">Κλήση: %1$s</string>
+    <string name="phone_widget_missed">Αναπάντητες: %1$d</string>
+</resources>

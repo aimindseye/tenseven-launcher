@@ -322,6 +322,8 @@ class TenSevenInCallService : InCallService() {
         }
         getSystemService(NotificationManager::class.java)?.cancel(notificationId)
         PhoneCallState.announce(this)
+        // A missed or finished call changes the Favourites widget's missed count.
+        PhoneFavouritesWidget.refresh(this)
     }
 
     override fun onDestroy() {
@@ -380,7 +382,10 @@ class TenSevenInCallService : InCallService() {
 /** Approved BB10-style call surface; only Android Telecom owns the actual call. */
 class TenSevenInCallActivity : Activity() {
     override fun attachBaseContext(newBase: android.content.Context) {
-        super.attachBaseContext(io.github.aimindseye.tenseven.design.CompanionAppearance.wrap(newBase))
+        super.attachBaseContext(
+            io.github.aimindseye.tenseven.design.CompanionAppearance
+                .wrap(newBase),
+        )
     }
 
     // In-call drawing and control dimensions retained from the approved D5 screen.

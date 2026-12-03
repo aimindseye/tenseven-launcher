@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_widget_name">今日任务</string>
+    <string name="tasks_widget_description">逾期和今天的任务。直接在主屏幕上勾选完成。</string>
+    <string name="tasks_widget_title">今天</string>
+    <string name="tasks_widget_add">新任务</string>
+    <string name="tasks_widget_empty">今天没有到期的任务。</string>
+    <string name="tasks_widget_more">还有 %1$d 项</string>
+    <string name="tasks_widget_overdue">已逾期</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_widget_name">Bugünkü görevler</string>
+    <string name="tasks_widget_description">Gecikmiş ve bugünkü görevler. Doğrudan ana ekranda işaretleyin.</string>
+    <string name="tasks_widget_title">Bugün</string>
+    <string name="tasks_widget_add">Yeni görev</string>
+    <string name="tasks_widget_empty">Bugün yapılacak bir şey yok.</string>
+    <string name="tasks_widget_more">%1$d tane daha</string>
+    <string name="tasks_widget_overdue">Gecikmiş</string>
+</resources>
