@@ -114,7 +114,7 @@ class CalendarMonthWidgetReceiver : AppWidgetProvider() {
             ids: IntArray,
             done: () -> Unit,
         ) {
-            Thread {
+            CalendarWidgetSync.worker.execute {
                 try {
                     val month = YearMonth.now()
                     val data = monthData(app, month)
@@ -124,7 +124,7 @@ class CalendarMonthWidgetReceiver : AppWidgetProvider() {
                 } finally {
                     done()
                 }
-            }.start()
+            }
         }
 
         /**

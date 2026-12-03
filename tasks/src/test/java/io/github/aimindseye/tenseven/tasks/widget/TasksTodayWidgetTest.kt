@@ -1,5 +1,6 @@
 package io.github.aimindseye.tenseven.tasks.widget
 
+import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -85,5 +86,19 @@ class TasksTodayWidgetTest {
             Thread.sleep(50)
         }
         assertTrue(repository.find(saved.id)?.completed == true)
+    }
+
+    @Test
+    fun aPlacedWidgetListsTheSavedTasksAndRefreshesAfterChanges() {
+        val context = RuntimeEnvironment.getApplication()
+        val manager = shadowOf(AppWidgetManager.getInstance(context))
+        val id = manager.createWidget(TasksTodayWidget::class.java, R.layout.tasks_widget)
+        assertEquals(View.VISIBLE, manager.getViewFor(id).findViewById<View>(R.id.tasks_empty).visibility)
+        val many = (1..9).map { TaskRecord(title = "Task $it", dueAtEpochMs = System.currentTimeMillis() - 60_000L * it) }
+        many.forEach(taskRepository(context)::save)
+        TasksTodayWidget.refresh(context)
+        val view = manager.getViewFor(id)
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.tasks_more).visibility)
+        TasksTodayWidget().onAppWidgetOptionsChanged(context, AppWidgetManager.getInstance(context), id, Bundle())
     }
 }

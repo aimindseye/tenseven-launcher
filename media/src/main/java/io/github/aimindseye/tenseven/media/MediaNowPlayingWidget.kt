@@ -224,7 +224,7 @@ class MediaWidgetActions : BroadcastReceiver() {
         )
     }
 
-    private fun perform(
+    internal fun perform(
         context: Context,
         player: Player,
         action: String,

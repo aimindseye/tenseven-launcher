@@ -1,10 +1,13 @@
 package io.github.aimindseye.tenseven.notes.widget
 
+import android.app.Activity
+import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.os.Bundle
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.FrameLayout
+import android.widget.ListView
 import android.widget.TextView
 import io.github.aimindseye.tenseven.notes.R
 import io.github.aimindseye.tenseven.notes.core.Note
@@ -12,6 +15,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -80,5 +84,57 @@ class PinnedNoteWidgetTest {
                 .body
                 .contains("- [x] milk"),
         )
+    }
+
+    @Test
+    fun theChooserPinsTheNoteTappedAndTheWidgetShowsIt() {
+        val context = RuntimeEnvironment.getApplication()
+        PinnedNotes.store(context).save(note)
+        val manager = shadowOf(AppWidgetManager.getInstance(context))
+        val id = manager.createWidget(PinnedNoteWidget::class.java, R.layout.notes_widget)
+        assertEquals(
+            context.getString(R.string.notes_widget_missing),
+            manager
+                .getViewFor(id)
+                .findViewById<TextView>(R.id.note_title)
+                .text
+                .toString(),
+        )
+        val ask = Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+        val chooser = Robolectric.buildActivity(PinnedNoteChooser::class.java, ask).setup().get()
+        val list =
+            chooser.window.decorView
+                .findViewById<ViewGroup>(android.R.id.content)
+                .getChildAt(0) as ListView
+        assertEquals("Shopping", (list.adapter.getView(0, null, list) as TextView).text.toString())
+        list.performItemClick(list.adapter.getView(0, null, list), 0, 0L)
+        assertEquals(Activity.RESULT_OK, shadowOf(chooser).resultCode)
+        assertEquals(note.id, PinnedNotes.noteId(context, id))
+        assertEquals(
+            "Shopping",
+            manager
+                .getViewFor(id)
+                .findViewById<TextView>(R.id.note_title)
+                .text
+                .toString(),
+        )
+        PinnedNoteWidget().onAppWidgetOptionsChanged(context, AppWidgetManager.getInstance(context), id, Bundle())
+        PinnedNoteWidget().onDeleted(context, intArrayOf(id))
+        assertEquals(null, PinnedNotes.noteId(context, id))
+    }
+
+    @Test
+    fun theChooserSaysSoWhenThereIsNoNoteAndCancelsWithoutAWidget() {
+        val context = RuntimeEnvironment.getApplication()
+        val ask = Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 42)
+        val chooser = Robolectric.buildActivity(PinnedNoteChooser::class.java, ask).setup().get()
+        val message =
+            chooser.window.decorView
+                .findViewById<ViewGroup>(android.R.id.content)
+                .getChildAt(0) as TextView
+        assertEquals(context.getString(R.string.notes_widget_none), message.text.toString())
+        assertEquals(Activity.RESULT_CANCELED, shadowOf(chooser).resultCode)
+        val none = Robolectric.buildActivity(PinnedNoteChooser::class.java, Intent()).setup().get()
+        assertTrue(none.isFinishing)
     }
 }

@@ -335,7 +335,7 @@ class PinnedNoteChooser : Activity() {
                     PinnedNotes.pin(this@PinnedNoteChooser, widgetId, notes[position].id)
                     PinnedNoteWidget.render(
                         this@PinnedNoteChooser,
-                        AppWidgetManager.getInstance(this@PinnedNoteChooser),
+                        AppWidgetManager.getInstance(applicationContext),
                         intArrayOf(widgetId),
                     )
                     setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))

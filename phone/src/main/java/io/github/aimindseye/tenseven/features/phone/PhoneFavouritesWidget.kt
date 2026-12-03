@@ -97,12 +97,19 @@ class PhoneFavouritesWidget : AppWidgetProvider() {
         private const val INITIALS_SHARE = 0.4f
 
         /** Redraws every Favourites widget; contacts, calls and the missed count may have changed. */
+
+        /** One redraw at a time, off the main thread: contacts and the call log are read here. */
+        internal val worker: java.util.concurrent.ExecutorService by lazy {
+            java.util.concurrent.Executors
+                .newSingleThreadExecutor()
+        }
+
         fun refresh(context: Context) {
             val manager = AppWidgetManager.getInstance(context) ?: return
             val ids = manager.getAppWidgetIds(ComponentName(context, PhoneFavouritesWidget::class.java))
             if (ids.isEmpty()) return
             val app = context.applicationContext
-            Thread { render(app, manager, ids) }.start()
+            worker.execute { render(app, manager, ids) }
         }
 
         /** Recents was looked at: missed calls before now no longer count on the widget. */

@@ -165,7 +165,7 @@ class CalendarAgendaWidget : AppWidgetProvider() {
             ids: IntArray,
             done: () -> Unit,
         ) {
-            Thread {
+            CalendarWidgetSync.worker.execute {
                 try {
                     val permitted = D5CalendarRepository(app).permitted()
                     val now = System.currentTimeMillis()
@@ -175,7 +175,7 @@ class CalendarAgendaWidget : AppWidgetProvider() {
                 } finally {
                     done()
                 }
-            }.start()
+            }
         }
 
         private fun upcoming(context: Context): Pair<List<D5R2Event>, Map<Long, Int>> {

@@ -1,5 +1,8 @@
 package io.github.aimindseye.tenseven.features.calendar
 
+import android.app.job.JobScheduler
+import android.appwidget.AppWidgetManager
+import android.content.Intent
 import android.os.Bundle
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -9,8 +12,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.time.ZoneId
@@ -120,5 +125,34 @@ class CalendarAgendaWidgetTest {
             context.getString(R.string.calendar_widget_permission),
             denied.findViewById<TextView>(R.id.agenda_message).text.toString(),
         )
+    }
+
+    @Test
+    fun placedCalendarWidgetsWatchForCalendarChanges() {
+        val context = RuntimeEnvironment.getApplication()
+        val scheduler = context.getSystemService(JobScheduler::class.java)
+        val manager = shadowOf(AppWidgetManager.getInstance(context))
+        val agenda = manager.createWidget(CalendarAgendaWidget::class.java, R.layout.calendar_agenda_widget)
+        val month = manager.createWidget(CalendarMonthWidgetReceiver::class.java, R.layout.calendar_month_widget)
+        assertEquals(1, scheduler.allPendingJobs.size)
+        assertTrue(
+            scheduler.allPendingJobs
+                .single()
+                .triggerContentUris!!
+                .isNotEmpty(),
+        )
+        // A calendar change redraws both and asks to hear about the next one.
+        val sync = Robolectric.setupService(CalendarWidgetSync::class.java)
+        assertEquals(false, sync.onStartJob(null))
+        assertEquals(false, sync.onStopJob(null))
+        CalendarAgendaWidget().onReceive(context, Intent(Intent.ACTION_TIMEZONE_CHANGED))
+        CalendarAgendaWidget().onAppWidgetOptionsChanged(context, AppWidgetManager.getInstance(context), agenda, android.os.Bundle())
+        // While the month widget is still placed, removing the agenda keeps the watch.
+        CalendarAgendaWidget().onDisabled(context)
+        assertEquals(1, scheduler.allPendingJobs.size)
+        CalendarWidgetSync.stop(context)
+        assertTrue(scheduler.allPendingJobs.isEmpty())
+        CalendarWidgetSync.worker.submit {}.get()
+        assertTrue(month > 0)
     }
 }
