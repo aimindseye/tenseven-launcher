@@ -4,7 +4,8 @@
     android:id="@+id/phone_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="@drawable/tenseven_widget_background"
+    android:clipToOutline="true"
     android:orientation="vertical"
     android:padding="8dp">
 
@@ -21,7 +22,7 @@
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:text="@string/phone_widget_title"
-            android:textColor="#F6F7FA"
+            android:textColor="@color/tenseven_widget_text"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -43,7 +44,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingTop="4dp"
-        android:textColor="#A8AEB6"
+        android:textColor="@color/tenseven_widget_muted"
         android:textSize="13sp"
         android:visibility="gone" />
 

@@ -12,8 +12,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
-import io.github.aimindseye.tenseven.design.CompanionAppearance
-import io.github.aimindseye.tenseven.design.SableViewPalette
+import io.github.aimindseye.tenseven.design.WidgetRestyleReceiver
+import io.github.aimindseye.tenseven.design.WidgetTheme
 import io.github.aimindseye.tenseven.tasks.MainActivity
 import io.github.aimindseye.tenseven.tasks.R
 import io.github.aimindseye.tenseven.tasks.core.TaskGroup
@@ -103,13 +103,13 @@ class TasksTodayWidget : AppWidgetProvider() {
             options: Bundle,
             rows: List<TodayRow>,
         ): RemoteViews {
-            val palette = SableViewPalette.forContext(CompanionAppearance.wrap(context))
+            val theme = WidgetTheme.of(context)
             val views = RemoteViews(context.packageName, R.layout.tasks_widget)
-            views.setInt(R.id.tasks_root, "setBackgroundColor", palette.bg)
-            views.setTextColor(R.id.tasks_title, palette.fg)
-            views.setTextColor(R.id.tasks_add, palette.accent)
-            views.setTextColor(R.id.tasks_empty, palette.muted)
-            views.setTextColor(R.id.tasks_more, palette.muted)
+            theme.surface(views, R.id.tasks_root)
+            theme.text(views, R.id.tasks_title) { it.fg }
+            theme.text(views, R.id.tasks_add) { it.accent }
+            theme.text(views, R.id.tasks_empty) { it.muted }
+            theme.text(views, R.id.tasks_more) { it.muted }
             views.setOnClickPendingIntent(R.id.tasks_title, openApp(context, null))
             views.setOnClickPendingIntent(R.id.tasks_add, newTask(context))
             views.setViewVisibility(R.id.tasks_empty, if (rows.isEmpty()) View.VISIBLE else View.GONE)
@@ -122,7 +122,7 @@ class TasksTodayWidget : AppWidgetProvider() {
                 val task = row.task
                 val line = RemoteViews(context.packageName, R.layout.tasks_widget_row)
                 line.setTextViewText(R.id.task_title, task.title)
-                line.setTextColor(R.id.task_title, palette.fg)
+                theme.text(line, R.id.task_title) { it.fg }
                 val at = task.dueAtEpochMs ?: task.remindAtEpochMs
                 val whenText =
                     when {
@@ -132,9 +132,9 @@ class TasksTodayWidget : AppWidgetProvider() {
                     }
                 line.setTextViewText(R.id.task_when, whenText)
                 line.setViewVisibility(R.id.task_when, if (whenText.isEmpty()) View.GONE else View.VISIBLE)
-                line.setTextColor(R.id.task_when, if (row.overdue) OVERDUE_RED else palette.muted)
+                theme.text(line, R.id.task_when) { if (row.overdue) OVERDUE_RED else it.muted }
                 line.setCompoundButtonChecked(R.id.task_check, false)
-                line.setColorStateList(R.id.task_check, "setButtonTintList", ColorStateList.valueOf(palette.accent))
+                line.setColorStateList(R.id.task_check, "setButtonTintList", ColorStateList.valueOf(theme.accent))
                 line.setContentDescription(R.id.task_check, task.title)
                 line.setOnCheckedChangeResponse(
                     R.id.task_check,
@@ -219,3 +219,6 @@ class TasksWidgetActions : BroadcastReceiver() {
             )
     }
 }
+
+/** Redraws the Today widget after the theme or accent changed in Launcher Settings. */
+class TasksWidgetRestyle : WidgetRestyleReceiver({ TasksTodayWidget.refresh(it) })

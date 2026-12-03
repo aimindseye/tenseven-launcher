@@ -6,7 +6,9 @@ import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
 import io.github.aimindseye.tenseven.design.CompanionAppearance
+import io.github.aimindseye.tenseven.design.WidgetRestyleReceiver
 import io.github.aimindseye.tenseven.model.CompanionStyleRow
+import io.github.aimindseye.tenseven.model.OptionalApps
 
 /**
  * The theme and text size chosen in Launcher Settings, for TenSeven companion apps signed with the launcher's key.
@@ -18,8 +20,20 @@ class CompanionStyleProvider : ContentProvider() {
     override fun onCreate(): Boolean {
         val app = context ?: return false
         val uri = CompanionAppearance.uri(app.packageName)
-        stop = StartStateRepository(app).onCompanionStyleChanged { app.contentResolver.notifyChange(uri, null) }
+        stop =
+            StartStateRepository(app).onCompanionStyleChanged {
+                app.contentResolver.notifyChange(uri, null)
+                restyleWidgets(app)
+            }
         return true
+    }
+
+    /** Companion widgets are drawn by their own apps, which may not be running: tell each one to redraw. */
+    private fun restyleWidgets(app: android.content.Context) {
+        OptionalApps.ALL.forEach { companion ->
+            val target = WidgetRestyleReceiver.intent(OptionalApps.packageFor(companion, app.packageName))
+            runCatching { app.sendBroadcast(target) }
+        }
     }
 
     override fun shutdown() {

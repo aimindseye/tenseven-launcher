@@ -25,8 +25,8 @@ import android.provider.ContactsContract
 import android.telecom.TelecomManager
 import android.view.View
 import android.widget.RemoteViews
-import io.github.aimindseye.tenseven.design.CompanionAppearance
-import io.github.aimindseye.tenseven.design.SableViewPalette
+import io.github.aimindseye.tenseven.design.WidgetRestyleReceiver
+import io.github.aimindseye.tenseven.design.WidgetTheme
 import io.github.aimindseye.tenseven.phone.R
 
 /** A starred contact on the Favourites widget. */
@@ -141,11 +141,11 @@ class PhoneFavouritesWidget : AppWidgetProvider() {
             missed: Int,
             avatars: Map<Long, Bitmap> = emptyMap(),
         ): RemoteViews {
-            val palette = SableViewPalette.forContext(CompanionAppearance.wrap(context))
+            val theme = WidgetTheme.of(context)
             val views = RemoteViews(context.packageName, R.layout.phone_widget)
-            views.setInt(R.id.phone_root, "setBackgroundColor", palette.bg)
-            views.setTextColor(R.id.phone_title, palette.fg)
-            views.setTextColor(R.id.phone_empty, palette.muted)
+            theme.surface(views, R.id.phone_root)
+            theme.text(views, R.id.phone_title) { it.fg }
+            theme.text(views, R.id.phone_empty) { it.muted }
             views.setOnClickPendingIntent(R.id.phone_title, openPhone(context, missed = false))
             views.setViewVisibility(R.id.phone_missed, if (missed > 0) View.VISIBLE else View.GONE)
             if (missed > 0) {
@@ -173,8 +173,8 @@ class PhoneFavouritesWidget : AppWidgetProvider() {
                 chunk.forEach { person ->
                     val cell = RemoteViews(context.packageName, R.layout.phone_widget_person)
                     cell.setTextViewText(R.id.person_name, person.name.substringBefore(' ').ifBlank { person.name })
-                    cell.setTextColor(R.id.person_name, palette.fg)
-                    cell.setImageViewBitmap(R.id.person_avatar, avatars[person.contactId] ?: initialsAvatar(person.name, palette))
+                    theme.text(cell, R.id.person_name) { it.fg }
+                    cell.setImageViewBitmap(R.id.person_avatar, avatars[person.contactId] ?: initialsAvatar(person.name, theme.accent))
                     cell.setContentDescription(R.id.person, context.getString(R.string.phone_widget_call, person.name))
                     cell.setOnClickPendingIntent(R.id.person, PhoneWidgetCallActivity.call(context, person.number))
                     row.addView(R.id.favourite_row, cell)
@@ -256,12 +256,12 @@ class PhoneFavouritesWidget : AppWidgetProvider() {
 
         private fun initialsAvatar(
             name: String,
-            palette: SableViewPalette,
+            accent: Int,
         ): Bitmap {
             val output = Bitmap.createBitmap(AVATAR_PX, AVATAR_PX, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(output)
             val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-            paint.color = palette.accent
+            paint.color = accent
             canvas.drawCircle(AVATAR_PX / 2f, AVATAR_PX / 2f, AVATAR_PX / 2f, paint)
             paint.color = android.graphics.Color.WHITE
             paint.textAlign = Paint.Align.CENTER
@@ -340,3 +340,6 @@ class PhoneWidgetCallActivity : Activity() {
             )
     }
 }
+
+/** Redraws the Favourites widget after the theme or accent changed in Launcher Settings. */
+class PhoneWidgetRestyle : WidgetRestyleReceiver({ PhoneFavouritesWidget.refresh(it) })

@@ -11,8 +11,8 @@ import android.provider.CalendarContract
 import android.view.View
 import android.widget.RemoteViews
 import io.github.aimindseye.tenseven.calendar.R
-import io.github.aimindseye.tenseven.design.CompanionAppearance
-import io.github.aimindseye.tenseven.design.SableViewPalette
+import io.github.aimindseye.tenseven.design.WidgetRestyleReceiver
+import io.github.aimindseye.tenseven.design.WidgetTheme
 import java.text.DateFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -208,13 +208,13 @@ class CalendarAgendaWidget : AppWidgetProvider() {
         ): RemoteViews {
             val zone = ZoneId.systemDefault()
             val today = LocalDate.now(zone)
-            val palette = SableViewPalette.forContext(CompanionAppearance.wrap(context))
+            val theme = WidgetTheme.of(context)
             val views = RemoteViews(context.packageName, R.layout.calendar_agenda_widget)
-            views.setInt(R.id.agenda_root, "setBackgroundColor", palette.bg)
-            views.setTextColor(R.id.agenda_title, palette.fg)
-            views.setTextColor(R.id.agenda_add, palette.accent)
-            views.setTextColor(R.id.agenda_message, palette.muted)
-            views.setTextColor(R.id.agenda_more, palette.muted)
+            theme.surface(views, R.id.agenda_root)
+            theme.text(views, R.id.agenda_title) { it.fg }
+            theme.text(views, R.id.agenda_add) { it.accent }
+            theme.text(views, R.id.agenda_message) { it.muted }
+            theme.text(views, R.id.agenda_more) { it.muted }
             views.setOnClickPendingIntent(R.id.agenda_title, dayIntent(context, null))
             views.setOnClickPendingIntent(R.id.agenda_add, newEvent(context))
             val message =
@@ -244,7 +244,7 @@ class CalendarAgendaWidget : AppWidgetProvider() {
                                 context.getString(R.string.agenda_widget_tomorrow),
                             )
                         day.setTextViewText(R.id.agenda_day, label)
-                        day.setTextColor(R.id.agenda_day, if (line.date == today) palette.accent else palette.muted)
+                        theme.text(day, R.id.agenda_day) { if (line.date == today) it.accent else it.muted }
                         day.setOnClickPendingIntent(R.id.agenda_day, dayIntent(context, line.date))
                         views.addView(R.id.agenda_rows, day)
                     }
@@ -252,7 +252,7 @@ class CalendarAgendaWidget : AppWidgetProvider() {
                     is AgendaLine.Event -> {
                         val row = RemoteViews(context.packageName, R.layout.calendar_agenda_event)
                         val event = line.event
-                        row.setInt(R.id.agenda_colour, "setBackgroundColor", colors[event.calendarId] ?: palette.accent)
+                        row.setInt(R.id.agenda_colour, "setBackgroundColor", colors[event.calendarId] ?: theme.accent)
                         val whenText =
                             if (event.allDay) {
                                 context.getString(
@@ -262,9 +262,9 @@ class CalendarAgendaWidget : AppWidgetProvider() {
                                 time.format(Date(maxOf(event.start, 0L)))
                             }
                         row.setTextViewText(R.id.agenda_time, whenText)
-                        row.setTextColor(R.id.agenda_time, palette.muted)
+                        theme.text(row, R.id.agenda_time) { it.muted }
                         row.setTextViewText(R.id.agenda_name, event.title)
-                        row.setTextColor(R.id.agenda_name, palette.fg)
+                        theme.text(row, R.id.agenda_name) { it.fg }
                         row.setOnClickPendingIntent(R.id.agenda_event, dayIntent(context, line.date))
                         views.addView(R.id.agenda_rows, row)
                     }
@@ -304,3 +304,10 @@ class CalendarAgendaWidget : AppWidgetProvider() {
         private const val PENDING_FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     }
 }
+
+/** Redraws the calendar widgets after the theme or accent changed in Launcher Settings. */
+class CalendarWidgetRestyle :
+    WidgetRestyleReceiver({
+        CalendarMonthWidgetReceiver.refresh(it)
+        CalendarAgendaWidget.refresh(it)
+    })

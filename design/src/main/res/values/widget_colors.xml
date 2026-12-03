@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget colours before code applies the launcher's choice, as in the widget picker's preview. -->
+<resources>
+    <color name="tenseven_widget_surface">#FFFFFFFF</color>
+    <color name="tenseven_widget_panel">#FFF1F3F6</color>
+    <color name="tenseven_widget_text">#FF14171B</color>
+    <color name="tenseven_widget_muted">#FF5B6470</color>
+</resources>

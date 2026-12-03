@@ -4,7 +4,8 @@
     android:id="@+id/media_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="@drawable/tenseven_widget_background"
+    android:clipToOutline="true"
     android:orientation="vertical"
     android:padding="8dp">
 
@@ -19,7 +20,7 @@
             android:layout_width="56dp"
             android:layout_height="56dp"
             android:layout_marginEnd="10dp"
-            android:background="#14171B"
+            android:background="@color/tenseven_widget_panel"
             android:contentDescription="@null"
             android:scaleType="centerCrop"
             android:src="@mipmap/ic_sable_media" />
@@ -39,7 +40,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/media_widget_idle"
-                android:textColor="#F6F7FA"
+                android:textColor="@color/tenseven_widget_text"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -50,7 +51,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/media_widget_idle_hint"
-                android:textColor="#A8AEB6"
+                android:textColor="@color/tenseven_widget_muted"
                 android:textSize="12sp" />
         </LinearLayout>
 

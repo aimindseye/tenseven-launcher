@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- WID-02 month widget. The day grid is one bitmap; transparent rows of day cells above it take taps. -->
+<!-- WID-02 month widget. The day grid is three bitmaps (rings, busy arcs, numbers); transparent rows of day cells above it take taps. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/month_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="@drawable/tenseven_widget_background"
+    android:clipToOutline="true"
     android:orientation="vertical"
     android:padding="8dp">
 
@@ -14,7 +15,7 @@
         android:layout_height="30dp"
         android:gravity="center_vertical"
         android:text="@string/calendar_widget_name"
-        android:textColor="#F6F7FA"
+        android:textColor="@color/tenseven_widget_text"
         android:textSize="15sp"
         android:textStyle="bold" />
 
@@ -23,7 +24,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/calendar_widget_permission"
-        android:textColor="#A8AEB6"
+        android:textColor="@color/tenseven_widget_muted"
         android:textSize="12sp"
         android:visibility="gone" />
 
@@ -43,7 +44,23 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:contentDescription="@null"
+            android:scaleType="fitXY"
+            android:tint="@color/tenseven_widget_muted" />
+
+        <ImageView
+            android:id="@+id/month_busy"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
             android:scaleType="fitXY" />
+
+        <ImageView
+            android:id="@+id/month_numbers"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="fitXY"
+            android:tint="@color/tenseven_widget_text" />
 
         <LinearLayout
             android:id="@+id/month_rows"

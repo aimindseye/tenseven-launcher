@@ -4,7 +4,8 @@
     android:id="@+id/note_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="@drawable/tenseven_widget_background"
+    android:clipToOutline="true"
     android:orientation="horizontal"
     android:padding="8dp">
 
@@ -29,7 +30,7 @@
             android:gravity="center_vertical"
             android:maxLines="1"
             android:text="@string/notes_widget_name"
-            android:textColor="#F6F7FA"
+            android:textColor="@color/tenseven_widget_text"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -44,7 +45,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingTop="2dp"
-            android:textColor="#A8AEB6"
+            android:textColor="@color/tenseven_widget_muted"
             android:textSize="12sp"
             android:visibility="gone" />
     </LinearLayout>

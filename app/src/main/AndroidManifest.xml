@@ -149,6 +149,8 @@
         android:protectionLevel="signature" />
     <permission android:name="${applicationId}.permission.WRITE_APPEARANCE"
         android:protectionLevel="signature" />
+    <!-- Held so the companions' widget restyle receivers, protected by it, accept the launcher's broadcast. -->
+    <uses-permission android:name="${applicationId}.permission.READ_APPEARANCE" />
 
     <application
         android:allowBackup="false"

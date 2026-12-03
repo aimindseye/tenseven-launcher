@@ -19,6 +19,8 @@ import android.widget.RemoteViews
 import android.widget.TextView
 import io.github.aimindseye.tenseven.design.CompanionAppearance
 import io.github.aimindseye.tenseven.design.SableViewPalette
+import io.github.aimindseye.tenseven.design.WidgetRestyleReceiver
+import io.github.aimindseye.tenseven.design.WidgetTheme
 import io.github.aimindseye.tenseven.notes.MainActivity
 import io.github.aimindseye.tenseven.notes.R
 import io.github.aimindseye.tenseven.notes.core.Checklist
@@ -156,16 +158,16 @@ class PinnedNoteWidget : AppWidgetProvider() {
             options: Bundle,
             note: Note?,
         ): RemoteViews {
-            val palette = SableViewPalette.forContext(CompanionAppearance.wrap(context))
+            val theme = WidgetTheme.of(context)
             val views = RemoteViews(context.packageName, R.layout.notes_widget)
-            views.setInt(R.id.note_root, "setBackgroundColor", palette.bg)
-            views.setTextColor(R.id.note_title, palette.fg)
-            views.setTextColor(R.id.note_more, palette.muted)
+            theme.surface(views, R.id.note_root)
+            theme.text(views, R.id.note_title) { it.fg }
+            theme.text(views, R.id.note_more) { it.muted }
             views.removeAllViews(R.id.note_lines)
             views.setOnClickPendingIntent(R.id.note_root, open(context, note?.id))
             views.setOnClickPendingIntent(R.id.note_title, open(context, note?.id))
             if (note == null) {
-                views.setInt(R.id.note_label, "setBackgroundColor", palette.line)
+                theme.fill(views, R.id.note_label) { it.line }
                 views.setTextViewText(R.id.note_title, context.getString(R.string.notes_widget_missing))
                 views.setViewVisibility(R.id.note_more, View.GONE)
                 return views
@@ -176,7 +178,7 @@ class PinnedNoteWidget : AppWidgetProvider() {
             val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: DEFAULT_HEIGHT_DP
             val shown = PinnedNoteModel.fit(height, lines.size)
             lines.take(shown).forEach { line ->
-                views.addView(R.id.note_lines, lineView(context, palette, note.id, line))
+                views.addView(R.id.note_lines, lineView(context, theme, note.id, line))
             }
             val more = lines.size - shown
             views.setViewVisibility(R.id.note_more, if (more > 0) View.VISIBLE else View.GONE)
@@ -189,7 +191,7 @@ class PinnedNoteWidget : AppWidgetProvider() {
 
         private fun lineView(
             context: Context,
-            palette: SableViewPalette,
+            theme: WidgetTheme,
             noteId: String,
             line: PinnedLine,
         ): RemoteViews =
@@ -197,9 +199,9 @@ class PinnedNoteWidget : AppWidgetProvider() {
                 is PinnedLine.Item -> {
                     RemoteViews(context.packageName, R.layout.notes_widget_item).apply {
                         setTextViewText(R.id.item_text, line.text)
-                        setTextColor(R.id.item_text, if (line.done) palette.muted else palette.fg)
+                        theme.text(this, R.id.item_text) { if (line.done) it.muted else it.fg }
                         setCompoundButtonChecked(R.id.item_check, line.done)
-                        setColorStateList(R.id.item_check, "setButtonTintList", ColorStateList.valueOf(palette.accent))
+                        setColorStateList(R.id.item_check, "setButtonTintList", ColorStateList.valueOf(theme.accent))
                         setContentDescription(R.id.item_check, line.text)
                         setOnCheckedChangeResponse(
                             R.id.item_check,
@@ -213,7 +215,7 @@ class PinnedNoteWidget : AppWidgetProvider() {
                     val layout = if (line.heading) R.layout.notes_widget_heading else R.layout.notes_widget_text
                     RemoteViews(context.packageName, layout).apply {
                         setTextViewText(R.id.line_text, line.text)
-                        setTextColor(R.id.line_text, palette.fg)
+                        theme.text(this, R.id.line_text) { it.fg }
                         setOnClickPendingIntent(R.id.line_text, open(context, noteId))
                     }
                 }
@@ -350,3 +352,6 @@ class PinnedNoteChooser : Activity() {
         const val PAD_DP = 24
     }
 }
+
+/** Redraws the pinned note widgets after the theme or accent changed in Launcher Settings. */
+class PinnedNoteRestyle : WidgetRestyleReceiver({ PinnedNoteWidget.refresh(it) })
