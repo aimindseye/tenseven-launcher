@@ -14,6 +14,7 @@ object MediaText {
             "cant_read_song" to "Can't read this song. Use Import folder to add its folder again.",
             "via_internet" to "via internet",
             "output" to "Output",
+            "fm_open_stock_app" to "Open FM Radio",
             "hint_fm_dial" to "Space on/off · J/K station · Shift+J/K 0.1 · Alt+1-9 presets · F star · R record · O output",
             "hint_fm_stations" to "Enter tune · F star · Alt+1-9 save preset · Back to the dial",
             "hint_fm_recording" to "R stop recording · Space on/off · J/K station · F star",

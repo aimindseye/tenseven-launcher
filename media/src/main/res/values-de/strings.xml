@@ -244,6 +244,7 @@
     <string name="tag_playlist">Playlist</string>
     <string name="track_n_of_m">%1$d of %2$d</string>
     <string name="output">Output</string>
+    <string name="fm_open_stock_app">FM-Radio öffnen</string>
     <string name="hint_fm_dial">Space on/off · J/K station · Shift+J/K 0.1 · Alt+1-9 presets · F star · R record · O output</string>
     <string name="hint_fm_stations">Enter tune · F star · Alt+1-9 save preset · Back to the dial</string>
     <string name="hint_fm_recording">R stop recording · Space on/off · J/K station · F star</string>

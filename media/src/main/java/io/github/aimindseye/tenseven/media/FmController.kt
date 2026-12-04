@@ -12,6 +12,10 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Message
 import android.os.Messenger
+import android.provider.Settings
+
+/** How the tuner is reached: the SableOS bridge, the stock FM Radio app's remote service, or not at all. */
+internal enum class FmMode { Bridge, Stock, None }
 
 /**
  * Drives the FM tuner through the FM bridge in the LineageOS FM Radio app (SableOS framework patch
@@ -44,8 +48,18 @@ internal class FmController(
     /** Songs, podcasts and online radio are about to play: the tuner is switched off once the bridge answers. */
     private var pendingPowerDown = false
 
-    var state = FmUiState(available = isAvailable(context))
+    private val mode = detect(context)
+
+    var state =
+        when (mode) {
+            FmMode.Bridge -> FmUiState(available = true)
+            FmMode.Stock -> StockFmBackend.initialState()
+            FmMode.None -> FmUiState()
+        }
         private set
+
+    private val stock: StockFmBackend? =
+        if (mode == FmMode.Stock) StockFmBackend(context, { state }, ::publish) else null
 
     private val connection =
         object : ServiceConnection {
@@ -75,6 +89,10 @@ internal class FmController(
 
     /** Binds the bridge; called when the FM screen is first opened. */
     fun connect() {
+        stock?.let {
+            if (state.available) it.connect()
+            return
+        }
         if (bound || !state.available) return
         bound = context.bindService(bridgeIntent(), connection, Context.BIND_AUTO_CREATE)
         if (!bound) publish(state.copy(available = false))
@@ -82,6 +100,10 @@ internal class FmController(
 
     /** Unbinds; the radio keeps playing with its notification until it is switched off. */
     fun disconnect() {
+        stock?.let {
+            it.disconnect()
+            return
+        }
         if (!bound) return
         send(FmBridgeProtocol.MSG_UNREGISTER)
         context.unbindService(connection)
@@ -90,6 +112,10 @@ internal class FmController(
     }
 
     fun togglePower(favorites: Set<Int>) {
+        stock?.let {
+            it.togglePower(favorites)
+            return
+        }
         if (state.powered) {
             send(FmBridgeProtocol.MSG_POWER_DOWN)
         } else {
@@ -104,6 +130,10 @@ internal class FmController(
      */
     fun yieldToPlayer() {
         if (!state.available) return
+        stock?.let {
+            it.yieldToPlayer()
+            return
+        }
         when {
             bridge == null -> {
                 pendingPowerDown = true
@@ -116,6 +146,10 @@ internal class FmController(
     /** Plays [station]: tunes when the radio is on, otherwise powers it up on that station. */
     fun playStation(station: Int) {
         if (!FmBand.isValid(station)) return
+        stock?.let {
+            it.playStation(station)
+            return
+        }
         if (bridge == null) {
             pendingStation = station
             connect()
@@ -125,21 +159,51 @@ internal class FmController(
     }
 
     fun tune(station: Int) {
+        stock?.let {
+            it.tune(station)
+            return
+        }
         if (FmBand.isValid(station)) send(FmBridgeProtocol.MSG_TUNE, station)
     }
 
     fun step(up: Boolean) = tune(FmBand.step(state.station, up))
 
-    fun seek(up: Boolean) = send(FmBridgeProtocol.MSG_SEEK, if (up) 1 else 0)
+    fun seek(up: Boolean) {
+        if (stock != null) stock.seek(up) else send(FmBridgeProtocol.MSG_SEEK, if (up) 1 else 0)
+    }
 
-    fun toggleScan() = send(if (state.scanning) FmBridgeProtocol.MSG_STOP_SCAN else FmBridgeProtocol.MSG_SCAN)
+    /** The stock service cannot scan the band, so there is nothing to do there. */
+    fun toggleScan() {
+        if (stock == null) send(if (state.scanning) FmBridgeProtocol.MSG_STOP_SCAN else FmBridgeProtocol.MSG_SCAN)
+    }
 
-    fun toggleSpeaker() = send(FmBridgeProtocol.MSG_SET_SPEAKER, if (state.speaker) 0 else 1)
+    /** On the stock service the output is not ours to switch: the system's output panel is the way. */
+    fun toggleSpeaker() {
+        if (stock != null) openOutputPanel() else send(FmBridgeProtocol.MSG_SET_SPEAKER, if (state.speaker) 0 else 1)
+    }
 
-    fun toggleMute() = send(FmBridgeProtocol.MSG_SET_MUTE, if (state.muted) 0 else 1)
+    fun toggleMute() {
+        if (stock != null) stock.toggleMute() else send(FmBridgeProtocol.MSG_SET_MUTE, if (state.muted) 0 else 1)
+    }
 
-    fun toggleRecording() =
-        send(if (state.recording) FmBridgeProtocol.MSG_RECORD_STOP else FmBridgeProtocol.MSG_RECORD_START)
+    /** Recording stays in the stock FM Radio app, which has it. */
+    fun toggleRecording() {
+        if (stock == null) {
+            send(if (state.recording) FmBridgeProtocol.MSG_RECORD_STOP else FmBridgeProtocol.MSG_RECORD_START)
+        }
+    }
+
+    /** Opens the stock FM Radio app, for RDS, recording and its speaker switch. */
+    fun openStockApp() {
+        runCatching { context.startActivity(StockFm.mainActivityIntent()) }
+    }
+
+    /** Opens the system sound panel, where the FM audio can be moved to the speaker or another output. */
+    fun openOutputPanel() {
+        runCatching {
+            context.startActivity(Intent(Settings.Panel.ACTION_VOLUME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
 
     private fun send(
         what: Int,
@@ -186,6 +250,14 @@ internal class FmController(
 
     companion object {
         fun bridgeIntent(): Intent = Intent(FmBridgeProtocol.ACTION_CONTROL).setPackage(FmBridgeProtocol.BRIDGE_PACKAGE)
+
+        /** The SableOS bridge when it is there, else the stock Titan 2 FM Radio app's service, else no FM. */
+        fun detect(context: Context): FmMode =
+            when {
+                isAvailable(context) -> FmMode.Bridge
+                StockFm.isBindable(context) -> FmMode.Stock
+                else -> FmMode.None
+            }
 
         /** The FM bridge is installed (the SableOS FM Radio app, on devices whose tree builds it). */
         fun isAvailable(context: Context): Boolean {

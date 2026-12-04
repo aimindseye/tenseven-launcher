@@ -18,6 +18,8 @@
         <intent>
             <action android:name="org.sableos.fm.action.CONTROL" />
         </intent>
+        <!-- FM mode on stock Titan 2: the stock FM Radio app's remote service and its main screen. -->
+        <package android:name="com.android.fmradio" />
     </queries>
 
     <application
