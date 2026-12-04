@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import io.github.aimindseye.tenseven.conversations.ConversationHub
 import io.github.aimindseye.tenseven.model.AppEntry
 import io.github.aimindseye.tenseven.runtime.InventoryCoordinator
+import io.github.aimindseye.tenseven.ui.IconCacheGenerations
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
@@ -76,7 +77,11 @@ internal class LauncherRuntime(
                 packages: List<String>,
                 user: UserHandle,
             ) {
-                packages.forEach { inventory.invalidatePrivacy(it, user) }
+                packages.forEach {
+                    inventory.invalidatePrivacy(it, user)
+                    // An updated app may ship a new icon; drop the stale cached artwork.
+                    main.post { IconCacheGenerations.invalidate(user.hashCode(), it) }
+                }
                 refresh()
             }
 
