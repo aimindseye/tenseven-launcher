@@ -2498,7 +2498,8 @@ private fun MediaHubFrame(
             ) +
             MediaMenuItem(t("hub_settings")) { go(MediaDestination.Settings) }
     val recordings = destination == MediaDestination.Collection && state.libraryPivot == LibraryPivot.Recordings
-    Column(Modifier.fillMaxSize()) {
+    // Edge to edge on Android 15 and later: keep the title bar clear of the status bar (inner padding then adds nothing).
+    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         if (destination == MediaDestination.NowPlaying) {
             MediaHubTitleBar(
                 title = t("now_playing"),

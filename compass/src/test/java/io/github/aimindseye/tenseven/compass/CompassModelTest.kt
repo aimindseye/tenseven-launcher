@@ -59,4 +59,12 @@ class CompassModelTest {
         assertTrue(CompassAccuracy.Low.needsCalibration)
         assertFalse(CompassAccuracy.Medium.needsCalibration)
     }
+
+    @Test
+    fun pointsAreWrittenOut() {
+        assertEquals("North", CompassModel.directionName(0f))
+        assertEquals("Southeast", CompassModel.directionName(130f))
+        assertEquals("South-southwest", CompassModel.directionName(202f))
+        assertEquals("West-northwest", CompassModel.directionName(292f))
+    }
 }
