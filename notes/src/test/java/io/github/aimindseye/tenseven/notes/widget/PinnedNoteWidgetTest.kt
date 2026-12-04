@@ -106,8 +106,10 @@ class PinnedNoteWidgetTest {
             chooser.window.decorView
                 .findViewById<ViewGroup>(android.R.id.content)
                 .getChildAt(0) as ListView
-        assertEquals("Shopping", (list.adapter.getView(0, null, list) as TextView).text.toString())
-        list.performItemClick(list.adapter.getView(0, null, list), 0, 0L)
+        // The widget's own settings sit above the notes as a header, so the first note is after it.
+        val first = list.headerViewsCount
+        assertEquals("Shopping", (list.adapter.getView(first, null, list) as TextView).text.toString())
+        list.performItemClick(list.adapter.getView(first, null, list), first, 0L)
         assertEquals(Activity.RESULT_OK, shadowOf(chooser).resultCode)
         assertEquals(note.id, PinnedNotes.noteId(context, id))
         assertEquals(
