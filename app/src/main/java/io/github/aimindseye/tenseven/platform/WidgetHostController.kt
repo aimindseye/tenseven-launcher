@@ -131,12 +131,27 @@ class WidgetHostController(
         }
     }
 
+    /** Whether the widget has a setup screen it allows to be opened again once the widget is placed. */
+    fun canReconfigure(id: Int): Boolean {
+        val info = info(id) ?: return false
+        return info.configure != null && (info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE) != 0
+    }
+
+    /** Opens the widget's setup screen again; Android redraws the widget when the screen finishes. */
+    fun reconfigure(id: Int) {
+        if (!canReconfigure(id)) return
+        runCatching {
+            host.startAppWidgetConfigureActivityForResult(activity, id, 0, REQUEST_RECONFIGURE, configurationOptions())
+        }
+    }
+
     /** Forwarded from the activity; true when the result was one of ours. */
     fun onActivityResult(
         requestCode: Int,
         resultCode: Int,
         data: Intent? = null,
     ): Boolean {
+        if (requestCode == REQUEST_RECONFIGURE) return true
         val stage =
             when (requestCode) {
                 REQUEST_BIND -> WidgetBinding.Stage.Bind
@@ -302,6 +317,7 @@ class WidgetHostController(
     companion object {
         const val REQUEST_BIND = 0x7E01
         const val REQUEST_CONFIGURE = 0x7E02
+        const val REQUEST_RECONFIGURE = 0x7E04
         private const val HOST_ID = 0x7E57
         private const val NO_ID = -1
 

@@ -1082,6 +1082,12 @@ internal fun LauncherHome(
                 HomeChoice("Taller", @DontMemoize { resized(HomeResizeEdge.Bottom, 1) })
                 HomeChoice("Shorter", @DontMemoize { resized(HomeResizeEdge.Bottom, -1) })
             }
+            if (controller?.canReconfigure(id) == true) {
+                HomeChoice("Widget settings") {
+                    controller.reconfigure(id)
+                    widgetMenu = null
+                }
+            }
             if (workspace.pages.size > 1) {
                 HomeChoice("Move to Home page…") {
                     widgetMenu = null
