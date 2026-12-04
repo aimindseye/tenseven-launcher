@@ -66,7 +66,7 @@ internal class StockFmBackend(
 
     private val poll = Runnable { pollSignal() }
 
-    private val connection =
+    internal val connection =
         object : ServiceConnection {
             override fun onServiceConnected(
                 name: ComponentName?,
