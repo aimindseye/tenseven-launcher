@@ -48,6 +48,8 @@ import io.github.aimindseye.tenseven.model.GridColumns
 import io.github.aimindseye.tenseven.model.HomeApps
 import io.github.aimindseye.tenseven.model.HomeEntry
 import io.github.aimindseye.tenseven.model.HomeLayout
+import io.github.aimindseye.tenseven.model.HomeProfile
+import io.github.aimindseye.tenseven.model.HomeProfileSwitch
 import io.github.aimindseye.tenseven.model.HomeViewport
 import io.github.aimindseye.tenseven.model.HubFilter
 import io.github.aimindseye.tenseven.model.QuickBar
@@ -192,6 +194,14 @@ fun SableStartScreen(
     val appByKey = apps.associateBy { it.stableKey() }
     // The grid holds every app except Private Space ones, which stay in All Apps behind its lock.
     val gridCandidates = apps.filterNot { it.profileLabel == PROFILE_PRIVATE_LABEL }
+    // Personal | Work under the date on Home: the work profile's apps, read from this launcher's own inventory.
+    var homeProfile by rememberSaveable { mutableStateOf(HomeProfile.Personal) }
+    val workApps =
+        remember(apps) {
+            HomeProfileSwitch.workApps(gridCandidates, { it.profileLabel }, { it.label }, { it.stableKey() })
+        }
+    val shownProfile = if (redesigned) HomeProfileSwitch.shown(homeProfile, workApps.size) else HomeProfile.Personal
+    val workPausable = shownProfile == HomeProfile.Work && workProfilePaused == false
     val homeContext = LocalContext.current
     val defaultHomeKeys = remember(apps) { defaultHomeApps(apps, homeContext).map { it.stableKey() } }
     val gridKeys =
@@ -384,6 +394,11 @@ fun SableStartScreen(
                     navigateBack()
                 }
 
+                // Back on the Work view of Home returns to Personal.
+                currentPage == StartPages.HOME && HomeProfileSwitch.back(shownProfile) != null -> {
+                    homeProfile = HomeProfile.Personal
+                }
+
                 // Back on Hub or an app grid page returns to Active Frames.
                 currentPage != StartPages.HOME -> {
                     onBackToHomePage()
@@ -393,10 +408,9 @@ fun SableStartScreen(
         }
     }
 
-    LaunchedEffect(destination, currentPage, hubPeek) {
-        onCanNavigateBackChanged(
-            destination != SableStartDestination.Start || currentPage != StartPages.HOME || hubPeek,
-        )
+    LaunchedEffect(destination, currentPage, hubPeek, shownProfile) {
+        val offStart = destination != SableStartDestination.Start || currentPage != StartPages.HOME
+        onCanNavigateBackChanged(offStart || hubPeek || shownProfile == HomeProfile.Work)
     }
 
     LaunchedEffect(settledPage) {
@@ -565,39 +579,67 @@ fun SableStartScreen(
                                             }
 
                                             page == StartPages.HOME && launcherWorkspace != null && workspace != null -> {
-                                                workspaceState.SaveableStateProvider(actualHomePage) {
-                                                    LauncherHome(
-                                                        workspace = workspace,
-                                                        page = actualHomePage,
-                                                        apps = gridCandidates,
-                                                        focusedKey = homeFocus,
-                                                        rememberFocus = { homeFocus = it },
+                                                val homeActions =
+                                                    LauncherHomeActions(
+                                                        selectPage = { homePage = it },
+                                                        change = launcherWorkspace::saveWorkspace,
+                                                        launch = ::launchApp,
+                                                        allApps = { destination = SableStartDestination.Apps },
+                                                        peek = { hubPeek = true },
+                                                        hub = { showHub(HubFilter.All) },
+                                                        settings = {
+                                                            onStartIntent(
+                                                                Intent(homeContext, LauncherSettingsActivity::class.java),
+                                                            )
+                                                        },
+                                                        wallpaper = onOpenWallpaper,
+                                                        intent = onStartIntent,
+                                                        doubleTapLock = onDoubleTapEmpty,
+                                                    )
+                                                val profileSwitch: (@Composable () -> Unit)? =
+                                                    if (HomeProfileSwitch.visible(workApps.size)) {
+                                                        {
+                                                            HomeProfileChips(
+                                                                shown = shownProfile,
+                                                                onSelect = { homeProfile = it },
+                                                                onPause = onToggleWorkProfile.takeIf { workPausable },
+                                                            )
+                                                        }
+                                                    } else {
+                                                        null
+                                                    }
+                                                if (shownProfile == HomeProfile.Work && profileSwitch != null) {
+                                                    WorkHomePage(
+                                                        apps = workApps,
                                                         columns = gridColumns,
                                                         iconSize = shortcutIconSize,
                                                         labels = showIconLabels,
                                                         refreshGeneration = refreshGeneration,
-                                                        editRequest = editWorkspace,
-                                                        initialEditing = initialScreen == "home",
-                                                        widgets = LauncherHomeWidgets(widgetsController, homeWidgetIds, widgetIds),
-                                                        actions =
-                                                            LauncherHomeActions(
-                                                                selectPage = { homePage = it },
-                                                                change = launcherWorkspace::saveWorkspace,
-                                                                launch = ::launchApp,
-                                                                allApps = { destination = SableStartDestination.Apps },
-                                                                peek = { hubPeek = true },
-                                                                hub = { showHub(HubFilter.All) },
-                                                                settings = {
-                                                                    onStartIntent(
-                                                                        Intent(homeContext, LauncherSettingsActivity::class.java),
-                                                                    )
-                                                                },
-                                                                wallpaper = onOpenWallpaper,
-                                                                intent = onStartIntent,
-                                                                doubleTapLock = onDoubleTapEmpty,
-                                                            ),
-                                                        drag = homeDrag,
+                                                        paused = workProfilePaused,
+                                                        onTogglePause = onToggleWorkProfile,
+                                                        actions = homeActions,
+                                                        chips = profileSwitch,
                                                     )
+                                                } else {
+                                                    workspaceState.SaveableStateProvider(actualHomePage) {
+                                                        LauncherHome(
+                                                            workspace = workspace,
+                                                            page = actualHomePage,
+                                                            apps = gridCandidates,
+                                                            focusedKey = homeFocus,
+                                                            rememberFocus = { homeFocus = it },
+                                                            columns = gridColumns,
+                                                            iconSize = shortcutIconSize,
+                                                            labels = showIconLabels,
+                                                            refreshGeneration = refreshGeneration,
+                                                            editRequest = editWorkspace,
+                                                            initialEditing = initialScreen == "home",
+                                                            widgets = LauncherHomeWidgets(widgetsController, homeWidgetIds, widgetIds),
+                                                            actions = homeActions,
+                                                            drag = homeDrag,
+                                                            profileSwitch = profileSwitch,
+                                                        )
+                                                    }
                                                 }
                                             }
 
@@ -737,6 +779,8 @@ fun SableStartScreen(
                                 onOpenAppInfo = onOpenAppInfo,
                                 privateSpaceLocked = privateSpaceLocked,
                                 onTogglePrivateSpace = onTogglePrivateSpace,
+                                workPaused = workProfilePaused,
+                                onToggleWork = onToggleWorkProfile,
                                 drawer = AppDrawerLayout(gridColumns, shortcutIconSize),
                                 onLift =
                                     if (redesigned) {

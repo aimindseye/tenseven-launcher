@@ -47,6 +47,7 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -54,12 +55,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.aimindseye.tenseven.R
 import io.github.aimindseye.tenseven.design.SableAlphabetIndex
 import io.github.aimindseye.tenseven.design.SableAlphabetRail
 import io.github.aimindseye.tenseven.design.SableAlphabetRailWidth
 import io.github.aimindseye.tenseven.design.SableFocusMemory
 import io.github.aimindseye.tenseven.design.sableFocusRing
 import io.github.aimindseye.tenseven.model.AppEntry
+import io.github.aimindseye.tenseven.model.AppProfiles
+import io.github.aimindseye.tenseven.model.HomeProfileSwitch
 import io.github.aimindseye.tenseven.model.StartText.t
 import io.github.aimindseye.tenseven.model.StartTypeToSearch
 import io.github.aimindseye.tenseven.model.stableKey
@@ -67,6 +71,7 @@ import io.github.aimindseye.tenseven.privacy.AllAppsKeyAction
 import io.github.aimindseye.tenseven.privacy.AllAppsKeyPolicy
 import io.github.aimindseye.tenseven.privacy.PrivacyFilter
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 
 private fun Modifier.drawerKeyboardSearch(
@@ -101,11 +106,25 @@ internal fun AppsScreen(
     drawer: AppDrawerLayout,
     /** Hold an app to lift it, to drag it onto Home; null keeps holding as "show its actions". */
     onLift: ((AppEntry) -> Unit)? = null,
+    /** Work apps paused (true), running (false) or no work profile (null). */
+    workPaused: Boolean? = null,
+    onToggleWork: () -> Unit = {},
 ) {
     // Private Space apps live in their own section at the end, never in the A-Z list.
-    val (privateApps, listedApps) = remember(apps) { apps.partition { it.profileLabel == PROFILE_PRIVATE_LABEL } }
+    val (privateApps, ownApps) = remember(apps) { apps.partition { it.profileLabel == PROFILE_PRIVATE_LABEL } }
+    // Work apps have their own section too, before Private Space, with Pause and Resume.
+    val (workApps, listedApps) = remember(ownApps) { ownApps.partition { it.profileLabel == AppProfiles.WORK } }
     var filter by remember { mutableStateOf(PrivacyFilter.All) }
     val rows = remember(listedApps, filter) { buildRailRows(listedApps.filter { filter.matches(it.privacy) }) }
+    val workRows =
+        remember(workApps, filter) {
+            HomeProfileSwitch.workApps(
+                apps = workApps.filter { filter.matches(it.privacy) },
+                profileOf = { it.profileLabel },
+                labelOf = { it.label },
+                keyOf = { it.stableKey() },
+            )
+        }
     val keys = remember(rows) { rows.map { it.app.stableKey() } }
     val labels = remember(rows) { rows.map { it.app.label } }
     // The rail uses the same app order as the drawer grid.
@@ -224,7 +243,7 @@ internal fun AppsScreen(
             PrivacyFilterChips(selected = filter, onSelect = { filter = it })
             Spacer(Modifier.height(8.dp))
 
-            if (rows.isEmpty() && filter != PrivacyFilter.All) {
+            if (rows.isEmpty() && workRows.isEmpty() && filter != PrivacyFilter.All) {
                 EmptyState(t("no_apps_match", filter.label))
             } else if (rows.isEmpty() && privateSpaceLocked == null) {
                 EmptyState(t("no_launchable_apps_are_available"))
@@ -232,6 +251,20 @@ internal fun AppsScreen(
                 val privateSpace: (@Composable () -> Unit)? =
                     privateSpaceLocked?.let { locked ->
                         { PrivateSpaceSection(locked, privateApps, onTogglePrivateSpace, onLaunchApp, onOpenPeek) }
+                    }
+                val work: WorkDrawerSection? =
+                    workRows.takeIf { it.isNotEmpty() }?.let { apps ->
+                        WorkDrawerSection(
+                            apps = apps,
+                            paused = workPaused,
+                            onToggle = onToggleWork,
+                            shortcut = { app ->
+                                AppDrawerShortcut(app, drawer.iconSize, Modifier, { onLaunchApp(app) }) {
+                                    val lift = onLift
+                                    if (lift != null) lift(app) else onOpenPeek(app)
+                                }
+                            },
+                        )
                     }
                 AppDrawerGrid(
                     drawer,
@@ -248,7 +281,7 @@ internal fun AppsScreen(
                             }
                         }
                     },
-                    privateSpace = privateSpace,
+                    sections = DrawerProfileSections(work, privateSpace),
                 )
             }
         }
@@ -275,8 +308,9 @@ private fun AppDrawerGrid(
     state: LazyGridState,
     rows: List<AppRailRow>,
     shortcut: @Composable (Int, AppEntry) -> Unit,
-    privateSpace: (@Composable () -> Unit)?,
+    sections: DrawerProfileSections,
 ) {
+    val (work, privateSpace) = sections
     LazyVerticalGrid(
         columns = GridCells.Fixed(layout.columns),
         modifier = Modifier.fillMaxSize(),
@@ -284,6 +318,12 @@ private fun AppDrawerGrid(
         contentPadding = PaddingValues(bottom = 18.dp),
     ) {
         gridItemsIndexed(rows, key = { _, row -> row.app.stableKey() }) { index, row -> shortcut(index, row.app) }
+        if (work != null) {
+            item(key = "work-header", span = { GridItemSpan(maxLineSpan) }) {
+                WorkSectionHeader(work.paused, work.onToggle)
+            }
+            gridItems(work.apps, key = { "work:" + it.stableKey() }) { app -> work.shortcut(app) }
+        }
         if (privateSpace != null) {
             item(key = "private-space", span = { GridItemSpan(maxLineSpan) }) { privateSpace() }
         }
@@ -345,6 +385,52 @@ internal fun PrivacyFilterChips(
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+/** The profile sections after the A-Z list: Work, then Private Space. */
+internal data class DrawerProfileSections(
+    val work: WorkDrawerSection?,
+    val privateSpace: (@Composable () -> Unit)?,
+)
+
+/** The Work section of All Apps: its apps, and Pause or Resume while there is a work profile. */
+internal class WorkDrawerSection(
+    val apps: List<AppEntry>,
+    val paused: Boolean?,
+    val onToggle: () -> Unit,
+    val shortcut: @Composable (AppEntry) -> Unit,
+)
+
+@Composable
+private fun WorkSectionHeader(
+    paused: Boolean?,
+    onToggle: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LineIcon(WORK_BRIEFCASE_PATHS, Modifier.size(26.dp), MaterialTheme.colorScheme.primary)
+        Text(
+            text = stringResource(R.string.work_section),
+            style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f).padding(start = 8.dp).semantics { heading() },
+        )
+        if (paused != null) {
+            Text(
+                text = stringResource(if (paused) R.string.work_resume else R.string.work_pause),
+                style = MaterialTheme.typography.labelLarge,
+                modifier =
+                    Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
+                        .sableFocusRing()
+                        .clickable(onClick = onToggle)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+            )
+        }
+    }
 }
 
 /**
