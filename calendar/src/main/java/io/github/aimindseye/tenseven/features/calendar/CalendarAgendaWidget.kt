@@ -12,6 +12,8 @@ import android.view.View
 import android.widget.RemoteViews
 import io.github.aimindseye.tenseven.calendar.R
 import io.github.aimindseye.tenseven.design.WidgetRestyleReceiver
+import io.github.aimindseye.tenseven.design.WidgetStyle
+import io.github.aimindseye.tenseven.design.WidgetStyleStore
 import io.github.aimindseye.tenseven.design.WidgetTheme
 import java.text.DateFormat
 import java.time.Instant
@@ -116,6 +118,11 @@ class CalendarAgendaWidget : AppWidgetProvider() {
 
     override fun onEnabled(context: Context) = CalendarWidgetSync.watch(context)
 
+    override fun onDeleted(
+        context: Context,
+        ids: IntArray,
+    ) = WidgetStyleStore(context).remove(ids)
+
     override fun onDisabled(context: Context) {
         // Keep watching while the other calendar widget is still on Home.
         val manager = AppWidgetManager.getInstance(context)
@@ -171,7 +178,12 @@ class CalendarAgendaWidget : AppWidgetProvider() {
                     val now = System.currentTimeMillis()
                     val (events, colors) = if (permitted) upcoming(app) else emptyList<D5R2Event>() to emptyMap()
                     val lines = CalendarAgendaModel.lines(events, now, ZoneId.systemDefault())
-                    ids.forEach { id -> manager.updateAppWidget(id, views(app, manager.getAppWidgetOptions(id), lines, colors, permitted)) }
+                    ids.forEach { id ->
+                        manager.updateAppWidget(
+                            id,
+                            views(app, manager.getAppWidgetOptions(id), lines, colors, permitted, WidgetStyleStore(app).get(id)),
+                        )
+                    }
                 } finally {
                     done()
                 }
@@ -205,10 +217,11 @@ class CalendarAgendaWidget : AppWidgetProvider() {
             lines: List<AgendaLine>,
             colors: Map<Long, Int>,
             permitted: Boolean,
+            style: WidgetStyle = WidgetStyle(),
         ): RemoteViews {
             val zone = ZoneId.systemDefault()
             val today = LocalDate.now(zone)
-            val theme = WidgetTheme.of(context)
+            val theme = WidgetTheme.of(context, style)
             val views = RemoteViews(context.packageName, R.layout.calendar_agenda_widget)
             theme.surface(views, R.id.agenda_root)
             theme.text(views, R.id.agenda_title) { it.fg }

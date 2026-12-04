@@ -28,6 +28,15 @@
             </intent-filter>
         </activity>
 
+        <!-- Widget settings (theme, transparency) for both calendar widgets: shown when one is added and again from the launcher. -->
+        <activity android:name="io.github.aimindseye.tenseven.features.calendar.CalendarWidgetSettingsActivity"
+            android:exported="true"
+            android:label="@string/widget_settings_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- WID-02 month widget with busy rings, offered to any launcher through Android's widget picker. -->
         <!-- Only the system (which holds BIND_APPWIDGET) may send it widget updates and time changes. -->
         <receiver android:name="io.github.aimindseye.tenseven.features.calendar.CalendarMonthWidgetReceiver"
