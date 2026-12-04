@@ -182,6 +182,8 @@ internal fun LauncherHome(
     widgets: LauncherHomeWidgets,
     actions: LauncherHomeActions,
     drag: HomeDragState = remember { HomeDragState() },
+    /** Shown under the date: the Personal | Work switch while there is a work profile with apps. */
+    profileSwitch: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val widgetStore = remember(context) { WidgetHostStore(context) }
@@ -848,6 +850,7 @@ internal fun LauncherHome(
                 },
         ) {
             DateHeader(refreshGeneration, compact = true)
+            profileSwitch?.invoke()
             BoxWithConstraints(
                 Modifier
                     .weight(1f)
