@@ -90,5 +90,13 @@
                 <action android:name="io.github.aimindseye.tenseven.action.APPEARANCE_CHANGED" />
             </intent-filter>
         </receiver>
+        <!-- Widget settings (theme, transparency): shown when the widget is added and again from the launcher. -->
+        <activity android:name="io.github.aimindseye.tenseven.tasks.widget.TasksWidgetSettingsActivity"
+            android:exported="true"
+            android:label="@string/widget_settings_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

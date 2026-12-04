@@ -26,6 +26,8 @@ import android.telecom.TelecomManager
 import android.view.View
 import android.widget.RemoteViews
 import io.github.aimindseye.tenseven.design.WidgetRestyleReceiver
+import io.github.aimindseye.tenseven.design.WidgetStyle
+import io.github.aimindseye.tenseven.design.WidgetStyleStore
 import io.github.aimindseye.tenseven.design.WidgetTheme
 import io.github.aimindseye.tenseven.phone.R
 
@@ -131,7 +133,19 @@ class PhoneFavouritesWidget : AppWidgetProvider() {
             val favourites = favourites(app)
             val missed = missedCount(app)
             val avatars = favourites.mapNotNull { person -> avatar(app, person)?.let { person.contactId to it } }.toMap()
-            ids.forEach { id -> manager.updateAppWidget(id, views(app, manager.getAppWidgetOptions(id), favourites, missed, avatars)) }
+            ids.forEach { id ->
+                manager.updateAppWidget(
+                    id,
+                    views(
+                        app,
+                        manager.getAppWidgetOptions(id),
+                        favourites,
+                        missed,
+                        avatars,
+                        WidgetStyleStore(app).get(id),
+                    ),
+                )
+            }
         }
 
         internal fun views(
@@ -140,8 +154,9 @@ class PhoneFavouritesWidget : AppWidgetProvider() {
             favourites: List<Favourite>,
             missed: Int,
             avatars: Map<Long, Bitmap> = emptyMap(),
+            style: WidgetStyle = WidgetStyle(),
         ): RemoteViews {
-            val theme = WidgetTheme.of(context)
+            val theme = WidgetTheme.of(context, style)
             val views = RemoteViews(context.packageName, R.layout.phone_widget)
             theme.surface(views, R.id.phone_root)
             theme.text(views, R.id.phone_title) { it.fg }

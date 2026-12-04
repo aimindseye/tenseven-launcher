@@ -33,7 +33,9 @@ class WidgetStyleStore(
     fun get(id: Int): WidgetStyle =
         WidgetStyle(
             look = WidgetLook.entries.firstOrNull { it.name == prefs.getString("$id.look", null) } ?: WidgetLook.FollowLauncher,
-            background = WidgetBackground.entries.firstOrNull { it.name == prefs.getString("$id.background", null) } ?: WidgetBackground.Solid,
+            background =
+                WidgetBackground.entries.firstOrNull { it.name == prefs.getString("$id.background", null) }
+                    ?: WidgetBackground.Solid,
         )
 
     fun set(

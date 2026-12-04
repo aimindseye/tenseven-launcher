@@ -20,6 +20,9 @@ import android.widget.TextView
 import io.github.aimindseye.tenseven.design.CompanionAppearance
 import io.github.aimindseye.tenseven.design.SableViewPalette
 import io.github.aimindseye.tenseven.design.WidgetRestyleReceiver
+import io.github.aimindseye.tenseven.design.WidgetStyle
+import io.github.aimindseye.tenseven.design.WidgetStyleForm
+import io.github.aimindseye.tenseven.design.WidgetStyleStore
 import io.github.aimindseye.tenseven.design.WidgetTheme
 import io.github.aimindseye.tenseven.notes.MainActivity
 import io.github.aimindseye.tenseven.notes.R
@@ -127,7 +130,10 @@ class PinnedNoteWidget : AppWidgetProvider() {
     override fun onDeleted(
         context: Context,
         appWidgetIds: IntArray,
-    ) = PinnedNotes.forget(context, appWidgetIds)
+    ) {
+        PinnedNotes.forget(context, appWidgetIds)
+        WidgetStyleStore(context).remove(appWidgetIds)
+    }
 
     companion object {
         private const val DEFAULT_HEIGHT_DP = 180
@@ -149,7 +155,7 @@ class PinnedNoteWidget : AppWidgetProvider() {
             val notes = runCatching { PinnedNotes.store(app).list() }.getOrDefault(emptyList())
             ids.forEach { id ->
                 val note = PinnedNotes.noteId(app, id)?.let { wanted -> notes.firstOrNull { it.id == wanted } }
-                manager.updateAppWidget(id, views(app, manager.getAppWidgetOptions(id), note))
+                manager.updateAppWidget(id, views(app, manager.getAppWidgetOptions(id), note, WidgetStyleStore(app).get(id)))
             }
         }
 
@@ -157,8 +163,9 @@ class PinnedNoteWidget : AppWidgetProvider() {
             context: Context,
             options: Bundle,
             note: Note?,
+            style: WidgetStyle = WidgetStyle(),
         ): RemoteViews {
-            val theme = WidgetTheme.of(context)
+            val theme = WidgetTheme.of(context, style)
             val views = RemoteViews(context.packageName, R.layout.notes_widget)
             theme.surface(views, R.id.note_root)
             theme.text(views, R.id.note_title) { it.fg }
@@ -321,6 +328,18 @@ class PinnedNoteChooser : Activity() {
                 setBackgroundColor(palette.bg)
                 divider = android.graphics.drawable.ColorDrawable(palette.line)
                 dividerHeight = 1
+                // Theme and transparency of this widget, above the notes; a choice is saved and drawn at once.
+                addHeaderView(
+                    WidgetStyleForm.build(this@PinnedNoteChooser, widgetId, withTitle = false) {
+                        PinnedNoteWidget.render(
+                            this@PinnedNoteChooser,
+                            AppWidgetManager.getInstance(applicationContext),
+                            intArrayOf(widgetId),
+                        )
+                    },
+                    null,
+                    false,
+                )
                 adapter =
                     object : ArrayAdapter<Note>(this@PinnedNoteChooser, R.layout.notes_widget_chooser_row, notes) {
                         override fun getView(
@@ -334,7 +353,7 @@ class PinnedNoteChooser : Activity() {
                             }
                     }
                 setOnItemClickListener { _, _, position, _ ->
-                    PinnedNotes.pin(this@PinnedNoteChooser, widgetId, notes[position].id)
+                    PinnedNotes.pin(this@PinnedNoteChooser, widgetId, notes[position - headerViewsCount].id)
                     PinnedNoteWidget.render(
                         this@PinnedNoteChooser,
                         AppWidgetManager.getInstance(applicationContext),

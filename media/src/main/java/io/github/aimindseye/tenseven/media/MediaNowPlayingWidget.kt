@@ -18,6 +18,8 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import io.github.aimindseye.tenseven.design.WidgetRestyleReceiver
+import io.github.aimindseye.tenseven.design.WidgetStyle
+import io.github.aimindseye.tenseven.design.WidgetStyleStore
 import io.github.aimindseye.tenseven.design.WidgetTheme
 
 /** What the Now playing widget shows; kept so a redraw by Android shows the same thing. */
@@ -62,14 +64,30 @@ class MediaNowPlayingWidget : AppWidgetProvider() {
         context: Context,
         manager: AppWidgetManager,
         ids: IntArray,
-    ) = ids.forEach { id -> manager.updateAppWidget(id, views(context, manager.getAppWidgetOptions(id), load(context), art)) }
+    ) = ids.forEach { id ->
+        manager.updateAppWidget(
+            id,
+            views(
+                context,
+                manager.getAppWidgetOptions(id),
+                load(context),
+                art,
+                WidgetStyleStore(context).get(id),
+            ),
+        )
+    }
 
     override fun onAppWidgetOptionsChanged(
         context: Context,
         manager: AppWidgetManager,
         id: Int,
         options: Bundle,
-    ) = manager.updateAppWidget(id, views(context, options, load(context), art))
+    ) = manager.updateAppWidget(id, views(context, options, load(context), art, WidgetStyleStore(context).get(id)))
+
+    override fun onDeleted(
+        context: Context,
+        appWidgetIds: IntArray,
+    ) = WidgetStyleStore(context).remove(appWidgetIds)
 
     companion object {
         private const val PREFS = "now_playing_widget"
@@ -99,7 +117,18 @@ class MediaNowPlayingWidget : AppWidgetProvider() {
                 .apply()
             val manager = AppWidgetManager.getInstance(app) ?: return
             val ids = manager.getAppWidgetIds(ComponentName(app, MediaNowPlayingWidget::class.java))
-            ids.forEach { id -> manager.updateAppWidget(id, views(app, manager.getAppWidgetOptions(id), now, cover)) }
+            ids.forEach { id ->
+                manager.updateAppWidget(
+                    id,
+                    views(
+                        app,
+                        manager.getAppWidgetOptions(id),
+                        now,
+                        cover,
+                        WidgetStyleStore(app).get(id),
+                    ),
+                )
+            }
         }
 
         /** Redraws with what was last shown, for example after the Favourite stations changed. */
@@ -107,7 +136,18 @@ class MediaNowPlayingWidget : AppWidgetProvider() {
             val app = context.applicationContext
             val manager = AppWidgetManager.getInstance(app) ?: return
             val ids = manager.getAppWidgetIds(ComponentName(app, MediaNowPlayingWidget::class.java))
-            ids.forEach { id -> manager.updateAppWidget(id, views(app, manager.getAppWidgetOptions(id), load(app), art)) }
+            ids.forEach { id ->
+                manager.updateAppWidget(
+                    id,
+                    views(
+                        app,
+                        manager.getAppWidgetOptions(id),
+                        load(app),
+                        art,
+                        WidgetStyleStore(app).get(id),
+                    ),
+                )
+            }
         }
 
         private fun load(context: Context): NowPlaying {
@@ -125,8 +165,9 @@ class MediaNowPlayingWidget : AppWidgetProvider() {
             options: Bundle,
             now: NowPlaying,
             cover: Bitmap?,
+            style: WidgetStyle = WidgetStyle(),
         ): RemoteViews {
-            val theme = WidgetTheme.of(context)
+            val theme = WidgetTheme.of(context, style)
             val views = RemoteViews(context.packageName, R.layout.media_widget)
             theme.surface(views, R.id.media_root)
             theme.fill(views, R.id.media_art) { it.panel }
