@@ -199,4 +199,16 @@ class LauncherWorkspaceTest {
         assertEquals(page, page.move(0, "a", 0, -1))
         assertEquals(holed, LauncherWorkspace.decode(LauncherWorkspace.encode(holed)))
     }
+
+    @Test
+    fun peekAddsAnAppToHomeAndRemovesItFromPagesAndFolders() {
+        val empty = LauncherWorkspace(listOf(emptyList(), emptyList()))
+        val added = empty.toggleOnHome("app-a", 0)
+        assertTrue(added.hasApp("app-a"))
+        assertFalse(added.toggleOnHome("app-a", 0).hasApp("app-a"))
+
+        val inFolder = LauncherWorkspace(listOf(listOf("app-a")), emptyMap()).group(0, "app-b", "app-a", "folder:f")
+        assertTrue(inFolder.hasApp("app-b"))
+        assertFalse(inFolder.toggleOnHome("app-b", 0).hasApp("app-b"))
+    }
 }

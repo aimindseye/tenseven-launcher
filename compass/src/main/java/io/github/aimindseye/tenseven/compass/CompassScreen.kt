@@ -1,38 +1,52 @@
 package io.github.aimindseye.tenseven.compass
 
+import android.graphics.Paint
+import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 private const val TICKS = 72
-private const val MAJOR_TICK = 18
-private const val MINOR_TICK = 2
+private const val TICK_STEP = 360f / TICKS
+private const val MAJOR_EVERY = 6
+private const val LABEL_STEP = 30
+private const val LABEL_RADIUS = 0.74f
+private const val CARDINAL_SP = 22f
+private const val DEGREE_SP = 13f
+private val CARDINALS = mapOf(0 to "N", 90 to "E", 180 to "S", 270 to "W")
 
-/** The dial turns so the top of the phone points at the heading shown in large text. */
+/**
+ * The BlackBerry compass: the heading in large type with its name under it, then a dial that turns so the marker at
+ * the top always points where the phone points. North is red, the cardinal points are lettered and every 30 degrees
+ * is numbered. The dial takes the room left under the text, so it fits a square screen.
+ */
 @Composable
 fun CompassScreen(
     reading: CompassReading,
@@ -44,9 +58,9 @@ fun CompassScreen(
             .fillMaxSize()
             .background(colors.background)
             .safeDrawingPadding()
-            .padding(16.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (!reading.available) {
             Text(
@@ -58,51 +72,87 @@ fun CompassScreen(
             return@Column
         }
         Text(
-            reading.text,
+            "${reading.degrees}°",
             style = MaterialTheme.typography.displayMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = colors.onBackground,
+            fontWeight = FontWeight.Bold,
+            color = colors.primary,
             modifier =
                 Modifier.semantics {
                     contentDescription = CompassModel.spoken(reading.heading)
                     liveRegion = LiveRegionMode.Polite
                 },
         )
-        Canvas(Modifier.fillMaxWidth().widthIn(max = 320.dp).aspectRatio(1f)) {
-            val radius = size.minDimension / 2 - 8.dp.toPx()
-            drawCircle(colors.outline, radius, style = Stroke(2.dp.toPx()))
-            rotate(-reading.heading) {
-                repeat(TICKS) { index ->
-                    val major = index % MAJOR_TICK == 0
-                    val length = (if (major) MAJOR_TICK else MINOR_TICK * 3).dp.toPx() / 2
-                    rotate(index * 360f / TICKS) {
-                        drawLine(
-                            color = if (index == 0) colors.primary else colors.onBackground.copy(alpha = if (major) 0.9f else 0.4f),
-                            start = Offset(center.x, center.y - radius),
-                            end = Offset(center.x, center.y - radius + length),
-                            strokeWidth = (if (major) 3 else 1).dp.toPx(),
-                        )
-                    }
-                }
-                val needle =
-                    Path().apply {
-                        moveTo(center.x, center.y - radius * 0.72f)
-                        lineTo(center.x + radius * 0.09f, center.y)
-                        lineTo(center.x - radius * 0.09f, center.y)
-                        close()
-                    }
-                drawPath(needle, colors.primary)
-            }
-            drawLine(colors.onBackground, Offset(center.x, 0f), Offset(center.x, 14.dp.toPx()), 3.dp.toPx())
-        }
         Text(
-            reading.accuracy.label,
-            style = MaterialTheme.typography.bodyLarge,
+            reading.directionName,
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.onBackground,
+        )
+        Text(
+            "Magnetic north · Accuracy: ${reading.accuracy.status}",
+            style = MaterialTheme.typography.bodySmall,
             color = if (reading.accuracy.needsCalibration) colors.error else colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        TextButton(onClick = onToggleHold) {
-            Text(if (reading.held) "Release (Space)" else "Hold reading (Space)", style = MaterialTheme.typography.titleMedium)
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxHeight().aspectRatio(1f)) {
+                drawDial(reading.heading, colors.onBackground, colors.primary, colors.error)
+            }
         }
+        Text(
+            if (reading.held) "Space release · Back leaves" else "Space hold · Back leaves",
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
+
+private fun DrawScope.drawDial(
+    heading: Float,
+    ink: Color,
+    accent: Color,
+    north: Color,
+) {
+    val radius = size.minDimension / 2 - 12.dp.toPx()
+    drawCircle(ink.copy(alpha = 0.7f), radius, style = Stroke(1.5.dp.toPx()))
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    rotate(-heading) {
+        repeat(TICKS) { index ->
+            val major = index % MAJOR_EVERY == 0
+            rotate(index * TICK_STEP) {
+                drawLine(
+                    color = ink.copy(alpha = if (major) 0.95f else 0.5f),
+                    start = Offset(center.x, center.y - radius),
+                    end = Offset(center.x, center.y - radius + (if (major) 14 else 7).dp.toPx()),
+                    strokeWidth = (if (major) 2 else 1).dp.toPx(),
+                )
+            }
+        }
+        for (degrees in 0 until FULL_TURN step LABEL_STEP) {
+            val cardinal = CARDINALS[degrees]
+            paint.typeface = if (cardinal != null) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            paint.textSize = (if (cardinal != null) CARDINAL_SP else DEGREE_SP).dp.toPx()
+            paint.color = (if (degrees == 0) north else ink).toArgb()
+            rotate(degrees.toFloat()) {
+                // Lettered upright against the rim, so each label reads when it is at the top of the dial.
+                drawContext.canvas.nativeCanvas.drawText(
+                    cardinal ?: degrees.toString(),
+                    center.x,
+                    center.y - radius * LABEL_RADIUS + paint.textSize / 3,
+                    paint,
+                )
+            }
+        }
+    }
+    // The fixed marker: the heading is where the phone points.
+    val marker =
+        Path().apply {
+            moveTo(center.x, center.y - radius + 4.dp.toPx())
+            lineTo(center.x + 8.dp.toPx(), center.y - radius - 8.dp.toPx())
+            lineTo(center.x - 8.dp.toPx(), center.y - radius - 8.dp.toPx())
+            close()
+        }
+    drawPath(marker, accent)
+}
+
+private const val FULL_TURN = 360

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget settings shared by the TenSeven widgets. Not part of DesignText: English only until translated; Android falls back to it. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="widget_settings_title">Widget settings</string>
+    <string name="widget_settings_theme">Theme</string>
+    <string name="widget_settings_theme_follow">Follow the launcher and phone</string>
+    <string name="widget_settings_theme_light">Light</string>
+    <string name="widget_settings_theme_dark">Dark</string>
+    <string name="widget_settings_background">Background</string>
+    <string name="widget_settings_background_solid">Solid</string>
+    <string name="widget_settings_background_translucent">Half transparent</string>
+    <string name="widget_settings_background_transparent">Transparent</string>
+</resources>

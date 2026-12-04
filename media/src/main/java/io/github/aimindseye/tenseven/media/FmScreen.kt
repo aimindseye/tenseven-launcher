@@ -259,7 +259,8 @@ private fun FmTunerPanel(
     if (fm.connected && !fm.antenna) {
         Text(
             text = t("fm_uses_wired_headphones_as"),
-            style = MaterialTheme.typography.bodyMedium,
+            fontSize = 11.sp,
+            lineHeight = 14.sp,
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier.padding(horizontal = 12.dp),
         )

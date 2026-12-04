@@ -16,6 +16,7 @@ import androidx.annotation.RequiresApi
 class WidgetTheme(
     val day: SableViewPalette,
     val night: SableViewPalette,
+    private val surfaceAlpha: Int = WidgetBackground.Solid.alpha,
 ) {
     val accent: Int get() = day.accent
 
@@ -23,7 +24,14 @@ class WidgetTheme(
     fun surface(
         views: RemoteViews,
         id: Int,
-    ) = views.setColorStateList(id, "setBackgroundTintList", ColorStateList.valueOf(day.bg), ColorStateList.valueOf(night.bg))
+    ) = views.setColorStateList(
+        id,
+        "setBackgroundTintList",
+        ColorStateList.valueOf(withAlpha(day.bg)),
+        ColorStateList.valueOf(withAlpha(night.bg)),
+    )
+
+    private fun withAlpha(color: Int): Int = (color and RGB_MASK) or (surfaceAlpha shl ALPHA_SHIFT)
 
     fun text(
         views: RemoteViews,
@@ -46,6 +54,23 @@ class WidgetTheme(
     companion object {
         /** Reads the launcher's current style; call on each redraw. */
         fun of(context: Context): WidgetTheme = forMode(CompanionAppearance.load(context).mode)
+
+        /** The launcher's style, changed by the widget's own options: light or dark, and how much of the surface shows. */
+        fun of(
+            context: Context,
+            style: WidgetStyle,
+        ): WidgetTheme {
+            val base =
+                when (style.look) {
+                    WidgetLook.FollowLauncher -> forMode(CompanionAppearance.load(context).mode)
+                    WidgetLook.Light -> forMode(AppearanceMode.Light)
+                    WidgetLook.Dark -> forMode(AppearanceMode.Dark)
+                }
+            return WidgetTheme(base.day, base.night, style.background.alpha)
+        }
+
+        private const val RGB_MASK = 0x00FFFFFF
+        private const val ALPHA_SHIFT = 24
 
         fun forMode(mode: AppearanceMode): WidgetTheme =
             when (mode) {

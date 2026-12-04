@@ -15,6 +15,8 @@ import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 import io.github.aimindseye.tenseven.calendar.R
+import io.github.aimindseye.tenseven.design.WidgetStyle
+import io.github.aimindseye.tenseven.design.WidgetStyleStore
 import io.github.aimindseye.tenseven.design.WidgetTheme
 import java.time.LocalDate
 import java.time.YearMonth
@@ -42,6 +44,11 @@ class CalendarMonthWidgetReceiver : AppWidgetProvider() {
     }
 
     override fun onEnabled(context: Context) = CalendarWidgetSync.watch(context)
+
+    override fun onDeleted(
+        context: Context,
+        ids: IntArray,
+    ) = WidgetStyleStore(context).remove(ids)
 
     override fun onDisabled(context: Context) {
         // Keep watching while the other calendar widget is still on Home.
@@ -119,7 +126,10 @@ class CalendarMonthWidgetReceiver : AppWidgetProvider() {
                     val month = YearMonth.now()
                     val data = monthData(app, month)
                     ids.forEach { id ->
-                        manager.updateAppWidget(id, views(app, manager.getAppWidgetOptions(id), month, data.first, data.second))
+                        manager.updateAppWidget(
+                            id,
+                            views(app, manager.getAppWidgetOptions(id), month, data.first, data.second, WidgetStyleStore(app).get(id)),
+                        )
                     }
                 } finally {
                     done()
@@ -165,12 +175,13 @@ class CalendarMonthWidgetReceiver : AppWidgetProvider() {
             month: YearMonth,
             events: List<D5R2Event>,
             colors: Map<Long, Int>,
+            style: WidgetStyle = WidgetStyle(),
         ): RemoteViews {
             val zone = ZoneId.systemDefault()
             val monday = mondayStart(context)
             val weeks = CalendarMonthWidgetModel.weeks(month, monday, LocalDate.now(zone), events, zone)
             // Light or dark follows the home screen like other Android widgets (or Launcher Settings when it fixes one).
-            val theme = WidgetTheme.of(context)
+            val theme = WidgetTheme.of(context, style)
             val views = RemoteViews(context.packageName, R.layout.calendar_month_widget)
             views.setTextViewText(R.id.month_title, CalendarMonthWidgetModel.title(month))
             theme.text(views, R.id.month_title) { it.fg }

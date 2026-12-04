@@ -5,11 +5,12 @@ import kotlin.math.roundToInt
 /** How sure Android is of the magnetic reading, from SensorManager's accuracy levels. */
 enum class CompassAccuracy(
     val label: String,
+    val status: String,
 ) {
-    Unreliable("Unreliable. Move the phone in a figure 8 to calibrate."),
-    Low("Low accuracy. Move the phone in a figure 8 to calibrate."),
-    Medium("Medium accuracy"),
-    High("High accuracy"),
+    Unreliable("Unreliable. Move the phone in a figure 8 to calibrate.", "unreliable. Move in a figure 8 to calibrate"),
+    Low("Low accuracy. Move the phone in a figure 8 to calibrate.", "low. Move in a figure 8 to calibrate"),
+    Medium("Medium accuracy", "medium"),
+    High("High accuracy", "high"),
     ;
 
     val needsCalibration: Boolean get() = this == Unreliable || this == Low
@@ -33,6 +34,9 @@ data class CompassReading(
     val degrees: Int get() = CompassModel.wholeDegrees(heading)
     val direction: String get() = CompassModel.direction(heading)
     val text: String get() = "$degrees° $direction"
+
+    /** "Southeast", "North-northwest": the point written out under the big degrees. */
+    val directionName: String get() = CompassModel.directionName(heading)
 }
 
 object CompassModel {
@@ -63,6 +67,18 @@ object CompassModel {
     fun direction(heading: Float): String {
         val step = FULL_TURN / POINTS
         return NAMES[((normalize(heading) + step / 2) / step).toInt() % POINTS]
+    }
+
+    /** The compass point written out, such as "Southeast" or "West-northwest". */
+    fun directionName(heading: Float): String {
+        val words = direction(heading).map { SPOKEN.getValue(it.toString()) }
+        val joined =
+            when (words.size) {
+                1 -> words[0]
+                2 -> words.joinToString("")
+                else -> "${words[0]}-${words[1]}${words[2]}"
+            }
+        return joined.replaceFirstChar { it.uppercase() }
     }
 
     /** "273 degrees, west" style text for TalkBack. */

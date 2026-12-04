@@ -13,6 +13,8 @@ import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 import io.github.aimindseye.tenseven.design.WidgetRestyleReceiver
+import io.github.aimindseye.tenseven.design.WidgetStyle
+import io.github.aimindseye.tenseven.design.WidgetStyleStore
 import io.github.aimindseye.tenseven.design.WidgetTheme
 import io.github.aimindseye.tenseven.tasks.MainActivity
 import io.github.aimindseye.tenseven.tasks.R
@@ -75,6 +77,11 @@ class TasksTodayWidget : AppWidgetProvider() {
         options: Bundle,
     ) = render(context, manager, intArrayOf(id))
 
+    override fun onDeleted(
+        context: Context,
+        appWidgetIds: IntArray,
+    ) = WidgetStyleStore(context).remove(appWidgetIds)
+
     companion object {
         const val ACTION_NEW = "io.github.aimindseye.tenseven.tasks.action.NEW"
         private const val DEFAULT_HEIGHT_DP = 180
@@ -95,15 +102,26 @@ class TasksTodayWidget : AppWidgetProvider() {
             TasksText.t.bindTo(app)
             val tasks = runCatching { taskRepository(app).list() }.getOrDefault(emptyList())
             val rows = TasksTodayModel.rows(tasks, Instant.now(), ZoneId.systemDefault())
-            ids.forEach { id -> manager.updateAppWidget(id, views(app, manager.getAppWidgetOptions(id), rows)) }
+            ids.forEach { id ->
+                manager.updateAppWidget(
+                    id,
+                    views(
+                        app,
+                        manager.getAppWidgetOptions(id),
+                        rows,
+                        WidgetStyleStore(app).get(id),
+                    ),
+                )
+            }
         }
 
         internal fun views(
             context: Context,
             options: Bundle,
             rows: List<TodayRow>,
+            style: WidgetStyle = WidgetStyle(),
         ): RemoteViews {
-            val theme = WidgetTheme.of(context)
+            val theme = WidgetTheme.of(context, style)
             val views = RemoteViews(context.packageName, R.layout.tasks_widget)
             theme.surface(views, R.id.tasks_root)
             theme.text(views, R.id.tasks_title) { it.fg }
