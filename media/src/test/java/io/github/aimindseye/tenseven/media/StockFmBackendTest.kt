@@ -237,6 +237,8 @@ class StockFmBackendTest {
         backend.connection.onServiceDisconnected(null)
         assertFalse(state.connected)
         backend.powerUp(1011)
+        // Robolectric answers the bind on its own with no binder; let that settle before the real one arrives.
+        idle()
         backend.connection.onServiceConnected(null, service)
         idle()
         assertTrue(state.connected)
