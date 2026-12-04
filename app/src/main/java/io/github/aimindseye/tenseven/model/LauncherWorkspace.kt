@@ -459,3 +459,19 @@ private class FreeCells(
         return out.dropLastWhile { it == LauncherWorkspace.GAP }
     }
 }
+
+/** Whether [key] is on any Home page or in a Home folder. */
+internal fun LauncherWorkspace.hasApp(key: String): Boolean = pages.any { key in it } || folders.values.any { key in it.members }
+
+/** Peek's Add to Home / Remove from Home: adds to [page]'s first free cell, or takes the app off Home and out of folders. */
+internal fun LauncherWorkspace.toggleOnHome(
+    key: String,
+    page: Int,
+): LauncherWorkspace {
+    if (!hasApp(key)) return add(page, listOf(key))
+    val outOfFolders =
+        folders.keys.fold(this) { workspace, id ->
+            if (key in workspace.folders[id]?.members.orEmpty()) workspace.removeFromFolder(id, key) else workspace
+        }
+    return outOfFolders.pages.indices.fold(outOfFolders) { workspace, index -> workspace.remove(index, key) }
+}

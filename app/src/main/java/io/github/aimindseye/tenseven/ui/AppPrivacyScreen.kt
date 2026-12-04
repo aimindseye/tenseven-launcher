@@ -49,21 +49,23 @@ import io.github.aimindseye.tenseven.privacy.AppActionPolicy
 private fun peekActionsFor(
     app: AppEntry,
     inBaseBar: Boolean?,
+    onHome: Boolean?,
     hasSecondInstance: Boolean,
 ): List<AppAction> =
     AppActionPolicy.actions(
         AppActionContext(
-            pinnedToStart = false,
+            pinnedToStart = onHome == true,
             inBaseBar = inBaseBar,
             launcherUser = app.inLauncherUser,
             canUninstall = app.canUninstall && app.inLauncherUser,
-            pinnable = false,
+            pinnable = onHome != null,
             hasSecondInstance = hasSecondInstance,
         ),
     )
 
 private class PeekActionCallbacks(
     val onToggleBaseBar: () -> Unit,
+    val onToggleHome: () -> Unit,
     val onOpen: () -> Unit,
     val onOpenSecond: () -> Unit,
     val onOpenAppInfo: () -> Unit,
@@ -92,6 +94,8 @@ private class PeekSheetEvents(
 internal data class PeekAppState(
     val app: AppEntry,
     val inBaseBar: Boolean?,
+    /** Whether the app is on Home (true), can be added (false), or Home has no shortcut list here (null). */
+    val onHome: Boolean?,
     val hasSecondInstance: Boolean,
     val letterShortcut: Char?,
     val shortcutsAvailable: Boolean,
@@ -107,6 +111,7 @@ internal data class PeekNavigation(
 
 internal data class PeekEdits(
     val onToggleBaseBar: () -> Unit,
+    val onToggleHome: () -> Unit,
     val onUninstall: () -> Unit,
     val onSetLetterShortcut: (Char?) -> Unit,
 )
@@ -119,8 +124,8 @@ internal fun SablePeekScreen(
 ) {
     var capturing by remember(model.app) { mutableStateOf(false) }
     val actions =
-        remember(model.app, model.inBaseBar, model.hasSecondInstance) {
-            peekActionsFor(model.app, model.inBaseBar, model.hasSecondInstance)
+        remember(model.app, model.inBaseBar, model.onHome, model.hasSecondInstance) {
+            peekActionsFor(model.app, model.inBaseBar, model.onHome, model.hasSecondInstance)
         }
     var pendingConfirm by remember(model.app) { mutableStateOf<AppAction?>(null) }
     val openFocus = remember { FocusRequester() }
@@ -131,6 +136,7 @@ internal fun SablePeekScreen(
     val callbacks =
         PeekActionCallbacks(
             edits.onToggleBaseBar,
+            edits.onToggleHome,
             navigation.onOpen,
             navigation.onOpenSecond,
             navigation.onOpenAppInfo,
@@ -218,7 +224,7 @@ private fun dispatchPeekAction(
         AppAction.OpenSecond -> callbacks.onOpenSecond()
         AppAction.AppInfo -> callbacks.onOpenAppInfo()
         AppAction.NotificationSettings -> callbacks.onOpenNotificationSettings()
-        AppAction.PinToStart, AppAction.RemoveFromStart -> Unit
+        AppAction.PinToStart, AppAction.RemoveFromStart -> callbacks.onToggleHome()
         AppAction.Uninstall -> callbacks.onUninstall()
         AppAction.AddToBaseBar, AppAction.RemoveFromBaseBar -> callbacks.onToggleBaseBar()
         AppAction.Disable -> Unit

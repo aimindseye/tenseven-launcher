@@ -52,8 +52,10 @@ import io.github.aimindseye.tenseven.model.HomeViewport
 import io.github.aimindseye.tenseven.model.HubFilter
 import io.github.aimindseye.tenseven.model.QuickBar
 import io.github.aimindseye.tenseven.model.StartPages
+import io.github.aimindseye.tenseven.model.hasApp
 import io.github.aimindseye.tenseven.model.inLauncherUser
 import io.github.aimindseye.tenseven.model.stableKey
+import io.github.aimindseye.tenseven.model.toggleOnHome
 import io.github.aimindseye.tenseven.platform.CapabilityStatus
 import io.github.aimindseye.tenseven.platform.LetterShortcutRepository
 import io.github.aimindseye.tenseven.platform.LiveSurfaceRepository
@@ -808,7 +810,11 @@ fun SableStartScreen(
                                     model =
                                         PeekAppState(
                                             app = app,
-                                            inBaseBar = QuickBar.appState(app.inLauncherUser, barIndex >= 0),
+                                            // With the new Home the base bar is not offered; apps go on Home instead.
+                                            inBaseBar =
+                                                if (workspace == null) QuickBar.appState(app.inLauncherUser, barIndex >= 0) else null,
+                                            onHome =
+                                                workspace?.takeIf { app.inLauncherUser }?.let { it.hasApp(key) },
                                             hasSecondInstance = secondInstance(app) != null,
                                             letterShortcut =
                                                 remember(app, shortcutVersion) {
@@ -836,6 +842,11 @@ fun SableStartScreen(
                                                         quickBarTokens = next
                                                         onQuickBarChanged(next)
                                                     }
+                                                }
+                                            },
+                                            onToggleHome = {
+                                                if (workspace != null && launcherWorkspace != null) {
+                                                    launcherWorkspace.saveWorkspace(workspace.toggleOnHome(key, actualHomePage))
                                                 }
                                             },
                                             onUninstall = { onUninstallApp(app) },
