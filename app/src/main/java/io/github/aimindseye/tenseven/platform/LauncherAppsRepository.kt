@@ -7,7 +7,6 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.net.Uri
-import android.os.Build
 import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
@@ -166,27 +165,8 @@ class LauncherAppsRepository(
     fun setWorkProfilesPaused(paused: Boolean): Boolean =
         workProfiles().let { profiles -> profiles.isNotEmpty() && profiles.map { setLocked(it, paused) }.all { it } }
 
-    private fun profileLabelFor(user: UserHandle): String? {
-        if (user == launcherUser) return null
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            val type = runCatching { launcherApps.getLauncherUserInfo(user)?.userType }.getOrNull()
-            return when (type) {
-                UserManager.USER_TYPE_PROFILE_MANAGED -> PROFILE_WORK
-
-                UserManager.USER_TYPE_PROFILE_PRIVATE -> PROFILE_PRIVATE
-
-                // Android's app cloning profile: Sable calls it Dual apps.
-                USER_TYPE_PROFILE_CLONE -> PROFILE_DUAL
-
-                else -> PROFILE_OTHER
-            }
-        }
-        return if (runCatching { userManager.isManagedProfile(user) }.getOrDefault(false)) {
-            PROFILE_WORK
-        } else {
-            PROFILE_OTHER
-        }
-    }
+    private fun profileLabelFor(user: UserHandle): String? =
+        if (user == launcherUser) null else profileLabel(launcherApps, userManager, user)
 
     private fun isUserRemovable(info: LauncherActivityInfo): Boolean {
         val flags = info.applicationInfo?.flags ?: return false
@@ -340,9 +320,6 @@ class LauncherAppsRepository(
         const val PROFILE_PRIVATE = AppProfiles.PRIVATE
         const val PROFILE_DUAL = AppProfiles.DUAL
         const val PROFILE_OTHER = AppProfiles.OTHER
-
-        /** UserManager.USER_TYPE_PROFILE_CLONE (a system API string). */
-        private const val USER_TYPE_PROFILE_CLONE = "android.os.usertype.profile.CLONE"
 
         /**
          * Platform packages Start never lists: AOSP Messaging (Hub is the SMS surface) and LineageOS

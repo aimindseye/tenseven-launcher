@@ -475,6 +475,13 @@ private fun HubSourceOptions(
     ) {
         sources.setAutomatic(it)
     }
+    HubSwitch(
+        "Work profile",
+        "Show notifications from work apps, marked Work. Private Space is never shown.",
+        sources.policy.includeWork,
+    ) {
+        sources.setIncludeWork(it)
+    }
     Text(stringResource(R.string.hub_apps_detail), style = MaterialTheme.typography.bodyMedium)
     Text(
         if (sources.policy.automatic) {

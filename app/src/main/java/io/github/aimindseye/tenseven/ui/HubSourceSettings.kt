@@ -23,6 +23,11 @@ internal class HubSourceSettings(
         refresh()
     }
 
+    fun setIncludeWork(value: Boolean) {
+        repository.setIncludeWork(value)
+        refresh()
+    }
+
     fun toggle(packageName: String) {
         repository.toggle(packageName)
         refresh()

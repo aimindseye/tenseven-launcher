@@ -11,6 +11,7 @@ class HubSourcePolicyTest {
         assertTrue(policy.includes("newly.posting.app"))
         assertFalse(policy.includes(""))
         assertEquals(emptySet<String>(), policy.resolve(emptyList()))
+        assertTrue("work profile notifications are on by default", policy.includeWork)
     }
 
     @Test fun optionalHiddenSourcesStayOutOfAutomaticDelivery() {
