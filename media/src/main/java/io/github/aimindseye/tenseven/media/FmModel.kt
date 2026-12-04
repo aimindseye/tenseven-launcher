@@ -88,6 +88,13 @@ internal data class FmUiState(
     val recording: Boolean = false,
     val recordMs: Long = 0L,
     val recordFile: String = "",
+    /**
+     * The tuner is driven through the stock Titan 2 FM Radio app's remote service: no scan, recording, speaker switch
+     * or RDS here (the stock app has them), so the screen offers Open FM Radio and the system output panel instead.
+     */
+    val stock: Boolean = false,
+    /** Signal strength in dBuV from the stock service while the radio is on; 0 when unknown. */
+    val rssi: Int = 0,
 )
 
 internal object FmBand {

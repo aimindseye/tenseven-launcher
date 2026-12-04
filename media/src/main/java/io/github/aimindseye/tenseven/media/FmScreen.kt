@@ -76,6 +76,8 @@ internal data class FmScreenActions(
     val onToggleMute: () -> Unit,
     val onScan: () -> Unit,
     val onToggleRecording: () -> Unit = {},
+    /** Opens the stock FM Radio app (RDS, recording and its speaker switch live there). */
+    val onOpenStockApp: () -> Unit = {},
     /** Gives a station a name of the person's own; a blank name removes it. */
     val onRename: (Int, String) -> Unit = { _, _ -> },
 )
@@ -167,6 +169,7 @@ private fun FmTunerPanel(
                                 FmBand.status(fm)
                             },
                             online?.genre?.takeIf { it.isNotBlank() },
+                            "${fm.rssi} dBuV".takeIf { fm.stock && fm.rssi > 0 && FmBand.isPlaying(fm) },
                         ).joinToString(" \u00B7 ")
                     } else {
                         FmBand.status(fm)

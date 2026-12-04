@@ -2479,7 +2479,14 @@ private fun MediaHubFrame(
             MediaMenuItem(t("up_next_2")) { go(MediaDestination.Queue) }.takeIf { playback.queue.isNotEmpty() },
         ) +
             (
-                if (fmScreen && fmActions != null) {
+                if (fmScreen && fmActions != null && state.fm.stock) {
+                    // The stock service has no scan, recording, speaker switch or RDS: the stock app has them.
+                    listOf(
+                        MediaMenuItem(t("fm_open_stock_app"), fmActions.onOpenStockApp),
+                        MediaMenuItem(t("output"), fmActions.onToggleSpeaker),
+                        MediaMenuItem(if (state.fm.muted) t("unmute") else t("mute"), fmActions.onToggleMute),
+                    )
+                } else if (fmScreen && fmActions != null) {
                     listOf(
                         MediaMenuItem(if (state.fm.scanning) t("stop_scan") else t("scan"), fmActions.onScan),
                         MediaMenuItem(if (state.fm.speaker) t("headphones") else t("speaker"), fmActions.onToggleSpeaker),
@@ -2519,6 +2526,7 @@ private fun MediaHubFrame(
                                 FmOnline.region.takeIf { it.isNotBlank() },
                                 t("fm_stations_count", FmPresets.list(state.fmFavorites, state.fm.stations).size),
                             ).joinToString(" \u00B7 ")
+                        fmScreen && state.fm.stock -> null
                         fmScreen -> if (state.fm.speaker) t("speaker") else t("headphones")
                         recordings -> t("fm_recordings_note")
                         destination == MediaDestination.Collection && state.libraryPivot == LibraryPivot.Favorites ->
@@ -2763,6 +2771,17 @@ private fun fmBarActions(
                 label = t("output"),
                 onClick = fmActions.onToggleSpeaker,
             ),
+        )
+    }
+    if (fm.stock) {
+        // No recording on the stock service; the output button opens the system sound panel instead.
+        return listOf(
+            previous,
+            power,
+            stop,
+            next,
+            stations,
+            MediaBarAction(MediaIcons.Dial, t("output"), fmActions.onToggleSpeaker),
         )
     }
     return listOf(

@@ -360,6 +360,7 @@ private fun mediaScreenActions(
                 onToggleMute = host.fm::toggleMute,
                 onScan = host.fm::toggleScan,
                 onToggleRecording = host.fm::toggleRecording,
+                onOpenStockApp = host.fm::openStockApp,
             ),
     )
 }

@@ -140,6 +140,9 @@ These four apps also install separately and are listed under Launcher Settings â
   open checklist item; in that list R hands the item to TenSeven Tasks. Share text to Notes to start a note.
 - **TenSeven Tasks**: tasks with due dates and reminders.
 - **TenSeven Media**: your songs, albums and playlists, online radio, podcasts and, on phones with a tuner, FM.
+  On a stock Titan 2 (no SableOS patch) FM drives the stock FM Radio app's tuner for power, tuning, seek and
+  presets; recording, RDS and the speaker switch stay in the stock app, reached with Open FM Radio, and Output
+  opens the system sound panel.
   The launcher's Favourites tile opens Media's Favourites.
 - **TenSeven Compass**: the heading in degrees and as a direction. Space or Enter holds the reading. It needs
   no permissions.
