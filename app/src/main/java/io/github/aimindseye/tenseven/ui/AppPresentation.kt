@@ -283,7 +283,8 @@ internal fun AppMark(
 
     val themedMonochrome = IconPresentationPolicy.useMonochrome(iconStyle, iconPack != null)
     val densityDpi = context.resources.displayMetrics.densityDpi
-    val iconKey = "${app.stableKey()}@$size@$densityDpi@${iconPack.orEmpty()}@${iconStyle.key}"
+    val generation = IconCacheGenerations.of(app.user.hashCode(), app.component.packageName)
+    val iconKey = "${app.stableKey()}@$size@$densityDpi@${iconPack.orEmpty()}@${iconStyle.key}#$generation"
     // Loaded off the main thread and cached for the process: binding a row never
     // waits on LauncherApps (ROW_BIND_BLOCKING_QUERY=NO).
     val icon by
