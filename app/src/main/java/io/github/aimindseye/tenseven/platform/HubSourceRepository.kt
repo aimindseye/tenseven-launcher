@@ -20,9 +20,12 @@ class HubSourceRepository(
             automatic = preferences.getBoolean(AUTOMATIC, true),
             selected = preferences.getStringSet(StartStateRepository.KEY_HUB_ENABLED, null).orEmpty().toSet(),
             hidden = preferences.getStringSet(HIDDEN, null).orEmpty().toSet(),
+            includeWork = preferences.getBoolean(WORK, true),
         )
 
     fun includes(packageName: String): Boolean = policy().includes(packageName)
+
+    fun includesWork(): Boolean = preferences.getBoolean(WORK, true)
 
     /** Resolve only observed sources; never enumerate apps or create notifications for installed packages. */
     fun enabledPackages(): Set<String> {
@@ -40,6 +43,10 @@ class HubSourceRepository(
 
     fun setAutomatic(automatic: Boolean) {
         preferences.edit { putBoolean(AUTOMATIC, automatic) }
+    }
+
+    fun setIncludeWork(include: Boolean) {
+        preferences.edit { putBoolean(WORK, include) }
     }
 
     fun toggle(packageName: String) {
@@ -61,5 +68,6 @@ class HubSourceRepository(
     private companion object {
         const val AUTOMATIC = "hub_sources_automatic"
         const val HIDDEN = "hub_sources_hidden"
+        const val WORK = "hub_sources_work_profile"
     }
 }

@@ -11,18 +11,23 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.os.Process
+import android.os.UserManager
 import android.provider.ContactsContract
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import androidx.core.content.ContextCompat
+import io.github.aimindseye.tenseven.model.AppProfiles
 import io.github.aimindseye.tenseven.model.HubMessageKind
 import io.github.aimindseye.tenseven.model.LockLayer
 import io.github.aimindseye.tenseven.platform.HubSourceRepository
 import io.github.aimindseye.tenseven.platform.LockLayerLauncher
 import io.github.aimindseye.tenseven.platform.LockLayerState
+import io.github.aimindseye.tenseven.platform.profileLabel
 
 /**
  * Turns Android-delivered notifications into [HubNotification]s in [ConversationHub]. Only runs once the
@@ -81,7 +86,7 @@ class ConversationListenerService : NotificationListenerService() {
                         packageName = sbn.packageName,
                         reason =
                             HubAuditPolicy.reason(
-                                sameUser = sbn.user == android.os.Process.myUserHandle(),
+                                sameUser = HubProfilePolicy.profileAllowed(profileOf(sbn), hubSources.includesWork()),
                                 ownApp = sbn.packageName == packageName,
                                 sourceEnabled = hubSources.includes(sbn.packageName),
                                 conversion =
@@ -109,6 +114,24 @@ class ConversationListenerService : NotificationListenerService() {
         }
     private var screenOnRegistered = false
     private val hubSources by lazy { HubSourceRepository(this) }
+    private val launcherApps by lazy { getSystemService(LauncherApps::class.java) }
+    private val userManager by lazy { getSystemService(UserManager::class.java) }
+
+    /** Which profile [sbn] came from. Anything Android does not name as a work profile is Other. */
+    private fun profileOf(sbn: StatusBarNotification): HubProfile =
+        when {
+            sbn.user == Process.myUserHandle() -> {
+                HubProfile.Personal
+            }
+
+            runCatching { profileLabel(launcherApps, userManager, sbn.user) }.getOrNull() == AppProfiles.WORK -> {
+                HubProfile.Work
+            }
+
+            else -> {
+                HubProfile.Other
+            }
+        }
 
     override fun onListenerConnected() {
         super.onListenerConnected()
@@ -197,7 +220,7 @@ class ConversationListenerService : NotificationListenerService() {
             .replace(this, current)
         NotificationConnection.onSnapshot(current.size)
         val waiting =
-            current.filter { it.user == android.os.Process.myUserHandle() && hubSources.includes(it.packageName) }.map {
+            current.filter { countable(it) }.map {
                 val flags = it.notification?.flags ?: 0
                 Triple(
                     it.packageName,
@@ -208,14 +231,20 @@ class ConversationListenerService : NotificationListenerService() {
         LockLayerState.update(LockLayer.tally(waiting, packageName))
     }
 
+    /** Lock-screen counts: personal and (when on) work notifications from enabled sources, by package. */
+    private fun countable(sbn: StatusBarNotification): Boolean =
+        HubProfilePolicy.profileAllowed(profileOf(sbn), hubSources.includesWork()) &&
+            hubSources.includes(sbn.packageName)
+
     private fun toHubNotification(sbn: StatusBarNotification): HubNotification? {
         // Read only Android-delivered notifications allowed by the optional Hub source filter.
-        val notification = sbn.notification?.takeIf { eligibleSource(sbn) } ?: return null
+        val profile = profileOf(sbn)
+        val notification = sbn.notification?.takeIf { eligibleSource(sbn, profile) } ?: return null
         val style = messagingStyleOf(notification)
         val extracted = style?.let(::extractMessages).orEmpty()
         val kind = hubNotificationKind(sbn.packageName, notification.category, extracted.isNotEmpty())
         val extras = notification.extras ?: Bundle.EMPTY
-        val appName = appLabel(sbn.packageName)
+        val appName = HubProfilePolicy.appName(appLabel(sbn.packageName), profile)
         val latestIncoming = extracted.lastOrNull { !it.isOutgoing && !it.isHistoric } ?: extracted.lastOrNull { !it.isOutgoing }
         val isGroup = style?.isGroupConversation == true
         val name =
@@ -225,7 +254,7 @@ class ConversationListenerService : NotificationListenerService() {
                 sender = latestIncoming?.senderName,
                 appName = appName,
             )
-        val id =
+        val shared =
             conversationId(
                 packageName = sbn.packageName,
                 isGroup = isGroup,
@@ -243,6 +272,8 @@ class ConversationListenerService : NotificationListenerService() {
                     },
                 generic = kind == HubMessageKind.Notification,
             )
+        // A work conversation never merges with a personal one, even for the same contact.
+        val id = HubProfilePolicy.conversationId(shared, profile)
         val messages = toMessages(sbn, appName, id, extracted).ifEmpty { fallbackMessage(sbn, extras, appName, id, name) }
         val visibleMessages = messages.ifEmpty { genericHubNotice(sbn, appName, id, kind) }
         return HubNotification(
@@ -261,9 +292,16 @@ class ConversationListenerService : NotificationListenerService() {
         ).takeIf { visibleMessages.isNotEmpty() }
     }
 
-    private fun eligibleSource(sbn: StatusBarNotification): Boolean =
-        sbn.user == android.os.Process.myUserHandle() &&
-            sbn.packageName != packageName && hubSources.includes(sbn.packageName)
+    private fun eligibleSource(
+        sbn: StatusBarNotification,
+        profile: HubProfile,
+    ): Boolean =
+        HubProfilePolicy.eligible(
+            profile = profile,
+            ownApp = sbn.packageName == packageName,
+            sourceEnabled = hubSources.includes(sbn.packageName),
+            includeWork = hubSources.includesWork(),
+        )
 
     /** The action behind the notification's own Reply button: the first one that takes free-form text. */
     private fun replyActionOf(notification: Notification): Notification.Action? =

@@ -67,6 +67,10 @@ notification access for TenSeven to use Hub and media/notification summaries. Th
 2.0 Hub automatically includes Android-delivered notifications, with optional app filters or
 a manual selection in Hub settings. Its action panel uses actions supplied by each notification;
 message type alone cannot enable Reply All or Forward. Calendar access and calendar selection are separate.
+Notifications from a work profile (one made by
+[TenSeven Spaces](https://github.com/aimindseye/tenseven-spaces) or an employer) show in Hub marked **Work**, kept in
+their own conversations, and can be turned off in Hub settings (Work profile). Private Space and clone-profile
+notifications never show in Hub.
 Usage access helps observe app launches outside the launcher. Work and Private Space data
 remain subject to Android's profile boundaries.
 
