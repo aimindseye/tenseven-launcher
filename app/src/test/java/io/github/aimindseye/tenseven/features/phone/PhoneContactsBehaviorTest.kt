@@ -86,4 +86,17 @@ class PhoneContactsBehaviorTest {
             assertEquals("Blair", Views.input(recreated.window.decorView, "⌕  Search contacts").text.toString())
         }
     }
+
+    @Test
+    fun favoritesListsOnlyStarredContacts() {
+        PhoneFixtureRecords.contacts()
+        Views.permission(Manifest.permission.READ_CONTACTS, true)
+        Robolectric.buildActivity(TenSevenPhoneActivity::class.java).setup().use { controller ->
+            val activity = controller.get()
+            val root = FrameLayout(activity)
+            PhoneContactsContent(activity, {}, {}).contacts(root, favoritesOnly = true)
+            assertTrue(Views.described(root, "Open Alex Fixture").isFocusable)
+            assertFalse(Views.descendants(root).any { it.contentDescription == "Open Blair Fixture" })
+        }
+    }
 }

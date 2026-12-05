@@ -451,6 +451,22 @@ class TenSevenInCallActivity : Activity() {
         super.onDestroy()
     }
 
+    /** Space answers a ringing call, as on the BlackBerry keyboard, unless it is turned off in Phone. */
+    override fun onKeyDown(
+        keyCode: Int,
+        event: android.view.KeyEvent,
+    ): Boolean {
+        val call = PhoneCallState.call
+        if (keyCode == android.view.KeyEvent.KEYCODE_SPACE && call?.details?.state == Call.STATE_RINGING &&
+            PhoneSpeedDial.spaceAnswers(this)
+        ) {
+            call.answer(VideoProfile.STATE_AUDIO_ONLY)
+            render()
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
     private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
 
     private fun shape(

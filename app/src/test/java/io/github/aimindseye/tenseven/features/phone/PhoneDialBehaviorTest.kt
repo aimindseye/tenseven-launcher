@@ -1,6 +1,7 @@
 package io.github.aimindseye.tenseven.features.phone
 
 import android.Manifest
+import android.content.Intent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -18,7 +19,7 @@ class PhoneDialBehaviorTest {
     @Test
     fun keypadEditsNumberAndLongPressesWithoutOpeningKeyboardOrPlacingCall() {
         Views.permission(Manifest.permission.READ_CONTACTS, false)
-        Robolectric.buildActivity(TenSevenPhoneActivity::class.java).setup().use { controller ->
+        Robolectric.buildActivity(TenSevenPhoneActivity::class.java, dialIntent()).setup().use { controller ->
             val activity = controller.get()
             val root = activity.window.decorView
             val input = Views.input(root, "Enter number")
@@ -42,7 +43,7 @@ class PhoneDialBehaviorTest {
     fun numberMatchSelectionUpdatesNumberAndCursorAndRecreationKeepsDialText() {
         PhoneFixtureRecords.contacts()
         Views.permission(Manifest.permission.READ_CONTACTS, true)
-        Robolectric.buildActivity(TenSevenPhoneActivity::class.java).setup().use { controller ->
+        Robolectric.buildActivity(TenSevenPhoneActivity::class.java, dialIntent()).setup().use { controller ->
             val activity = controller.get()
             val root = activity.window.decorView
             val input = Views.input(root, "Enter number")
@@ -55,4 +56,6 @@ class PhoneDialBehaviorTest {
             assertTrue(Views.input(controller.get().window.decorView, "Enter number").isFocusable)
         }
     }
+
+    private fun dialIntent() = Intent(Intent.ACTION_DIAL)
 }

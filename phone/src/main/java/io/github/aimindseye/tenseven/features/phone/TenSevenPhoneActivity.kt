@@ -68,6 +68,8 @@ internal const val PHONE_MATCHES_DP_44 = 44
 internal const val PHONE_MATCHES_SP_11_F = 11f
 internal const val PHONE_MATCHES_VALUE_32 = 32
 private const val PHONE_OPEN_MENU_VALUE_3 = 3
+private const val PHONE_OPEN_MENU_VALUE_4 = 4
+private const val PHONE_OPEN_MENU_VALUE_5 = 5
 internal const val PHONE_POPULATE_VALUE_36 = 36
 private const val PHONE_QUICK_ACTION_RATIO_23_F = 23f
 internal const val PHONE_RECENTS_DP_1 = 1
@@ -160,11 +162,13 @@ class TenSevenPhoneActivity : ComponentActivity() {
     private val contactsContent by lazy {
         PhoneContactsContent(this, { id -> openContact(id, Screen.CONTACTS) }, ::addContact)
     }
+    private val speedDialContent by lazy { PhoneSpeedDialContent(this) }
     private val dialContent by lazy { PhoneDialContent(this) }
 
-    internal enum class Screen { DIAL, CONTACTS, RECENTS, CONTACT_DETAIL, BLOCKLIST }
+    internal enum class Screen { DIAL, CONTACTS, RECENTS, FAVORITES, CONTACT_DETAIL, BLOCKLIST, SPEED_DIAL }
 
-    internal var screen = Screen.DIAL
+    // Opens on Calls, as the SableOS Phone does.
+    internal var screen = Screen.RECENTS
     private var returnTo = Screen.CONTACTS
     private var selectedContactId: Long? = null
     internal var dialNumber = ""
@@ -196,7 +200,7 @@ class TenSevenPhoneActivity : ComponentActivity() {
             dialNumber = savedInstanceState.getString("dial", "")
             contactSearch = savedInstanceState.getString("contactSearch", "")
             callFilter = savedInstanceState.getString("callFilter", "All")
-            screen = Screen.entries.firstOrNull { it.name == savedInstanceState.getString("screen") } ?: Screen.DIAL
+            screen = Screen.entries.firstOrNull { it.name == savedInstanceState.getString("screen") } ?: Screen.RECENTS
             selectedContactId = savedInstanceState.getLong("contactId", 0L).takeIf { it > 0L }
         }
         readIntent(intent)
@@ -254,7 +258,7 @@ class TenSevenPhoneActivity : ComponentActivity() {
                 true
             }
 
-            Screen.BLOCKLIST -> {
+            Screen.BLOCKLIST, Screen.SPEED_DIAL -> {
                 screen = Screen.RECENTS
                 draw()
                 true
@@ -272,7 +276,7 @@ class TenSevenPhoneActivity : ComponentActivity() {
             selectedContactId = null
         }
         if (intent?.action == Intent.ACTION_DIAL) {
-            dialNumber = intent.data?.schemeSpecificPart.orEmpty()
+            intent.data?.schemeSpecificPart?.let { dialNumber = it }
             screen = Screen.DIAL
         }
     }
@@ -280,7 +284,7 @@ class TenSevenPhoneActivity : ComponentActivity() {
     internal fun draw() {
         TenSevenSafeViewport.darkSystemBars(this)
         val shell = views.column()
-        if (screen == Screen.CONTACT_DETAIL || screen == Screen.BLOCKLIST) {
+        if (screen == Screen.CONTACT_DETAIL || screen == Screen.BLOCKLIST || screen == Screen.SPEED_DIAL) {
             detailHeader(shell)
         } else {
             tabs(shell)
@@ -290,13 +294,38 @@ class TenSevenPhoneActivity : ComponentActivity() {
         when (screen) {
             Screen.DIAL -> dialContent.dial(body)
             Screen.CONTACTS -> contactsContent.contacts(body)
+            Screen.FAVORITES -> contactsContent.contacts(body, favoritesOnly = true)
             Screen.RECENTS -> recentsContent.recents(body)
             Screen.CONTACT_DETAIL -> contactDetails(body)
             Screen.BLOCKLIST -> blocklistContent.blocklist(body)
+            Screen.SPEED_DIAL -> speedDialContent.speedDial(body)
+        }
+        phoneHint()?.let { text ->
+            shell.addView(
+                views.label(text, PHONE_CAPTION_TEXT_SP, views.colors.muted).apply {
+                    setPadding(
+                        views.px(PHONE_LIST_CONTENT_INSET_DP),
+                        views.px(PHONE_MICRO_INSET_DP),
+                        views.px(PHONE_LIST_CONTENT_INSET_DP),
+                        views.px(PHONE_STANDARD_INSET_DP),
+                    )
+                },
+                LinearLayout.LayoutParams(-1, -2),
+            )
         }
         TenSevenSafeViewport.show(this, shell)
         Log.i("TenSevenD5R9R1", "Phone rebuild active: ${screen.name}")
     }
+
+    /** The key hints under the list, as the SableOS Phone shows them. */
+    private fun phoneHint(): String? =
+        when (screen) {
+            Screen.RECENTS -> "Letters search · digits dial · hold a letter for speed dial · ⋮ for more"
+            Screen.FAVORITES -> "Enter opens the contact · star a contact to add it here"
+            Screen.CONTACTS -> "Letters search · Enter opens the contact"
+            Screen.DIAL -> "W E R S D F Z X C are 1 to 9 · hold 1 for voicemail"
+            else -> null
+        }
 
     /** The only main navigation bar; no redundant 'TenSeven Phone' heading. */
     private fun tabs(shell: LinearLayout) {
@@ -305,9 +334,10 @@ class TenSevenPhoneActivity : ComponentActivity() {
         val tabRegion = views.row()
         navigation.addView(tabRegion, LinearLayout.LayoutParams(0, -1, 1f))
         listOf(
-            Triple("Dial", Screen.DIAL, "Dial"),
+            Triple("Calls", Screen.RECENTS, "Recents"),
+            Triple("Favorites", Screen.FAVORITES, "Favorites"),
             Triple("Contacts", Screen.CONTACTS, "Contacts"),
-            Triple("Recents", Screen.RECENTS, "Recents"),
+            Triple("Dial pad", Screen.DIAL, "Dial"),
         ).forEach { (title, target, description) ->
             val selected = screen == target
             val tab =
@@ -323,8 +353,9 @@ class TenSevenPhoneActivity : ComponentActivity() {
                     }
                 }
             tab.addView(
-                views.label(title, PHONE_BODY_TEXT_SP, if (selected) colors.fg else colors.muted).apply {
+                views.label(title, PHONE_SECONDARY_TEXT_SP, if (selected) colors.accent else colors.muted, bold = true).apply {
                     gravity = Gravity.CENTER
+                    maxLines = 1
                 },
                 LinearLayout.LayoutParams(-1, 0, 1f),
             )
@@ -359,7 +390,14 @@ class TenSevenPhoneActivity : ComponentActivity() {
             LinearLayout.LayoutParams(views.px(PHONE_COMPACT_NAVIGATION_HEIGHT_DP), -1),
         )
         head.addView(
-            views.label(if (screen == Screen.BLOCKLIST) "Spam & Blocklist" else "", PHONE_DETAIL_HEADER_SP_16_F),
+            views.label(
+                when (screen) {
+                    Screen.BLOCKLIST -> "Blocked numbers"
+                    Screen.SPEED_DIAL -> "Speed dial"
+                    else -> ""
+                },
+                PHONE_DETAIL_HEADER_SP_16_F,
+            ),
             LinearLayout.LayoutParams(0, -1, 1f),
         )
         if (screen == Screen.CONTACT_DETAIL) {
@@ -580,29 +618,33 @@ class TenSevenPhoneActivity : ComponentActivity() {
     }
 
     private fun openMenu() {
-        val items = listOf("Spam & Blocklist", "Favorite calls", "Default Phone setup", "Floating dialpad")
-        D5BbDialogs.choices(this, "Phone options", items) { index ->
+        val space = if (PhoneSpeedDial.spaceAnswers(this)) "on" else "off"
+        val items =
+            listOf(
+                "Speed dial",
+                "Space answers calls: $space",
+                "Blocked numbers",
+                "Call settings",
+                "Calling accounts",
+                "Default Phone setup",
+                "Floating dialpad",
+            )
+        D5BbDialogs.choices(this, "Phone", items) { index ->
             when (index) {
-                0 -> {
-                    screen = Screen.BLOCKLIST
-                    draw()
-                }
-
-                1 -> {
-                    screen = Screen.RECENTS
-                    callFilter = "Favorites"
-                    draw()
-                }
-
-                2 -> {
-                    defaultPhoneSetup()
-                }
-
-                PHONE_OPEN_MENU_VALUE_3 -> {
-                    safeStart(Intent(this, TenSevenFloatingDialpadActivity::class.java))
-                }
+                0 -> showScreen(Screen.SPEED_DIAL)
+                1 -> PhoneSpeedDial.setSpaceAnswers(this, !PhoneSpeedDial.spaceAnswers(this))
+                2 -> showScreen(Screen.BLOCKLIST)
+                PHONE_OPEN_MENU_VALUE_3 -> safeStart(Intent(TelecomManager.ACTION_SHOW_CALL_SETTINGS))
+                PHONE_OPEN_MENU_VALUE_4 -> safeStart(Intent(TelecomManager.ACTION_CHANGE_PHONE_ACCOUNTS))
+                PHONE_OPEN_MENU_VALUE_5 -> defaultPhoneSetup()
+                else -> safeStart(Intent(this, TenSevenFloatingDialpadActivity::class.java))
             }
         }
+    }
+
+    private fun showScreen(target: Screen) {
+        screen = target
+        draw()
     }
 
     private fun openContact(
