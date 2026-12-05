@@ -44,6 +44,7 @@ private const val CARDINAL_SP = 22f
 private const val DEGREE_SP = 13f
 private const val TILT = 0.5f
 private val HeadingYellow = Color(0xFFFFD60A)
+private val NorthRed = Color(0xFFFF2020)
 private val RimColor = Color(0xFF8E9399)
 // The dial face is dark in every theme, as on the BlackBerry, so its lettering is white.
 private val FaceColor = Color(0xFF14161A)
@@ -106,7 +107,7 @@ fun CompassScreen(
         )
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxHeight().aspectRatio(1f)) {
-                drawDial(reading.heading, Color.White, colors.primary, colors.error)
+                drawDial(reading.heading, Color.White, colors.primary, NorthRed)
             }
         }
         Text(
