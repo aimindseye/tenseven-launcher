@@ -216,19 +216,9 @@ class TenSevenPhoneActivity : ComponentActivity() {
 
     // Keyboard phones without arrow keys move with I J K L; typing in a field keeps its letters.
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (speedDialHeld(event)) return true
         val profile = CurrentDeviceProfile.from(resources.configuration)
         val mapped = LetterMoveKeys.translate(profile, event, currentFocus is EditText)
         return super.dispatchKeyEvent(mapped ?: event)
-    }
-
-    /** Holding a letter A to H on Calls dials its speed-dial number. */
-    private fun speedDialHeld(event: KeyEvent): Boolean {
-        if (screen != Screen.RECENTS || event.action != KeyEvent.ACTION_DOWN || event.repeatCount != 1) return false
-        val letter = ('A'.code + (event.keyCode - KeyEvent.KEYCODE_A)).toChar()
-        val entry = if (event.keyCode in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_H) PhoneSpeedDial.get(this, letter) else null
-        entry?.let { placeCall(it.number) }
-        return entry != null
     }
 
     override fun onResume() {
