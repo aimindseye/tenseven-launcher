@@ -61,6 +61,22 @@ class CompassModelTest {
     }
 
     @Test
+    fun northCanBeCalibratedNudgedAndReset() {
+        val facing = CompassReading(heading = 40f, raw = 40f)
+        val set = CompassModel.northHere(facing)
+        assertEquals(0f, set.heading, 0.001f)
+        assertEquals(40f, set.northOffset, 0.001f)
+        val turned = CompassModel.update(set.copy(raw = 130f), Math.toRadians(130.0).toFloat())
+        assertEquals(90f, turned.heading, 1f)
+        assertEquals(41f, CompassModel.nudgeNorth(set, 1f).northOffset, 0.001f)
+        assertEquals("+40°", set.offsetText)
+        assertEquals("-20°", CompassModel.withOffset(set, 340f).offsetText)
+        val reset = CompassModel.resetNorth(set)
+        assertEquals(0f, reset.northOffset, 0.001f)
+        assertEquals(40f, reset.heading, 0.001f)
+    }
+
+    @Test
     fun pointsAreWrittenOut() {
         assertEquals("North", CompassModel.directionName(0f))
         assertEquals("Southeast", CompassModel.directionName(130f))

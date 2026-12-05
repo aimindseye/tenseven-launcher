@@ -32,14 +32,28 @@ data class CompassReading(
     val held: Boolean = false,
     /** C was pressed: the screen shows how to calibrate until it is pressed again. */
     val calibrating: Boolean = false,
+    /** The sensor's own heading before the north setting is applied. */
+    val raw: Float = heading,
+    /** Degrees the person set north to differ from the sensor's: shown heading = raw less this. */
+    val northOffset: Float = 0f,
 ) {
     val degrees: Int get() = CompassModel.wholeDegrees(heading)
     val direction: String get() = CompassModel.direction(heading)
     val text: String get() = "$degrees° $direction"
 
+    /** The north setting for the screen: "0°", "+12°" or "-12°". */
+    val offsetText: String
+        get() {
+            val turn = CompassModel.wholeDegrees(northOffset).let { if (it > HALF_DEGREES) it - FULL_DEGREES else it }
+            return if (turn > 0) "+$turn°" else "$turn°"
+        }
+
     /** "Southeast", "North-northwest": the point written out under the big degrees. */
     val directionName: String get() = CompassModel.directionName(heading)
 }
+
+private const val HALF_DEGREES = 180
+private const val FULL_DEGREES = 360
 
 object CompassModel {
     private const val FULL_TURN = 360f
@@ -107,5 +121,28 @@ object CompassModel {
     fun update(
         reading: CompassReading,
         azimuthRadians: Float,
-    ): CompassReading = if (reading.held) reading else reading.copy(heading = smooth(reading.heading, fromAzimuth(azimuthRadians)))
+    ): CompassReading {
+        if (reading.held) return reading
+        val raw = smooth(reading.raw, fromAzimuth(azimuthRadians))
+        return reading.copy(raw = raw, heading = normalize(raw - reading.northOffset))
+    }
+
+    /** Calibrate north: the way the phone points now becomes north (offset = the sensor's heading). */
+    fun northHere(reading: CompassReading): CompassReading = withOffset(reading, reading.raw)
+
+    /** Moves north by [degrees], for fine adjustment. */
+    fun nudgeNorth(
+        reading: CompassReading,
+        degrees: Float,
+    ): CompassReading = withOffset(reading, reading.northOffset + degrees)
+
+    fun resetNorth(reading: CompassReading): CompassReading = withOffset(reading, 0f)
+
+    fun withOffset(
+        reading: CompassReading,
+        offset: Float,
+    ): CompassReading {
+        val north = normalize(offset)
+        return reading.copy(northOffset = north, heading = normalize(reading.raw - north))
+    }
 }

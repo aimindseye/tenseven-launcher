@@ -97,7 +97,7 @@ fun CompassScreen(
         )
         Text(
             if (reading.calibrating) {
-                "Magnetic north · Move the phone in a figure 8 to calibrate."
+                "Calibrate north: point the phone at north, then press Space. Offset ${reading.offsetText}."
             } else {
                 "Magnetic north · Accuracy: ${reading.accuracy.status}"
             },
@@ -111,7 +111,11 @@ fun CompassScreen(
             }
         }
         Text(
-            if (reading.held) "C calibrate · H release · Back leaves" else "C calibrate · H hold · Back leaves",
+            when {
+                reading.calibrating -> "Space set north · J/K ±1° · R reset · C done"
+                reading.held -> "C calibrate · H release · Back leaves"
+                else -> "C calibrate · H hold · Back leaves"
+            },
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
