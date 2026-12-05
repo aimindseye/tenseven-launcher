@@ -115,6 +115,7 @@
     <string name="work_paused_title">Work apps are paused</string>
     <string name="work_paused_body">They don\'t run or send notifications until you resume them.</string>
     <string name="work_section">Work</string>
+    <string name="work_add_apps">Add apps</string>
     <string name="home_profile_personal">Personal</string>
     <string name="home_profile_work">Work</string>
 

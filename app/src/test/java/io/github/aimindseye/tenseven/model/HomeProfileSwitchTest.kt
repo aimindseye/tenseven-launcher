@@ -36,6 +36,16 @@ class HomeProfileSwitchTest {
     }
 
     @Test
+    fun spacesBecomesAddAppsNotAnIcon() {
+        val spaces = App("TenSeven Spaces", AppProfiles.WORK, HomeProfileSwitch.SPACES_PACKAGE)
+        val gmail = App("Gmail", AppProfiles.WORK, "com.google.android.gm")
+        val (apps, manager) = HomeProfileSwitch.split(listOf(gmail, spaces)) { it.key }
+        assertEquals(listOf(gmail), apps)
+        assertEquals(spaces, manager)
+        assertNull(HomeProfileSwitch.split(listOf(gmail)) { it.key }.second)
+    }
+
+    @Test
     fun theSwitchShowsOnlyWithWorkApps() {
         assertFalse(HomeProfileSwitch.visible(0))
         assertTrue(HomeProfileSwitch.visible(1))
@@ -46,6 +56,13 @@ class HomeProfileSwitchTest {
         assertEquals(HomeProfile.Work, HomeProfileSwitch.shown(HomeProfile.Work, workApps = 3))
         assertEquals(HomeProfile.Personal, HomeProfileSwitch.shown(HomeProfile.Work, workApps = 0))
         assertEquals(HomeProfile.Personal, HomeProfileSwitch.shown(HomeProfile.Personal, workApps = 3))
+    }
+
+    @Test
+    fun allAppsFollowsTheSwitch() {
+        assertEquals(true to true, HomeProfileSwitch.drawer(null))
+        assertEquals(true to false, HomeProfileSwitch.drawer(HomeProfile.Personal))
+        assertEquals(false to true, HomeProfileSwitch.drawer(HomeProfile.Work))
     }
 
     @Test

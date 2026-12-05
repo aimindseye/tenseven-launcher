@@ -21,6 +21,18 @@ internal object HomeProfileSwitch {
             .distinctBy(keyOf)
             .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, labelOf))
 
+    /** TenSeven Spaces, which makes and runs the work profile; its copy there is "Add apps", not an app. */
+    const val SPACES_PACKAGE = "io.github.aimindseye.tenseven.spaces"
+
+    /** Splits [workApps] into the apps shown as icons and the Spaces copy that runs the profile (Add apps). */
+    fun <T> split(
+        workApps: List<T>,
+        packageOf: (T) -> String,
+    ): Pair<List<T>, T?> {
+        val (manager, apps) = workApps.partition { packageOf(it) == SPACES_PACKAGE }
+        return apps to manager.firstOrNull()
+    }
+
     /** The switch shows only while there are work apps to switch to. */
     fun visible(workApps: Int): Boolean = workApps > 0
 
@@ -29,6 +41,17 @@ internal object HomeProfileSwitch {
         chosen: HomeProfile,
         workApps: Int,
     ): HomeProfile = if (chosen == HomeProfile.Work && visible(workApps)) HomeProfile.Work else HomeProfile.Personal
+
+    /**
+     * What All Apps lists, opened from Home showing [shown] (null: no Personal | Work switch, so everything).
+     * First: the A-Z list and Private Space; second: the Work section.
+     */
+    fun drawer(shown: HomeProfile?): Pair<Boolean, Boolean> =
+        when (shown) {
+            null -> true to true
+            HomeProfile.Personal -> true to false
+            HomeProfile.Work -> false to true
+        }
 
     /** Back on the Work view returns to Personal; on Personal it does nothing here. */
     fun back(shown: HomeProfile): HomeProfile? = if (shown == HomeProfile.Work) HomeProfile.Personal else null

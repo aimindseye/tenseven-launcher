@@ -200,7 +200,9 @@ fun SableStartScreen(
         remember(apps) {
             HomeProfileSwitch.workApps(gridCandidates, { it.profileLabel }, { it.label }, { it.stableKey() })
         }
+    val (workIcons, workManager) = remember(workApps) { HomeProfileSwitch.split(workApps) { it.component.packageName } }
     val shownProfile = if (redesigned) HomeProfileSwitch.shown(homeProfile, workApps.size) else HomeProfile.Personal
+    val drawerProfile = shownProfile.takeIf { redesigned && HomeProfileSwitch.visible(workApps.size) }
     val workPausable = shownProfile == HomeProfile.Work && workProfilePaused == false
     val homeContext = LocalContext.current
     val defaultHomeKeys = remember(apps) { defaultHomeApps(apps, homeContext).map { it.stableKey() } }
@@ -610,7 +612,8 @@ fun SableStartScreen(
                                                     }
                                                 if (shownProfile == HomeProfile.Work && profileSwitch != null) {
                                                     WorkHomePage(
-                                                        apps = workApps,
+                                                        apps = workIcons,
+                                                        addApps = workManager,
                                                         columns = gridColumns,
                                                         iconSize = shortcutIconSize,
                                                         labels = showIconLabels,
@@ -781,6 +784,7 @@ fun SableStartScreen(
                                 onTogglePrivateSpace = onTogglePrivateSpace,
                                 workPaused = workProfilePaused,
                                 onToggleWork = onToggleWorkProfile,
+                                profile = drawerProfile,
                                 drawer = AppDrawerLayout(gridColumns, shortcutIconSize),
                                 onLift =
                                     if (redesigned) {
