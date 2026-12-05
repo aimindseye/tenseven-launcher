@@ -1,9 +1,14 @@
 package io.github.aimindseye.tenseven.compass
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.pm.PackageManager
+import android.hardware.GeomagneticField
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.location.LocationManager
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.Surface
@@ -89,6 +94,11 @@ class MainActivity :
                 reading.calibrating
             }
 
+            KeyEvent.KEYCODE_T -> {
+                if (event.repeatCount == 0) toggleTrueNorth()
+                true
+            }
+
             KeyEvent.KEYCODE_H -> {
                 if (event.repeatCount == 0) toggleHold()
                 true
@@ -115,6 +125,39 @@ class MainActivity :
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putFloat(KEY_NORTH, next.northOffset).apply()
     }
 
+    /** T: needs the coarse location permission the first time; the declination comes from the last known location. */
+    private fun toggleTrueNorth() {
+        if (!reading.trueNorth && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), REQUEST_LOCATION)
+            return
+        }
+        reading = CompassModel.toggleTrueNorth(reading, if (reading.trueNorth) null else declination())
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_LOCATION && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) toggleTrueNorth()
+        if (requestCode == REQUEST_LOCATION && grantResults.firstOrNull() != PackageManager.PERMISSION_GRANTED) {
+            reading = reading.copy(needsLocation = true)
+        }
+    }
+
+    /** Degrees east of magnetic north at the phone's last known place; null when there is none. */
+    @SuppressLint("MissingPermission") // Only called once the permission is granted.
+    private fun declination(): Float? {
+        val manager = getSystemService(LocationManager::class.java) ?: return null
+        val place =
+            listOf(LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER, LocationManager.GPS_PROVIDER)
+                .firstNotNullOfOrNull { provider -> runCatching { manager.getLastKnownLocation(provider) }.getOrNull() }
+                ?: return null
+        return GeomagneticField(place.latitude.toFloat(), place.longitude.toFloat(), place.altitude.toFloat(), System.currentTimeMillis())
+            .declination
+    }
+
     private fun toggleHold() {
         reading = reading.copy(held = !reading.held)
     }
@@ -128,6 +171,7 @@ class MainActivity :
         }
 
     private companion object {
+        const val REQUEST_LOCATION = 41
         const val PREFS = "compass"
         const val KEY_NORTH = "north_offset"
         const val MATRIX_SIZE = 9

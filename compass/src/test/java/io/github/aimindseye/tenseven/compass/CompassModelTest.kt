@@ -77,6 +77,21 @@ class CompassModelTest {
     }
 
     @Test
+    fun trueNorthTurnsTheHeadingByTheDeclination() {
+        val magnetic = CompassReading(heading = 100f, raw = 100f)
+        val east = CompassModel.toggleTrueNorth(magnetic, 12f)
+        assertTrue(east.trueNorth)
+        assertEquals(112f, east.heading, 0.001f)
+        assertEquals(0f, CompassModel.northHere(east).heading, 0.001f)
+        val back = CompassModel.toggleTrueNorth(east, null)
+        assertFalse(back.trueNorth)
+        assertEquals(100f, back.heading, 0.001f)
+        val unknown = CompassModel.toggleTrueNorth(magnetic, null)
+        assertFalse(unknown.trueNorth)
+        assertTrue(unknown.needsLocation)
+    }
+
+    @Test
     fun pointsAreWrittenOut() {
         assertEquals("North", CompassModel.directionName(0f))
         assertEquals("Southeast", CompassModel.directionName(130f))

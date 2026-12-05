@@ -96,10 +96,12 @@ fun CompassScreen(
             color = colors.onBackground,
         )
         Text(
-            if (reading.calibrating) {
+            if (reading.needsLocation) {
+                "True north needs a location. Allow location, open Maps once, then press T."
+            } else if (reading.calibrating) {
                 "Calibrate north: point the phone at north, then press Space. Offset ${reading.offsetText}."
             } else {
-                "Magnetic north · Accuracy: ${reading.accuracy.status}"
+                "${if (reading.trueNorth) "True" else "Magnetic"} north · Accuracy: ${reading.accuracy.status}"
             },
             style = MaterialTheme.typography.bodySmall,
             color = if (reading.accuracy.needsCalibration && !reading.calibrating) colors.error else colors.onSurfaceVariant,
@@ -113,8 +115,8 @@ fun CompassScreen(
         Text(
             when {
                 reading.calibrating -> "Space set north · J/K ±1° · R reset · C done"
-                reading.held -> "C calibrate · H release · Back leaves"
-                else -> "C calibrate · H hold · Back leaves"
+                reading.held -> "T true north · C calibrate · H release · Back leaves"
+                else -> "T true north · C calibrate · H hold · Back leaves"
             },
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,

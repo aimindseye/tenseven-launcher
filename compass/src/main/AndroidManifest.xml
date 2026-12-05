@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- No permissions: the heading comes from the phone's own motion sensors, and nothing goes online. -->
+    <!-- The heading comes from the phone's own motion sensors, and nothing goes online. Coarse location is asked for
+         only when T (true north) is pressed: it gives the magnetic declination, and it is never stored or sent. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
     <!-- Theme and text size from Launcher Settings (launcher signed with the same key). -->
     <uses-permission android:name="${launcherPackage}.permission.READ_APPEARANCE" />
