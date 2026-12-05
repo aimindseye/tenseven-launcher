@@ -457,7 +457,7 @@ class TenSevenInCallActivity : Activity() {
         event: android.view.KeyEvent,
     ): Boolean {
         val call = PhoneCallState.call
-        if (keyCode == android.view.KeyEvent.KEYCODE_SPACE && call?.state == Call.STATE_RINGING &&
+        if (keyCode == android.view.KeyEvent.KEYCODE_SPACE && call?.details?.state == Call.STATE_RINGING &&
             PhoneSpeedDial.spaceAnswers(this)
         ) {
             call.answer(VideoProfile.STATE_AUDIO_ONLY)
