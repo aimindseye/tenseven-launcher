@@ -1,5 +1,17 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- Personal and Work items for other TenSeven apps such as Cosgrove (docs/2.0/TENSEVEN_AGENDA.md). Signature
+         permission: only apps signed with the TenSeven key may read them. Every app that serves or reads it declares
+         it, so it exists whichever is installed first. -->
+    <permission
+        android:name="io.github.aimindseye.tenseven.permission.READ_AGENDA"
+        android:protectionLevel="signature" />
+    <!-- Connected work and personal apps: the Personal copy asks its own Work copy for Work items. Only when TenSeven
+         Spaces lists this app and the owner allows it once in Settings > Connected work & personal apps. Lint calls it
+         system-only, but since Android 11 it is an app-op permission that any app may request for this. -->
+    <uses-permission android:name="android.permission.INTERACT_ACROSS_PROFILES"
+        tools:ignore="ProtectedPermissions" />
     <queries>
         <intent><action android:name="android.intent.action.INSERT" /><data android:mimeType="vnd.android.cursor.dir/event" /></intent>
         <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="content" /></intent>
@@ -78,5 +90,14 @@
                 <action android:name="io.github.aimindseye.tenseven.action.APPEARANCE_CHANGED" />
             </intent-filter>
         </receiver>
+        <!-- Personal and Work events for other TenSeven apps, read-only, guarded by READ_AGENDA. -->
+        <provider android:name="io.github.aimindseye.tenseven.features.calendar.CalendarAgendaProvider"
+            android:authorities="${applicationId}.agenda"
+            android:exported="true"
+            android:readPermission="io.github.aimindseye.tenseven.permission.READ_AGENDA"
+            android:writePermission="io.github.aimindseye.tenseven.permission.READ_AGENDA" />
+        <!-- Bound only by this app's own Personal copy, across profiles; not exported. -->
+        <service android:name="io.github.aimindseye.tenseven.features.calendar.CalendarWorkAgendaService"
+            android:exported="false" />
     </application>
 </manifest>

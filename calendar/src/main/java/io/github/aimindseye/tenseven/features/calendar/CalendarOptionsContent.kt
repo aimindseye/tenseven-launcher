@@ -16,6 +16,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import androidx.core.content.edit
 import io.github.aimindseye.tenseven.D5BbDialogs
+import io.github.aimindseye.tenseven.design.agenda.WorkCopyLink
 import java.time.format.DateTimeFormatter
 
 /** Activity-bound CalendarOptionsContent renderer; lifecycle and mutable state remain with the activity. */
@@ -166,6 +167,7 @@ internal class CalendarOptionsContent(
         val manage = activity.views.label(list, "Calendars & accounts   ›", CALENDAR_SETTINGS_SP_15_F)
         manage.setOnClickListener { actions.selectMode("Calendars") }
         activity.views.divider(list)
+        renderWorkCalendar(list)
         activity.views.label(list, "Theme                               BlackBerry dark", CALENDAR_SETTINGS_SP_15_F)
         activity.views.divider(list)
         activity.views.label(
@@ -174,6 +176,33 @@ internal class CalendarOptionsContent(
             CALENDAR_SETTINGS_RATIO_12_F,
             color = activity.views.muted,
         )
+    }
+
+    /**
+     * With a Work copy of TenSeven Calendar, lets the owner connect the two (Android's connected work and personal
+     * apps), so TenSeven apps in Personal, such as Cosgrove, also see Work events.
+     */
+    private fun renderWorkCalendar(list: LinearLayout) {
+        val link = WorkCopyLink(activity, CalendarWorkAgendaService::class.java)
+        if (link.workProfile() == null) return
+        val connected = link.connected()
+        val row =
+            activity.views.label(
+                list,
+                "Work calendar                      " + if (connected) "Connected" else "Connect   ›",
+                CALENDAR_SETTINGS_SP_15_F,
+            )
+        row.setOnClickListener {
+            val ask = link.askIntent().takeIf { !connected && link.canAsk() }
+            try {
+                activity.startActivity(ask ?: Intent(Settings.ACTION_SETTINGS))
+            } catch (
+                _: Exception,
+            ) {
+                D5BbDialogs.message(activity, "Work calendar", "Open Settings > Connected work & personal apps")
+            }
+        }
+        activity.views.divider(list)
     }
 
     fun renderEventComposer(body: LinearLayout) {

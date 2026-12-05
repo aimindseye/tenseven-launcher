@@ -98,6 +98,17 @@ class D5CalendarRepository(
                 .atStartOfDay(z)
                 .toInstant()
                 .toEpochMilli()
+        return between(from, to, selected, visibleSources)
+    }
+
+    /** Events overlapping [from] to [to] on the [visibleSources] calendars (and [selected] ones, when given). */
+    fun between(
+        from: Long,
+        to: Long,
+        selected: Set<Long>?,
+        visibleSources: Set<Long>,
+    ): List<D5CalendarEvent> {
+        if (!permitted() || visibleSources.isEmpty()) return emptyList()
         val builder = CalendarContract.Instances.CONTENT_URI.buildUpon()
         ContentUris.appendId(builder, from)
         ContentUris.appendId(builder, to)
