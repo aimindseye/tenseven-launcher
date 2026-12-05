@@ -7,6 +7,11 @@
     <permission
         android:name="io.github.aimindseye.tenseven.permission.READ_AGENDA"
         android:protectionLevel="signature" />
+    <!-- The agenda providers are read-only: writing needs this signature permission, which no app requests, and
+         the providers refuse every write anyway. -->
+    <permission
+        android:name="io.github.aimindseye.tenseven.permission.WRITE_AGENDA"
+        android:protectionLevel="signature" />
     <!-- Connected work and personal apps: the Personal copy asks its own Work copy for Work items. Only when TenSeven
          Spaces lists this app and the owner allows it once in Settings > Connected work & personal apps. Lint calls it
          system-only, but since Android 11 it is an app-op permission that any app may request for this. -->
@@ -94,7 +99,8 @@
         <provider android:name="io.github.aimindseye.tenseven.features.calendar.CalendarAgendaProvider"
             android:authorities="${applicationId}.agenda"
             android:exported="true"
-            android:readPermission="io.github.aimindseye.tenseven.permission.READ_AGENDA" />
+            android:readPermission="io.github.aimindseye.tenseven.permission.READ_AGENDA"
+            android:writePermission="io.github.aimindseye.tenseven.permission.WRITE_AGENDA" />
         <!-- Bound only by this app's own Personal copy, across profiles; not exported. -->
         <service android:name="io.github.aimindseye.tenseven.features.calendar.CalendarWorkAgendaService"
             android:exported="false" />
