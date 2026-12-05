@@ -77,6 +77,16 @@ class MainActivity :
                 true
             }
 
+            KeyEvent.KEYCODE_H -> {
+                if (event.repeatCount == 0) toggleHold()
+                true
+            }
+
+            KeyEvent.KEYCODE_C -> {
+                if (event.repeatCount == 0) reading = reading.copy(calibrating = !reading.calibrating)
+                true
+            }
+
             else -> {
                 super.onKeyDown(keyCode, event)
             }

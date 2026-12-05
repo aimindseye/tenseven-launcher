@@ -7,8 +7,8 @@ enum class CompassAccuracy(
     val label: String,
     val status: String,
 ) {
-    Unreliable("Unreliable. Move the phone in a figure 8 to calibrate.", "unreliable. Move in a figure 8 to calibrate"),
-    Low("Low accuracy. Move the phone in a figure 8 to calibrate.", "low. Move in a figure 8 to calibrate"),
+    Unreliable("Unreliable. Move the phone in a figure 8 to calibrate.", "unreliable. Press C to calibrate"),
+    Low("Low accuracy. Move the phone in a figure 8 to calibrate.", "low. Press C to calibrate"),
     Medium("Medium accuracy", "medium"),
     High("High accuracy", "high"),
     ;
@@ -30,6 +30,8 @@ data class CompassReading(
     val available: Boolean = true,
     /** Held: the reading stays still until released. */
     val held: Boolean = false,
+    /** C was pressed: the screen shows how to calibrate until it is pressed again. */
+    val calibrating: Boolean = false,
 ) {
     val degrees: Int get() = CompassModel.wholeDegrees(heading)
     val direction: String get() = CompassModel.direction(heading)
