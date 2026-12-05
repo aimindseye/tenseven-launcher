@@ -63,6 +63,7 @@ import io.github.aimindseye.tenseven.design.SableFocusMemory
 import io.github.aimindseye.tenseven.design.sableFocusRing
 import io.github.aimindseye.tenseven.model.AppEntry
 import io.github.aimindseye.tenseven.model.AppProfiles
+import io.github.aimindseye.tenseven.model.HomeProfile
 import io.github.aimindseye.tenseven.model.HomeProfileSwitch
 import io.github.aimindseye.tenseven.model.StartText.t
 import io.github.aimindseye.tenseven.model.StartTypeToSearch
@@ -109,11 +110,17 @@ internal fun AppsScreen(
     /** Work apps paused (true), running (false) or no work profile (null). */
     workPaused: Boolean? = null,
     onToggleWork: () -> Unit = {},
+    /** The side Home shows (Personal or Work), which All Apps follows; null lists both. */
+    profile: HomeProfile? = null,
 ) {
+    val (personalSide, workSide) = HomeProfileSwitch.drawer(profile)
     // Private Space apps live in their own section at the end, never in the A-Z list.
     val (privateApps, ownApps) = remember(apps) { apps.partition { it.profileLabel == PROFILE_PRIVATE_LABEL } }
     // Work apps have their own section too, before Private Space, with Pause and Resume.
-    val (workApps, listedApps) = remember(ownApps) { ownApps.partition { it.profileLabel == AppProfiles.WORK } }
+    val (allWorkApps, ownListed) = remember(ownApps) { ownApps.partition { it.profileLabel == AppProfiles.WORK } }
+    val listedApps = if (personalSide) ownListed else emptyList()
+    val workApps = if (workSide) allWorkApps else emptyList()
+    val privateLocked = privateSpaceLocked.takeIf { personalSide }
     var filter by remember { mutableStateOf(PrivacyFilter.All) }
     val rows = remember(listedApps, filter) { buildRailRows(listedApps.filter { filter.matches(it.privacy) }) }
     val workRows =
@@ -125,6 +132,8 @@ internal fun AppsScreen(
                 keyOf = { it.stableKey() },
             )
         }
+    // TenSeven Spaces' copy in the work profile is the section's Add apps button, not one of its apps.
+    val (workIcons, workManager) = remember(workRows) { HomeProfileSwitch.split(workRows) { it.component.packageName } }
     val keys = remember(rows) { rows.map { it.app.stableKey() } }
     val labels = remember(rows) { rows.map { it.app.label } }
     // The rail uses the same app order as the drawer grid.
@@ -245,23 +254,24 @@ internal fun AppsScreen(
 
             if (rows.isEmpty() && workRows.isEmpty() && filter != PrivacyFilter.All) {
                 EmptyState(t("no_apps_match", filter.label))
-            } else if (rows.isEmpty() && privateSpaceLocked == null) {
+            } else if (rows.isEmpty() && workRows.isEmpty() && privateLocked == null) {
                 EmptyState(t("no_launchable_apps_are_available"))
             } else {
                 val privateSpace: (@Composable () -> Unit)? =
-                    privateSpaceLocked?.let { locked ->
+                    privateLocked?.let { locked ->
                         { PrivateSpaceSection(locked, privateApps, onTogglePrivateSpace, onLaunchApp, onOpenPeek) }
                     }
                 val work: WorkDrawerSection? =
-                    workRows.takeIf { it.isNotEmpty() }?.let { apps ->
+                    workRows.takeIf { it.isNotEmpty() }?.let {
                         WorkDrawerSection(
-                            apps = apps,
+                            apps = workIcons,
                             paused = workPaused,
                             onToggle = onToggleWork,
+                            onAddApps = workManager?.let { manager -> { onLaunchApp(manager) } },
                             shortcut = { app ->
+                                // Held, a work app shows its actions: Home's own pages are the personal side.
                                 AppDrawerShortcut(app, drawer.iconSize, Modifier, { onLaunchApp(app) }) {
-                                    val lift = onLift
-                                    if (lift != null) lift(app) else onOpenPeek(app)
+                                    onOpenPeek(app)
                                 }
                             },
                         )
@@ -320,7 +330,7 @@ private fun AppDrawerGrid(
         gridItemsIndexed(rows, key = { _, row -> row.app.stableKey() }) { index, row -> shortcut(index, row.app) }
         if (work != null) {
             item(key = "work-header", span = { GridItemSpan(maxLineSpan) }) {
-                WorkSectionHeader(work.paused, work.onToggle)
+                WorkSectionHeader(work.paused, work.onToggle, work.onAddApps)
             }
             gridItems(work.apps, key = { "work:" + it.stableKey() }) { app -> work.shortcut(app) }
         }
@@ -398,6 +408,8 @@ internal class WorkDrawerSection(
     val apps: List<AppEntry>,
     val paused: Boolean?,
     val onToggle: () -> Unit,
+    /** Opens TenSeven Spaces in the work profile; null when it is not there. */
+    val onAddApps: (() -> Unit)?,
     val shortcut: @Composable (AppEntry) -> Unit,
 )
 
@@ -405,6 +417,7 @@ internal class WorkDrawerSection(
 private fun WorkSectionHeader(
     paused: Boolean?,
     onToggle: () -> Unit,
+    onAddApps: (() -> Unit)?,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 6.dp),
@@ -417,20 +430,32 @@ private fun WorkSectionHeader(
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f).padding(start = 8.dp).semantics { heading() },
         )
+        if (onAddApps != null) {
+            WorkSectionButton(stringResource(R.string.work_add_apps), onAddApps)
+            Spacer(Modifier.width(8.dp))
+        }
         if (paused != null) {
-            Text(
-                text = stringResource(if (paused) R.string.work_resume else R.string.work_pause),
-                style = MaterialTheme.typography.labelLarge,
-                modifier =
-                    Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
-                        .sableFocusRing()
-                        .clickable(onClick = onToggle)
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-            )
+            WorkSectionButton(stringResource(if (paused) R.string.work_resume else R.string.work_pause), onToggle)
         }
     }
+}
+
+@Composable
+private fun WorkSectionButton(
+    text: String,
+    onClick: () -> Unit,
+) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        modifier =
+            Modifier
+                .clip(RoundedCornerShape(6.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
+                .sableFocusRing()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+    )
 }
 
 /**

@@ -53,6 +53,14 @@ internal val WORK_BRIEFCASE_PATHS =
         "M3 13a20 20 0 0 0 18 0",
     )
 
+/** Tabler "square-rounded-plus": the Add apps tile. */
+private val WORK_ADD_PATHS =
+    listOf(
+        "M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z",
+        "M15 12h-6",
+        "M12 9v6",
+    )
+
 private val WORK_CHIP_SHAPE = RoundedCornerShape(16.dp)
 private val WORK_CHIP_ICON = 16.dp
 private val WORK_CHIP_GAP = 8.dp
@@ -136,6 +144,8 @@ private fun ProfileChip(
 @Composable
 internal fun WorkHomePage(
     apps: List<AppEntry>,
+    /** TenSeven Spaces' copy in the work profile, opened by the Add apps tile; null hides the tile. */
+    addApps: AppEntry?,
     columns: Int,
     iconSize: Int,
     labels: Boolean,
@@ -172,11 +182,16 @@ internal fun WorkHomePage(
                 // As on Home, the shortcuts sit just above the bottom bar, within thumb reach.
                 verticalArrangement = Arrangement.Bottom,
             ) {
-                apps.chunked(columns.coerceAtLeast(1)).forEach { row ->
+                val cells: List<AppEntry?> = if (addApps != null) apps + null else apps
+                cells.chunked(columns.coerceAtLeast(1)).forEach { row ->
                     Row(Modifier.fillMaxWidth()) {
                         row.forEach { app ->
                             Box(Modifier.weight(1f)) {
-                                WorkAppCell(app, iconSize, labels, dimmed = paused == true) { actions.launch(app) }
+                                if (app != null) {
+                                    WorkAppCell(app, iconSize, labels, dimmed = paused == true) { actions.launch(app) }
+                                } else if (addApps != null) {
+                                    AddAppsCell(iconSize, labels) { actions.launch(addApps) }
+                                }
                             }
                         }
                         repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
@@ -217,6 +232,33 @@ private fun WorkAppCell(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+    }
+}
+
+/** The last cell of the Work view: opens TenSeven Spaces in the work profile, where work apps are added. */
+@Composable
+private fun AddAppsCell(
+    iconSize: Int,
+    labels: Boolean,
+    onClick: () -> Unit,
+) {
+    val label = stringResource(R.string.work_add_apps)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = homeCellHeight(iconSize, labels))
+            .testTag("work-add-apps")
+            .sableFocusRing()
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = label }
+            .padding(WORK_CELL_PADDING),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        LineIcon(WORK_ADD_PATHS, Modifier.size(iconSize.dp), MaterialTheme.colorScheme.onSurface)
+        if (labels) {
+            Text(label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 1)
         }
     }
 }
