@@ -61,6 +61,37 @@ class CompassModelTest {
     }
 
     @Test
+    fun northCanBeCalibratedNudgedAndReset() {
+        val facing = CompassReading(heading = 40f, raw = 40f)
+        val set = CompassModel.northHere(facing)
+        assertEquals(0f, set.heading, 0.001f)
+        assertEquals(40f, set.northOffset, 0.001f)
+        val turned = CompassModel.update(set.copy(raw = 130f), Math.toRadians(130.0).toFloat())
+        assertEquals(90f, turned.heading, 1f)
+        assertEquals(41f, CompassModel.nudgeNorth(set, 1f).northOffset, 0.001f)
+        assertEquals("+40°", set.offsetText)
+        assertEquals("-20°", CompassModel.withOffset(set, 340f).offsetText)
+        val reset = CompassModel.resetNorth(set)
+        assertEquals(0f, reset.northOffset, 0.001f)
+        assertEquals(40f, reset.heading, 0.001f)
+    }
+
+    @Test
+    fun trueNorthTurnsTheHeadingByTheDeclination() {
+        val magnetic = CompassReading(heading = 100f, raw = 100f)
+        val east = CompassModel.toggleTrueNorth(magnetic, 12f)
+        assertTrue(east.trueNorth)
+        assertEquals(112f, east.heading, 0.001f)
+        assertEquals(0f, CompassModel.northHere(east).heading, 0.001f)
+        val back = CompassModel.toggleTrueNorth(east, null)
+        assertFalse(back.trueNorth)
+        assertEquals(100f, back.heading, 0.001f)
+        val unknown = CompassModel.toggleTrueNorth(magnetic, null)
+        assertFalse(unknown.trueNorth)
+        assertTrue(unknown.needsLocation)
+    }
+
+    @Test
     fun pointsAreWrittenOut() {
         assertEquals("North", CompassModel.directionName(0f))
         assertEquals("Southeast", CompassModel.directionName(130f))

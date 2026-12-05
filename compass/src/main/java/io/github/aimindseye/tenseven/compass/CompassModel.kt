@@ -7,8 +7,8 @@ enum class CompassAccuracy(
     val label: String,
     val status: String,
 ) {
-    Unreliable("Unreliable. Move the phone in a figure 8 to calibrate.", "unreliable. Move in a figure 8 to calibrate"),
-    Low("Low accuracy. Move the phone in a figure 8 to calibrate.", "low. Move in a figure 8 to calibrate"),
+    Unreliable("Unreliable. Move the phone in a figure 8 to calibrate.", "unreliable. Press C to calibrate"),
+    Low("Low accuracy. Move the phone in a figure 8 to calibrate.", "low. Press C to calibrate"),
     Medium("Medium accuracy", "medium"),
     High("High accuracy", "high"),
     ;
@@ -30,14 +30,36 @@ data class CompassReading(
     val available: Boolean = true,
     /** Held: the reading stays still until released. */
     val held: Boolean = false,
+    /** C was pressed: the screen shows how to calibrate until it is pressed again. */
+    val calibrating: Boolean = false,
+    /** The sensor's own heading before the north setting is applied. */
+    val raw: Float = heading,
+    /** Degrees the person set north to differ from the sensor's: shown heading = raw less this. */
+    val northOffset: Float = 0f,
+    /** T: the heading is from true north, the magnetic one turned by [declination]. */
+    val trueNorth: Boolean = false,
+    /** Degrees true north is east of magnetic north where the phone is; 0 until a location is known. */
+    val declination: Float = 0f,
+    /** T was pressed but the phone has no location to work the declination out from. */
+    val needsLocation: Boolean = false,
 ) {
     val degrees: Int get() = CompassModel.wholeDegrees(heading)
     val direction: String get() = CompassModel.direction(heading)
     val text: String get() = "$degrees° $direction"
 
+    /** The north setting for the screen: "0°", "+12°" or "-12°". */
+    val offsetText: String
+        get() {
+            val turn = CompassModel.wholeDegrees(northOffset).let { if (it > HALF_DEGREES) it - FULL_DEGREES else it }
+            return if (turn > 0) "+$turn°" else "$turn°"
+        }
+
     /** "Southeast", "North-northwest": the point written out under the big degrees. */
     val directionName: String get() = CompassModel.directionName(heading)
 }
+
+private const val HALF_DEGREES = 180
+private const val FULL_DEGREES = 360
 
 object CompassModel {
     private const val FULL_TURN = 360f
@@ -105,5 +127,45 @@ object CompassModel {
     fun update(
         reading: CompassReading,
         azimuthRadians: Float,
-    ): CompassReading = if (reading.held) reading else reading.copy(heading = smooth(reading.heading, fromAzimuth(azimuthRadians)))
+    ): CompassReading {
+        if (reading.held) return reading
+        val raw = smooth(reading.raw, fromAzimuth(azimuthRadians))
+        return CompassModel.shown(reading.copy(raw = raw))
+    }
+
+    /** Calibrate north: the way the phone points now becomes north (offset = the sensor's heading). */
+    fun northHere(reading: CompassReading): CompassReading = withOffset(reading, reading.raw + trueShift(reading))
+
+    /** Moves north by [degrees], for fine adjustment. */
+    fun nudgeNorth(
+        reading: CompassReading,
+        degrees: Float,
+    ): CompassReading = withOffset(reading, reading.northOffset + degrees)
+
+    fun resetNorth(reading: CompassReading): CompassReading = withOffset(reading, 0f)
+
+    fun withOffset(
+        reading: CompassReading,
+        offset: Float,
+    ): CompassReading {
+        return shown(reading.copy(northOffset = normalize(offset)))
+    }
+
+    /** What true north adds to the magnetic heading: the declination, or nothing when the reading is magnetic. */
+    private fun trueShift(reading: CompassReading): Float = if (reading.trueNorth) reading.declination else 0f
+
+    /** The heading to show: the sensor's, less the north the person set, turned to true north if asked. */
+    fun shown(reading: CompassReading): CompassReading =
+        reading.copy(heading = normalize(reading.raw - reading.northOffset + trueShift(reading)))
+
+    /** T: true north from [declination] (null: no location), or back to magnetic north. */
+    fun toggleTrueNorth(
+        reading: CompassReading,
+        declination: Float?,
+    ): CompassReading =
+        when {
+            reading.trueNorth -> shown(reading.copy(trueNorth = false, needsLocation = false))
+            declination == null -> reading.copy(needsLocation = true)
+            else -> shown(reading.copy(trueNorth = true, declination = declination, needsLocation = false))
+        }
 }
