@@ -101,4 +101,23 @@ class PhoneRecentsBehaviorTest {
             assertTrue(Views.text(activity.window.decorView, "Blair Fixture").isShown)
         }
     }
+
+    @Test
+    fun theSearchFieldFindsCallsByNameOrNumber() {
+        PhoneFixtureRecords.contacts()
+        PhoneFixtureRecords.calls()
+        Views.permission(Manifest.permission.READ_CONTACTS, true)
+        Views.permission(Manifest.permission.READ_CALL_LOG, true)
+        Robolectric.buildActivity(TenSevenPhoneActivity::class.java).setup().use { controller ->
+            val activity = controller.get()
+            val root = FrameLayout(activity)
+            PhoneRecentsContent(activity, {}, {}, {}).recents(root)
+            val search = Views.input(root, "Type a name or number")
+            search.setText("Blair")
+            assertEquals("Blair Fixture", Views.text(root, "Blair Fixture").text.toString())
+            assertFalse(Views.descendants(root).filterIsInstance<TextView>().any { it.text == "Alex Fixture" })
+            search.setText("zzz")
+            assertEquals("No matches", Views.text(root, "No matches").text.toString())
+        }
+    }
 }

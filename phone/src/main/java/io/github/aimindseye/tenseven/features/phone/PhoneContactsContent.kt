@@ -61,7 +61,10 @@ internal class PhoneContactsContent(
         activity.views.rule(list)
     }
 
-    fun contacts(frame: FrameLayout) {
+    fun contacts(
+        frame: FrameLayout,
+        favoritesOnly: Boolean = false,
+    ) {
         val container = activity.views.column()
         frame.addView(container, FrameLayout.LayoutParams(-1, -1))
         if (!activity.isGranted(Manifest.permission.READ_CONTACTS)) {
@@ -72,7 +75,7 @@ internal class PhoneContactsContent(
             ) { activity.requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), PHONE_REQUEST_CONTACTS) }
             return
         }
-        val people = activity.data.people().distinctBy { it.id }
+        val people = activity.data.people().distinctBy { it.id }.filter { !favoritesOnly || it.favorite }
         val search = phoneContactsSearch(container)
         val area = FrameLayout(activity)
         container.addView(area, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -145,7 +148,14 @@ internal class PhoneContactsContent(
         sections.clear()
         val filtered = matchingPhoneContacts(query, people)
         if (filtered.isEmpty()) {
-            activity.views.notice(list, "No matching contacts")
+            activity.views.notice(
+                list,
+                if (activity.screen == TenSevenPhoneActivity.Screen.FAVORITES && query.isBlank()) {
+                    "No favorites yet. Star a contact and they appear here."
+                } else {
+                    "No matching contacts"
+                },
+            )
             return
         }
         var previous = ""

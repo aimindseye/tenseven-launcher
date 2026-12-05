@@ -162,9 +162,10 @@ class TenSevenPhoneActivity : ComponentActivity() {
     }
     private val dialContent by lazy { PhoneDialContent(this) }
 
-    internal enum class Screen { DIAL, CONTACTS, RECENTS, CONTACT_DETAIL, BLOCKLIST }
+    internal enum class Screen { DIAL, CONTACTS, RECENTS, FAVORITES, CONTACT_DETAIL, BLOCKLIST }
 
-    internal var screen = Screen.DIAL
+    // Opens on Calls, as the SableOS Phone does.
+    internal var screen = Screen.RECENTS
     private var returnTo = Screen.CONTACTS
     private var selectedContactId: Long? = null
     internal var dialNumber = ""
@@ -196,7 +197,7 @@ class TenSevenPhoneActivity : ComponentActivity() {
             dialNumber = savedInstanceState.getString("dial", "")
             contactSearch = savedInstanceState.getString("contactSearch", "")
             callFilter = savedInstanceState.getString("callFilter", "All")
-            screen = Screen.entries.firstOrNull { it.name == savedInstanceState.getString("screen") } ?: Screen.DIAL
+            screen = Screen.entries.firstOrNull { it.name == savedInstanceState.getString("screen") } ?: Screen.RECENTS
             selectedContactId = savedInstanceState.getLong("contactId", 0L).takeIf { it > 0L }
         }
         readIntent(intent)
@@ -290,13 +291,37 @@ class TenSevenPhoneActivity : ComponentActivity() {
         when (screen) {
             Screen.DIAL -> dialContent.dial(body)
             Screen.CONTACTS -> contactsContent.contacts(body)
+            Screen.FAVORITES -> contactsContent.contacts(body, favoritesOnly = true)
             Screen.RECENTS -> recentsContent.recents(body)
             Screen.CONTACT_DETAIL -> contactDetails(body)
             Screen.BLOCKLIST -> blocklistContent.blocklist(body)
         }
+        phoneHint()?.let { text ->
+            shell.addView(
+                views.label(text, PHONE_CAPTION_TEXT_SP, views.colors.muted).apply {
+                    setPadding(
+                        views.px(PHONE_LIST_CONTENT_INSET_DP),
+                        views.px(PHONE_MICRO_INSET_DP),
+                        views.px(PHONE_LIST_CONTENT_INSET_DP),
+                        views.px(PHONE_STANDARD_INSET_DP),
+                    )
+                },
+                LinearLayout.LayoutParams(-1, -2),
+            )
+        }
         TenSevenSafeViewport.show(this, shell)
         Log.i("TenSevenD5R9R1", "Phone rebuild active: ${screen.name}")
     }
+
+    /** The key hints under the list, as the SableOS Phone shows them. */
+    private fun phoneHint(): String? =
+        when (screen) {
+            Screen.RECENTS -> "Letters search · digits dial · hold a letter for speed dial · ⋮ for more"
+            Screen.FAVORITES -> "Enter opens the contact · star a contact to add it here"
+            Screen.CONTACTS -> "Letters search · Enter opens the contact"
+            Screen.DIAL -> "W E R S D F Z X C are 1 to 9 · hold 1 for voicemail"
+            else -> null
+        }
 
     /** The only main navigation bar; no redundant 'TenSeven Phone' heading. */
     private fun tabs(shell: LinearLayout) {
@@ -305,9 +330,10 @@ class TenSevenPhoneActivity : ComponentActivity() {
         val tabRegion = views.row()
         navigation.addView(tabRegion, LinearLayout.LayoutParams(0, -1, 1f))
         listOf(
-            Triple("Dial", Screen.DIAL, "Dial"),
+            Triple("Calls", Screen.RECENTS, "Recents"),
+            Triple("Favorites", Screen.FAVORITES, "Favorites"),
             Triple("Contacts", Screen.CONTACTS, "Contacts"),
-            Triple("Recents", Screen.RECENTS, "Recents"),
+            Triple("Dial pad", Screen.DIAL, "Dial"),
         ).forEach { (title, target, description) ->
             val selected = screen == target
             val tab =
@@ -323,8 +349,9 @@ class TenSevenPhoneActivity : ComponentActivity() {
                     }
                 }
             tab.addView(
-                views.label(title, PHONE_BODY_TEXT_SP, if (selected) colors.fg else colors.muted).apply {
+                views.label(title, PHONE_SECONDARY_TEXT_SP, if (selected) colors.accent else colors.muted, bold = true).apply {
                     gravity = Gravity.CENTER
+                    maxLines = 1
                 },
                 LinearLayout.LayoutParams(-1, 0, 1f),
             )
