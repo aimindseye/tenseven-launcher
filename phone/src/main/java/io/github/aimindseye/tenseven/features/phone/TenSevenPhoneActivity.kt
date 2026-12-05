@@ -276,7 +276,7 @@ class TenSevenPhoneActivity : ComponentActivity() {
             selectedContactId = null
         }
         if (intent?.action == Intent.ACTION_DIAL) {
-            dialNumber = intent.data?.schemeSpecificPart.orEmpty()
+            intent.data?.schemeSpecificPart?.let { dialNumber = it }
             screen = Screen.DIAL
         }
     }
