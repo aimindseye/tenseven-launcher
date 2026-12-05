@@ -99,6 +99,14 @@ answers and the red End call declines; during a call, green Phone returns to the
 End call ends it. With no call, End call is dimmed and keyboard focus skips it. TenSeven Phone
 shares the call only with apps signed with the same key (the matching TenSeven Launcher build).
 
+### Work events and tasks in Personal
+
+With a Work space from TenSeven Spaces and TenSeven Calendar installed in both Personal and Work, open Calendar >
+Settings > **Work calendar · Connect** and allow it. TenSeven apps in Personal, such as Cosgrove, then see your Work
+events next to your personal ones. Open the Work copy of Calendar once to give it Calendar access there. For TenSeven
+Tasks, allow it in Android Settings > Connected work & personal apps. See
+[TENSEVEN_AGENDA.md](2.0/TENSEVEN_AGENDA.md).
+
 ### Widgets from the TenSeven apps
 
 Each TenSeven app (except Compass) adds widgets. Add them from Home: touch and hold an empty spot, **Add**,
