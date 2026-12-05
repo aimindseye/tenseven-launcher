@@ -98,4 +98,21 @@ class CompassModelTest {
         assertEquals("South-southwest", CompassModel.directionName(202f))
         assertEquals("West-northwest", CompassModel.directionName(292f))
     }
+
+    @Test
+    fun theDialFlattensToACircleOnATableAndSquashesWhenUpright() {
+        var flat = CompassReading()
+        repeat(60) { flat = CompassModel.tiltTo(flat, 0f, 0f) }
+        assertEquals(1f, flat.tilt, 0.01f)
+        var upright = CompassReading()
+        repeat(60) { upright = CompassModel.tiltTo(upright, (-Math.PI / 2).toFloat(), 0f) }
+        assertEquals(CompassModel.MIN_TILT, upright.tilt, 0.01f)
+    }
+
+    @Test
+    fun theDialLeansOppositeTheRollAndStopsAtTheLimit() {
+        var rolled = CompassReading()
+        repeat(80) { rolled = CompassModel.tiltTo(rolled, 0f, (Math.PI / 3).toFloat()) }
+        assertEquals(-35f, rolled.lean, 0.5f)
+    }
 }

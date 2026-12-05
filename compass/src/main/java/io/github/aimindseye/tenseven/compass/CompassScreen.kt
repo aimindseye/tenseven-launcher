@@ -42,7 +42,6 @@ private const val LABEL_STEP = 30
 private const val LABEL_RADIUS = 0.74f
 private const val CARDINAL_SP = 22f
 private const val DEGREE_SP = 13f
-private const val TILT = 0.5f
 private val HeadingYellow = Color(0xFFFFD60A)
 private val NorthRed = Color(0xFFFF2020)
 private val RimColor = Color(0xFF8E9399)
@@ -109,7 +108,7 @@ fun CompassScreen(
         )
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxHeight().aspectRatio(1f)) {
-                drawDial(reading.heading, Color.White, colors.primary, NorthRed)
+                drawDial(reading.heading, reading.tilt, reading.lean, Color.White, colors.primary, NorthRed)
             }
         }
         Text(
@@ -127,6 +126,8 @@ fun CompassScreen(
 
 private fun DrawScope.drawDial(
     heading: Float,
+    tilt: Float,
+    lean: Float,
     ink: Color,
     accent: Color,
     north: Color,
@@ -134,52 +135,54 @@ private fun DrawScope.drawDial(
     val radius = size.minDimension / 2 - 12.dp.toPx()
     val depth = 10.dp.toPx()
     val rim = radius + 5.dp.toPx()
-    // The disc lies back: a squashed circle with a rim under it, as the BlackBerry compass is drawn.
-    scale(1f, TILT, pivot = center) {
-        translate(top = depth / TILT) { drawCircle(RimColor, rim) }
-        drawCircle(FaceColor, rim)
-    }
-    scale(1f, TILT, pivot = center) {
-        drawCircle(ink.copy(alpha = 0.7f), radius, style = Stroke(1.5.dp.toPx()))
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
-        rotate(-heading) {
-            repeat(TICKS) { index ->
-                val major = index % MAJOR_EVERY == 0
-                rotate(index * TICK_STEP) {
-                    drawLine(
-                        color = ink.copy(alpha = if (major) 0.95f else 0.5f),
-                        start = Offset(center.x, center.y - radius),
-                        end = Offset(center.x, center.y - radius + (if (major) 14 else 7).dp.toPx()),
-                        strokeWidth = (if (major) 2 else 1).dp.toPx(),
-                    )
+    rotate(lean) {
+        // The disc lies back: a squashed circle with a rim under it, as the BlackBerry compass is drawn.
+        scale(1f, tilt, pivot = center) {
+            translate(top = depth / tilt) { drawCircle(RimColor, rim) }
+            drawCircle(FaceColor, rim)
+        }
+        scale(1f, tilt, pivot = center) {
+            drawCircle(ink.copy(alpha = 0.7f), radius, style = Stroke(1.5.dp.toPx()))
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+            rotate(-heading) {
+                repeat(TICKS) { index ->
+                    val major = index % MAJOR_EVERY == 0
+                    rotate(index * TICK_STEP) {
+                        drawLine(
+                            color = ink.copy(alpha = if (major) 0.95f else 0.5f),
+                            start = Offset(center.x, center.y - radius),
+                            end = Offset(center.x, center.y - radius + (if (major) 14 else 7).dp.toPx()),
+                            strokeWidth = (if (major) 2 else 1).dp.toPx(),
+                        )
+                    }
                 }
-            }
-            for (degrees in 0 until FULL_TURN step LABEL_STEP) {
-                val cardinal = CARDINALS[degrees]
-                paint.typeface = if (cardinal != null) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-                paint.textSize = (if (cardinal != null) CARDINAL_SP else DEGREE_SP).dp.toPx()
-                paint.color = (if (degrees == 0) north else ink).toArgb()
-                rotate(degrees.toFloat()) {
-                    // Lettered upright against the rim, so each label reads when it is at the top of the dial.
-                    drawContext.canvas.nativeCanvas.drawText(
-                        cardinal ?: degrees.toString(),
-                        center.x,
-                        center.y - radius * LABEL_RADIUS + paint.textSize / 3,
-                        paint,
-                    )
+                for (degrees in 0 until FULL_TURN step LABEL_STEP) {
+                    val cardinal = CARDINALS[degrees]
+                    paint.typeface = if (cardinal != null) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                    paint.textSize = (if (cardinal != null) CARDINAL_SP else DEGREE_SP).dp.toPx()
+                    paint.color = (if (degrees == 0) north else ink).toArgb()
+                    rotate(degrees.toFloat()) {
+                        // Lettered upright against the rim, so each label reads when it is at the top of the dial.
+                        drawContext.canvas.nativeCanvas.drawText(
+                            cardinal ?: degrees.toString(),
+                            center.x,
+                            center.y - radius * LABEL_RADIUS + paint.textSize / 3,
+                            paint,
+                        )
+                    }
                 }
             }
         }
+        // The fixed marker: the heading is where the phone points.
+        val marker =
+            Path().apply {
+                moveTo(center.x, center.y - radius * tilt + 2.dp.toPx())
+                lineTo(center.x + 8.dp.toPx(), center.y - radius * tilt - 12.dp.toPx())
+                lineTo(center.x - 8.dp.toPx(), center.y - radius * tilt - 12.dp.toPx())
+                close()
+            }
+        drawPath(marker, accent)
     }
-    // The fixed marker: the heading is where the phone points.
-    val marker =
-        Path().apply {
-            moveTo(center.x, center.y - radius * TILT + 2.dp.toPx())
-            lineTo(center.x + 8.dp.toPx(), center.y - radius * TILT - 12.dp.toPx())
-            lineTo(center.x - 8.dp.toPx(), center.y - radius * TILT - 12.dp.toPx())
-            close()
-        }
-    drawPath(marker, accent)
 }
 
 private const val FULL_TURN = 360

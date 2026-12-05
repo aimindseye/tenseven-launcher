@@ -63,7 +63,8 @@ class MainActivity :
         val (x, y) = axesFor(display.rotation)
         SensorManager.remapCoordinateSystem(matrix, x, y, remapped)
         SensorManager.getOrientation(remapped, orientation)
-        reading = CompassModel.update(reading, orientation[0])
+        val turned = CompassModel.update(reading, orientation[0])
+        reading = CompassModel.tiltTo(turned, orientation[1], orientation[2])
     }
 
     override fun onAccuracyChanged(

@@ -42,6 +42,10 @@ data class CompassReading(
     val declination: Float = 0f,
     /** T was pressed but the phone has no location to work the declination out from. */
     val needsLocation: Boolean = false,
+    /** How much the dial is squashed from above: 1 flat on a table, [CompassModel.MIN_TILT] held upright. */
+    val tilt: Float = CompassModel.DEFAULT_TILT,
+    /** Degrees the dial leans sideways with the phone's roll. */
+    val lean: Float = 0f,
 ) {
     val degrees: Int get() = CompassModel.wholeDegrees(heading)
     val direction: String get() = CompassModel.direction(heading)
@@ -66,6 +70,10 @@ object CompassModel {
     private const val HALF_TURN = 180f
     private const val POINTS = 16
     private const val SMOOTHING = 0.2f
+    private const val TILT_SMOOTHING = 0.15f
+    private const val MAX_LEAN = 35f
+    const val MIN_TILT = 0.35f
+    const val DEFAULT_TILT = 0.5f
     private val NAMES =
         listOf("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW")
     private val SPOKEN =
@@ -131,6 +139,24 @@ object CompassModel {
         if (reading.held) return reading
         val raw = smooth(reading.raw, fromAzimuth(azimuthRadians))
         return CompassModel.shown(reading.copy(raw = raw))
+    }
+
+    /**
+     * The dial follows how the phone is held: round when it lies flat, squashed toward [MIN_TILT] when it
+     * stands upright, and leaning with the roll. [pitchRadians] and [rollRadians] are SensorManager's.
+     */
+    fun tiltTo(
+        reading: CompassReading,
+        pitchRadians: Float,
+        rollRadians: Float,
+    ): CompassReading {
+        val flatness = kotlin.math.abs(kotlin.math.cos(pitchRadians) * kotlin.math.cos(rollRadians))
+        val target = flatness.coerceIn(MIN_TILT, 1f)
+        val lean = Math.toDegrees(rollRadians.toDouble()).toFloat().coerceIn(-MAX_LEAN, MAX_LEAN)
+        return reading.copy(
+            tilt = reading.tilt + (target - reading.tilt) * TILT_SMOOTHING,
+            lean = reading.lean + (-lean - reading.lean) * TILT_SMOOTHING,
+        )
     }
 
     /** Calibrate north: the way the phone points now becomes north (offset = the sensor's heading). */
