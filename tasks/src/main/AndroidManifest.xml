@@ -110,12 +110,11 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
-        <!-- Personal and Work tasks due for other TenSeven apps, read-only, guarded by READ_AGENDA. -->
+        <!-- Personal and Work tasks due for other TenSeven apps, read-only (it refuses every write), guarded by READ_AGENDA. -->
         <provider android:name=".platform.TasksAgendaProvider"
             android:authorities="${applicationId}.agenda"
             android:exported="true"
-            android:readPermission="io.github.aimindseye.tenseven.permission.READ_AGENDA"
-            android:writePermission="io.github.aimindseye.tenseven.permission.READ_AGENDA" />
+            android:readPermission="io.github.aimindseye.tenseven.permission.READ_AGENDA" />
         <!-- Bound only by this app's own Personal copy, across profiles; not exported. -->
         <service android:name=".platform.TasksWorkAgendaService"
             android:exported="false" />

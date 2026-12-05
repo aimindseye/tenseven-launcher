@@ -90,12 +90,11 @@
                 <action android:name="io.github.aimindseye.tenseven.action.APPEARANCE_CHANGED" />
             </intent-filter>
         </receiver>
-        <!-- Personal and Work events for other TenSeven apps, read-only, guarded by READ_AGENDA. -->
+        <!-- Personal and Work events for other TenSeven apps, read-only (it refuses every write), guarded by READ_AGENDA. -->
         <provider android:name="io.github.aimindseye.tenseven.features.calendar.CalendarAgendaProvider"
             android:authorities="${applicationId}.agenda"
             android:exported="true"
-            android:readPermission="io.github.aimindseye.tenseven.permission.READ_AGENDA"
-            android:writePermission="io.github.aimindseye.tenseven.permission.READ_AGENDA" />
+            android:readPermission="io.github.aimindseye.tenseven.permission.READ_AGENDA" />
         <!-- Bound only by this app's own Personal copy, across profiles; not exported. -->
         <service android:name="io.github.aimindseye.tenseven.features.calendar.CalendarWorkAgendaService"
             android:exported="false" />
